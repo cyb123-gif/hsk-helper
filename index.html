@@ -16899,10 +16899,21 @@ const HSK2_VOCAB = [
             // 最新话题从小红书找：取最近发布的真实笔记作为话题
             try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
             if(window._xhsAvailable){
-                const xhsResp = await fetch('/xhs/hot', { signal: aiFetchSignal(null, 15000) });
-                if(xhsResp.ok){
-                    const xhsData = await xhsResp.json();
-                    const items = (xhsData && xhsData.items) || [];
+                // 热榜结果缓存 5 分钟：短时间内重复点「最新话题」只计 1 次第三方调用
+                window._xhsCache = window._xhsCache || {};
+                let items = [];
+                const _hotCached = window._xhsCache['hot'];
+                if (_hotCached && (Date.now() - _hotCached.t) < 300000) {
+                    items = _hotCached.items || [];
+                } else {
+                    const xhsResp = await fetch('/xhs/hot', { signal: aiFetchSignal(null, 15000) });
+                    if(xhsResp.ok){
+                        const xhsData = await xhsResp.json();
+                        items = (xhsData && xhsData.items) || [];
+                        window._xhsCache['hot'] = { t: Date.now(), items: items };
+                    }
+                }
+                {
                     const cand = items.find(function(it){ return it && (it.title || it.text); });
                     if(cand){
                         const rawTitle = String(cand.title || cand.text || '').replace(/[#@].*$/, '').trim();
@@ -17253,16 +17264,26 @@ const HSK2_VOCAB = [
         try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
         if (window._xhsAvailable) {
             try {
-                const xhsResp = await fetch('/xhs/search?q=' + encodeURIComponent(searchQuery));
-                if (xhsResp.ok) {
-                    const xhsData = await xhsResp.json();
-                    const xhsItems = (xhsData && xhsData.items) || [];
-                    if (xhsItems.length) {
+                // 结果缓存 10 分钟：AI 自动重试 / 短时间换一篇，同一话题只计 1 次第三方调用
+                window._xhsCache = window._xhsCache || {};
+                const _xhsKey = 'q:' + searchQuery;
+                const _xhsCached = window._xhsCache[_xhsKey];
+                let xhsItems = [];
+                if (_xhsCached && (Date.now() - _xhsCached.t) < 600000) {
+                    xhsItems = _xhsCached.items || [];
+                } else {
+                    const xhsResp = await fetch('/xhs/search?q=' + encodeURIComponent(searchQuery));
+                    if (xhsResp.ok) {
+                        const xhsData = await xhsResp.json();
+                        xhsItems = (xhsData && xhsData.items) || [];
+                        window._xhsCache[_xhsKey] = { t: Date.now(), items: xhsItems };
+                    }
+                }
+                if (xhsItems.length) {
                         xhsRefNotes = xhsItems.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), text: String(it.text || '').slice(0, 160), url: String(it.url || '') })).filter(n => n.title || n.text);
                         xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+文字内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实）。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、品牌、效果等事实，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，而不是删掉；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。【专有名词不限等级】人名、地名、品牌名、菜名、产品名、平台名等专有名词（如瑞幸、番茄炒蛋、上海）不受目标等级限制，必须按原文原样写进文章，不计数到超纲词；普通动词、形容词再用简单说法。\n' +
                             xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 200) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
                     }
-                }
             } catch (e) { /* 小红书搜索失败不影响生成 */ }
         }
         const searchRule = (newsContext ? newsContext : '【小红书素材】本次未搜索到小红书笔记，文章可以写一个时间明确属于' + nowYear + '年近期的通用话题（节日、季节、常识、文化等），但不要编造具体可查证的事实。') + (xhsContext ? '\n\n' + xhsContext : '');
