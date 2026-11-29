@@ -589,6 +589,12 @@
         .reading-followups .rf-title { font-size: 0.82rem; font-weight: 700; color: #1e2b5e; margin-bottom: 8px; }
         .reading-followups .rf-chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 14px; border: 1px solid #f0c040; background: #fffde7; color: #9a3412; cursor: pointer; font-size: 0.8rem; }
         .reading-followups .rf-chip:hover { background: #fef3c7; }
+        .reading-refnotes { margin: 10px 0 0; background: #fdf6ec; border: 1px solid #f0d9b5; border-radius: 14px; padding: 10px 12px; }
+        .reading-refnotes .rf-title { font-size: 0.82rem; font-weight: 700; color: #7c4a03; margin-bottom: 8px; }
+        .reading-refnotes .rr-item { margin-bottom: 8px; font-size: 0.8rem; }
+        .reading-refnotes .rr-link { color: #b45309; font-weight: 700; text-decoration: none; }
+        .reading-refnotes .rr-link:hover { text-decoration: underline; }
+        .reading-refnotes .rr-text { color: #78716c; margin-top: 2px; line-height: 1.45; }
         .reading-level-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .reading-level-row label { font-size: 0.82rem; font-weight: 700; color: #8a7a5a; white-space: nowrap; }
         .reading-level-row select { padding: 6px 12px; border-radius: 16px; border: 1.5px solid #f0c78e; background: white; color: #1e2b5e; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
@@ -1189,6 +1195,7 @@
                 <div class="empty-detail" id="readingEmpty">还没有生成短文。选择等级后点击「生成短文」，AI 会为你写一篇有趣的短文。</div>
             </div>
             <div id="readingFollowups" class="reading-followups" style="display:none;"></div>
+            <div id="readingRefNotes" class="reading-refnotes" style="display:none;"></div>
             <div id="readingAsrPanel" class="reading-asr-panel" style="display:none;"></div>
             <div id="readingTaskArea" class="reading-task-area" style="display:none;">
                 <div class="reading-task-tabs">
@@ -16469,6 +16476,8 @@ const HSK2_VOCAB = [
                 extListenStop();
                 try{ switchMode('reading'); }catch(e){}
                 try{ renderReadingArticle(reading); }catch(e){}
+                try{ renderReadingFollowups(reading); }catch(e){}
+                try{ renderReadingRefNotes(reading); }catch(e){}
                 showToast(t('ext.comp_done'));
             };
         });
@@ -17241,6 +17250,7 @@ const HSK2_VOCAB = [
         }
         // 小红书真实笔记素材（可选，服务器配置第三方接口后自动启用）：生活经验/做法/体验类话题更真实
         let xhsContext = '';
+        let xhsRefNotes = [];
         try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
         if (window._xhsAvailable) {
             try {
@@ -17249,8 +17259,9 @@ const HSK2_VOCAB = [
                     const xhsData = await xhsResp.json();
                     const xhsItems = (xhsData && xhsData.items) || [];
                     if (xhsItems.length) {
-                        xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实），并用' + vocabLevelLabel(mix.level) + '水平的简单中文改写，不要直接照抄长句。\n' +
-                            xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 80) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
+                        xhsRefNotes = xhsItems.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), text: String(it.text || '').slice(0, 120), url: String(it.url || '') })).filter(n => n.title || n.text);
+                        xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实）。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、效果等事实，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，而不是删掉；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。\n' +
+                            xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 120) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
                     }
                 }
             } catch (e) { /* 小红书搜索失败不影响生成 */ }
@@ -17452,6 +17463,7 @@ ${searchRule}
                 properNouns: (Array.isArray(result.properNouns) ? result.properNouns : []).map(p => String(p || '').trim()).filter(p => p.length >= 2 && /[\u4e00-\u9fff]/.test(p)),
                 cultureNotes: (Array.isArray(result.cultureNotes) ? result.cultureNotes : []).filter(cn => cn && cn.term).slice(0, 6),
                 followups: (Array.isArray(result.followups) ? result.followups : []).map(q => String(q || '').trim()).filter(q => q && q.length <= 30).slice(0, 3),
+                refNotes: xhsRefNotes,
                 topic: result.topic || '',
                 level: mix.level,
                 date: getLocalDateTime()
@@ -17499,6 +17511,7 @@ ${searchRule}
             currentReading = reading;
             renderReadingArticle(reading);
             renderReadingFollowups(reading);
+            renderReadingRefNotes(reading);
             renderReadingHistory();
             const _gsDone = document.getElementById('readingGenStatus'); if(_gsDone) _gsDone.remove();
             if(!window._extListenRequest){
@@ -17958,6 +17971,18 @@ ${searchRule}
                 if(q) jumpToChatFromMode('reading', q);
             };
         });
+    }
+    // 小红书参考原文：把搜索到的真实笔记列在文章下方，点击可打开原文，等级简化也不会丢信息
+    function renderReadingRefNotes(reading){
+        const el = document.getElementById('readingRefNotes');
+        if(!el) return;
+        const notes = (reading && reading.refNotes) || [];
+        if(!notes.length){ el.innerHTML = ''; el.style.display = 'none'; return; }
+        el.style.display = '';
+        el.innerHTML = '<div class="rf-title">📱 参考原文（小红书真实笔记，点击查看完整内容）</div>' + notes.map(function(n){
+            const link = n.url ? '<a class="rr-link" href="' + escapeHtml(n.url) + '" target="_blank" rel="noopener">' + escapeHtml(n.title || '小红书笔记') + '</a>' : escapeHtml(n.title || '小红书笔记');
+            return '<div class="rr-item">' + link + (n.text ? '<div class="rr-text">' + escapeHtml(n.text) + '</div>' : '') + '</div>';
+        }).join('');
     }
     async function renderReadingArticle(reading) {
         const renderSeq = ++readingRenderSeq;
@@ -18931,6 +18956,8 @@ ${searchRule}
         if (readingHistory.length > 30) readingHistory.pop();
         saveReadingHistory();
         renderReadingArticle(reading);
+        renderReadingFollowups(reading);
+        renderReadingRefNotes(reading);
         renderReadingHistory();
         showToast('✅ 已开始阅读（共 ' + paras.length + ' 段）');
     }
