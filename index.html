@@ -1173,9 +1173,8 @@
                     <span class="ws-follow-badge" id="readingFollowBadge"></span>
                 </div>
                 <div class="reading-level-row">
-                    <label id="readingTopicLabel">📌 阅读话题：</label>
-                    <select id="readingTopicSelect"></select>
-                    <button id="readingFreshTopicsBtn" title="联网获取今天的最新话题" style="margin-left:8px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🌐 最新话题</button>
+                    <button id="readingFreshTopicsBtn" title="从小红书获取最新话题" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🌐 最新话题（小红书）</button>
+                    <span id="readingFreshTopicLabel" style="font-size:0.8rem;color:#9a3412;font-weight:700;"></span>
                 </div>
                 <div class="reading-level-row">
                     <label id="readingCustomTopicLabel">✍️ 自定义话题：</label>
@@ -16869,9 +16868,15 @@ const HSK2_VOCAB = [
     }
     function getReadingTopic(){
         const sel = document.getElementById('readingTopicSelect');
-        const v = sel ? sel.value : 'football';
-        if(String(v).startsWith('fresh_') && readingFreshTopic) return readingFreshTopic;
-        return READING_TOPICS.find(x => x.v === v) || READING_TOPICS[0];
+        if(sel){
+            const v = sel.value;
+            if(String(v).startsWith('fresh_') && readingFreshTopic) return readingFreshTopic;
+            return READING_TOPICS.find(x => x.v === v) || READING_TOPICS[0];
+        }
+        // 已去掉话题下拉框：优先用「最新话题（小红书）」，否则用上次保存的默认话题
+        if(readingFreshTopic) return readingFreshTopic;
+        const saved = (currentUser && localStorage.getItem(readingTopicKey())) || 'football';
+        return READING_TOPICS.find(x => x.v === saved) || READING_TOPICS[0];
     }
     function readingTopicSearchQuery(v){
         const map = {
@@ -16884,23 +16889,46 @@ const HSK2_VOCAB = [
         return map[v] || '中国 热搜';
     }
     async function fetchFreshReadingTopics(){
-        const apiKey = currentApiKey();
-        if(!apiKey){ alert(t('api_key_required')); return; }
         const btn = document.getElementById('readingFreshTopicsBtn');
         if(btn){ btn.disabled = true; btn.textContent = '⏳...'; }
+        const _lbl = document.getElementById('readingFreshTopicLabel');
+        if(_lbl) _lbl.textContent = '';
         const todayCn = getTodayCnDate(0);
         let newTopic = null;
         try{
-            const prompt = '今天是' + todayCn + '。请给我【一个】最近中国社交媒体（抖音、微博、小红书、B站等）上真实流行的最新热点话题，适合HSK学生做阅读练习。话题要真实存在、可查证、积极健康、不过时；必须能说出真实发生的时间和真实的地点/人物/事件，不能是编造的热点。输出JSON：{"v":"话题英文标识","label":"话题中文名（10字以内）","prompt":"文章必须围绕这个最新热点来写，先交代最近发生的具体真实时间，再讲述真实内容（真实地点、真实人名、真实事件），像真实的近期网络热帖，禁止编造细节"}';
-            const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-pro', thinking:{ type:'disabled' }, max_tokens:1024, messages:[{ role:'user', content:prompt }], temperature:0.9, response_format:{ type:'json_object' } }) });
-            const data = await resp.json();
-            if(data.error) throw new Error(data.error.message || 'API error');
-            let c = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
-            c = c.replace(/```json/g,'').replace(/```/g,'').trim();
-            const r = safeJsonParse(c);
-            const t = (r && r.topic) || r;
-            if(!t || !t.label) throw new Error('empty');
-            newTopic = { v: t.v || 'fresh', labelCn: t.label, label: t.label, prompt: t.prompt || ('文章必须围绕最新热点「' + t.label + '」来写，内容要像最近的真实网络内容，交代最近的时间。') };
+            // 最新话题从小红书找：取最近发布的真实笔记作为话题
+            try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
+            if(window._xhsAvailable){
+                const xhsResp = await fetch('/xhs/hot', { signal: aiFetchSignal(null, 15000) });
+                if(xhsResp.ok){
+                    const xhsData = await xhsResp.json();
+                    const items = (xhsData && xhsData.items) || [];
+                    const cand = items.find(function(it){ return it && (it.title || it.text); });
+                    if(cand){
+                        const rawTitle = String(cand.title || cand.text || '').replace(/[#@].*$/, '').trim();
+                        const title = rawTitle.slice(0, 14);
+                        if(title){
+                            newTopic = { v: 'fresh_xhs_' + Date.now(), labelCn: title, label: title, prompt: '文章必须围绕小红书最新话题「' + title + '」来写：基于搜索到的小红书真实笔记内容，先交代最近的真实时间，再写真实内容（地点、人物、事件、做法等都要来自笔记），禁止编造细节。' };
+                            if(_lbl) _lbl.textContent = '📕 ' + title;
+                        }
+                    }
+                }
+            }
+            // 小红书不可用/失败 → 回退：让 AI 给一个真实热点话题
+            if(!newTopic){
+                const apiKey = currentApiKey();
+                if(!apiKey){ alert(t('api_key_required')); if(btn){ btn.disabled = false; btn.textContent = t('reading.fresh_topics_btn') || '🌐 最新话题'; } return; }
+                const prompt = '今天是' + todayCn + '。请给我【一个】最近中国社交媒体（抖音、微博、小红书、B站等）上真实流行的最新热点话题，适合HSK学生做阅读练习。话题要真实存在、可查证、积极健康、不过时；必须能说出真实发生的时间和真实的地点/人物/事件，不能是编造的热点。输出JSON：{"v":"话题英文标识","label":"话题中文名（10字以内）","prompt":"文章必须围绕这个最新热点来写，先交代最近发生的具体真实时间，再讲述真实内容（真实地点、真实人名、真实事件），像真实的近期网络热帖，禁止编造细节"}';
+                const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-pro', thinking:{ type:'disabled' }, max_tokens:1024, messages:[{ role:'user', content:prompt }], temperature:0.9, response_format:{ type:'json_object' } }) });
+                const data = await resp.json();
+                if(data.error) throw new Error(data.error.message || 'API error');
+                let c = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+                c = c.replace(/```json/g,'').replace(/```/g,'').trim();
+                const r = safeJsonParse(c);
+                const t = (r && r.topic) || r;
+                if(!t || !t.label) throw new Error('empty');
+                newTopic = { v: t.v || 'fresh', labelCn: t.label, label: t.label, prompt: t.prompt || ('文章必须围绕最新热点「' + t.label + '」来写，内容要像最近的真实网络内容，交代最近的时间。') };
+            }
         }catch(e){
             if(btn){ btn.disabled = false; btn.textContent = t('reading.fresh_topics_btn') || '🌐 最新话题'; }
             showToast((t('reading.fresh_topics_fail') || '获取失败，请检查网络或API') + (e && e.message ? '（' + e.message + '）' : ''));

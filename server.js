@@ -247,7 +247,7 @@ function handleDoubaoProxy(req, res) {
 }
 
 // 小红书笔记搜索代理：转发到第三方数据接口（如 DataXAPI），只把标题/正文/点赞/链接等公开字段返回前端
-function handleXhsSearch(res, q) {
+function handleXhsSearch(res, q, sortNewest) {
     if (!XHS_CONFIG || !XHS_CONFIG.key) {
         res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: '小红书搜索未配置：请在 xhs-key.txt 第1行填第三方数据接口 Key（第2行可填接口地址，默认 https://api.dataxapi.com）' }));
@@ -255,7 +255,7 @@ function handleXhsSearch(res, q) {
     }
     let upstreamUrl = '';
     try {
-        upstreamUrl = XHS_CONFIG.base + '/v1/xiaohongshu/notes/search?query=' + encodeURIComponent(q);
+        upstreamUrl = XHS_CONFIG.base + '/v1/xiaohongshu/notes/search?query=' + encodeURIComponent(q) + (sortNewest ? '&sort=newest' : '');
     } catch (e) {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: '无效的搜索词' }));
@@ -1613,6 +1613,14 @@ const server = http.createServer((req, res) => {
             res.writeHead(400, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: '无效的小红书搜索请求' }));
         }
+        return;
+    }
+
+    // 最新话题：从小红书取最近发布的真实笔记（热搜接口不可用时，用轮换关键词按最新排序搜索）
+    if (req.url === '/xhs/hot' && req.method === 'GET') {
+        const HOT_QUERIES = ['最近', '分享', '今天', '攻略'];
+        const hotQ = HOT_QUERIES[Math.floor(Date.now() / 86400000) % HOT_QUERIES.length];
+        handleXhsSearch(res, hotQ, true);
         return;
     }
 
