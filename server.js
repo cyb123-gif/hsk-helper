@@ -66,16 +66,24 @@ function loadDoubaoConfig() {
 
 let DOUBAO_CONFIG = loadDoubaoConfig();
 
-// 从小红书数据接口配置读取：第 1 行 = 第三方数据接口 Key（如 DataXAPI），第 2 行（可选）= 接口地址，默认 https://api.dataxapi.com
+// 从小红书数据接口配置读取：
+// 第 1 行 = 第三方数据接口 Key
+// 第 2 行（可选）= 接口地址（默认按提供商自动选）
+// 第 3 行（可选）= 提供商：dataxapi（默认）/ socialtoai / everyinfra
 function loadXhsConfig() {
     const keyFile = path.join(__dirname, 'xhs-key.txt');
+    const DEFAULTS = { dataxapi: 'https://api.dataxapi.com', socialtoai: 'https://api.socialtoai.com', everyinfra: 'https://api.everyinfra.com' };
     try {
         const content = fs.readFileSync(keyFile, 'utf-8');
         const lines = content.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
         if (!lines.length) return null;
-        return { key: lines[0], base: (lines[1] || process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, '') };
+        const provider = (lines[2] || process.env.XHS_PROVIDER || 'dataxapi').toLowerCase();
+        return { key: lines[0], base: (lines[1] || DEFAULTS[provider] || process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, ''), provider: provider };
     } catch (e) { /* 文件不存在 */ }
-    if (process.env.XHS_API_KEY) return { key: process.env.XHS_API_KEY, base: (process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, '') };
+    if (process.env.XHS_API_KEY) {
+        const provider = (process.env.XHS_PROVIDER || 'dataxapi').toLowerCase();
+        return { key: process.env.XHS_API_KEY, base: (process.env.XHS_API_BASE || DEFAULTS[provider] || 'https://api.dataxapi.com').replace(/\/+$/, ''), provider: provider };
+    }
     return null;
 }
 
@@ -246,16 +254,56 @@ function handleDoubaoProxy(req, res) {
     });
 }
 
-// 小红书笔记搜索代理：转发到第三方数据接口（如 DataXAPI），只把标题/正文/点赞/链接等公开字段返回前端
-function handleXhsSearch(res, q, sortNewest) {
+// 小红书笔记搜索代理：支持多家第三方数据接口（dataxapi / socialtoai / everyinfra），统一返回 {items:[{title,text,likes,url,published_at}]}
+// 构造上游请求：不同提供商的接口格式不同
+function buildXhsSearchRequest(q, sortNewest, kind) {
+    const prov = (XHS_CONFIG && XHS_CONFIG.provider) || 'dataxapi';
+    const base = (XHS_CONFIG && XHS_CONFIG.base) || 'https://api.dataxapi.com';
+    if (prov === 'socialtoai') {
+        if (kind === 'hot') return { method: 'POST', path: '/v1/trending', body: JSON.stringify({ platform: 'xiaohongshu' }), headers: { 'Content-Type': 'application/json' } };
+        return { method: 'POST', path: '/v1/search', body: JSON.stringify({ platform: 'xiaohongshu', query: q }), headers: { 'Content-Type': 'application/json' } };
+    }
+    if (prov === 'everyinfra') {
+        if (kind === 'hot') return { method: 'GET', path: '/xiaohongshu/search?query=' + encodeURIComponent('热门') + '&sort=newest', body: null };
+        return { method: 'GET', path: '/xiaohongshu/search?query=' + encodeURIComponent(q) + (sortNewest ? '&sort=newest' : '') };
+    }
+    // dataxapi 及其兼容接口（默认）
+    return { method: 'GET', path: '/v1/xiaohongshu/notes/search?query=' + encodeURIComponent(q) + (sortNewest ? '&sort=newest' : '') };
+}
+// 容错解析：不同提供商返回字段不一样，统一映射
+function extractXhsItems(json) {
+    let arr = null;
+    const d = (json && typeof json === 'object') ? (json.data || json) : {};
+    if (Array.isArray(d)) arr = d;
+    else if (Array.isArray(d.items)) arr = d.items;
+    else if (Array.isArray(d.results)) arr = d.results;
+    else if (Array.isArray(d.notes)) arr = d.notes;
+    else if (Array.isArray(d.posts)) arr = d.posts;
+    else if (Array.isArray(d.trending)) arr = d.trending;
+    else if (Array.isArray(d.list)) arr = d.list;
+    if (!Array.isArray(arr)) return [];
+    return arr.slice(0, 10).map(function (it) {
+        if (!it || typeof it !== 'object') return null;
+        const m = it.metrics && typeof it.metrics === 'object' ? it.metrics : {};
+        const likes = (typeof m.likes === 'number') ? m.likes : (typeof it.likes === 'number' ? it.likes : (typeof it.like_count === 'number' ? it.like_count : (typeof it.likesCount === 'number' ? it.likesCount : 0)));
+        return {
+            title: String(it.title || it.name || '').slice(0, 120),
+            text: String(it.text || it.desc || it.content || it.description || it.caption || '').slice(0, 300),
+            likes: likes,
+            url: String(it.url || it.link || it.share_url || it.permalink || ''),
+            published_at: String(it.published_at || it.publish_time || it.created_at || it.time || '')
+        };
+    }).filter(function (it) { return it && (it.title || it.text); });
+}
+function handleXhsSearch(res, q, sortNewest, kind) {
     if (!XHS_CONFIG || !XHS_CONFIG.key) {
         res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ error: '小红书搜索未配置：请在 xhs-key.txt 第1行填第三方数据接口 Key（第2行可填接口地址，默认 https://api.dataxapi.com）' }));
+        res.end(JSON.stringify({ error: '小红书搜索未配置：请在 xhs-key.txt 第1行填第三方数据接口 Key，第3行填提供商（dataxapi / socialtoai / everyinfra）' }));
         return;
     }
-    let upstreamUrl = '';
+    let reqSpec = null;
     try {
-        upstreamUrl = XHS_CONFIG.base + '/v1/xiaohongshu/notes/search?query=' + encodeURIComponent(q) + (sortNewest ? '&sort=newest' : '');
+        reqSpec = buildXhsSearchRequest(q, sortNewest, kind);
     } catch (e) {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: '无效的搜索词' }));
@@ -263,16 +311,19 @@ function handleXhsSearch(res, q, sortNewest) {
     }
     let host = '', path = '';
     try {
-        const u = new URL(upstreamUrl);
+        const u = new URL((XHS_CONFIG.base || 'https://api.dataxapi.com') + reqSpec.path);
         host = u.hostname; path = u.pathname + u.search;
     } catch (e) {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: '小红书接口地址无效' }));
         return;
     }
+    const headers = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + XHS_CONFIG.key };
+    if (reqSpec.headers) Object.assign(headers, reqSpec.headers);
+    if (reqSpec.body) headers['Content-Length'] = Buffer.byteLength(reqSpec.body);
     const proxyReq = https.request({
-        hostname: host, port: 443, path: path, method: 'GET',
-        headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + XHS_CONFIG.key },
+        hostname: host, port: 443, path: path, method: reqSpec.method || 'GET',
+        headers: headers,
         timeout: 10000
     }, (proxyRes) => {
         let body = '';
@@ -286,16 +337,7 @@ function handleXhsSearch(res, q, sortNewest) {
                 res.end(JSON.stringify({ error: '小红书搜索失败：' + proxyRes.statusCode }));
                 return;
             }
-            const raw = (json.data && Array.isArray(json.data.items)) ? json.data.items : [];
-            const items = raw.slice(0, 10).map(function (it) {
-                return {
-                    title: String(it.title || '').slice(0, 120),
-                    text: String(it.text || it.desc || it.content || '').slice(0, 300),
-                    likes: (it.metrics && typeof it.metrics.likes === 'number') ? it.metrics.likes : (typeof it.likes === 'number' ? it.likes : 0),
-                    url: String(it.url || ''),
-                    published_at: String(it.published_at || it.publish_time || '')
-                };
-            }).filter(function (it) { return it.title || it.text; });
+            const items = extractXhsItems(json);
             // 只选「文字版」笔记：优先返回正文有实质文字内容的笔记（纯图片/纯视频笔记没有可参考的文字，不适合喂给 AI）
             const hasText = function (it) { return (String(it.text || '').replace(/[#@\s\u4e00-\u9fff]/g, '').length >= 6) || (String(it.text || '').replace(/\s/g, '').length >= 15); };
             const textNotes = items.filter(hasText);
@@ -313,7 +355,7 @@ function handleXhsSearch(res, q, sortNewest) {
         res.writeHead(504, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: '小红书搜索超时' }));
     });
-    proxyReq.end();
+    proxyReq.end(reqSpec.body || undefined);
 }
 
 // Groq 语音转文字代理（multipart/form-data 直接流转发）
@@ -1616,11 +1658,11 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // 最新话题：从小红书取最近发布的真实笔记（热搜接口不可用时，用轮换关键词按最新排序搜索）
+    // 最新话题：从小红书取最新内容（dataxapi/everyinfra 用最新排序搜索；socialtoai 用 Trending 接口）
     if (req.url === '/xhs/hot' && req.method === 'GET') {
         const HOT_QUERIES = ['最近', '分享', '今天', '攻略'];
         const hotQ = HOT_QUERIES[Math.floor(Date.now() / 86400000) % HOT_QUERIES.length];
-        handleXhsSearch(res, hotQ, true);
+        handleXhsSearch(res, hotQ, true, 'hot');
         return;
     }
 
