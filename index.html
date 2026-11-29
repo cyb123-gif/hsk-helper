@@ -585,6 +585,10 @@
         .mode-chat-input-row { display: flex; gap: 8px; }
         .mode-chat-input-row input { flex: 1; padding: 8px 12px; border: 1.5px solid #d0dae8; border-radius: 14px; font-size: 0.9rem; }
         .mode-chat-btn { border: none; border-radius: 14px; padding: 7px 14px; cursor: pointer; font-size: 0.82rem; font-weight: 700; }
+        .reading-followups { margin: 10px 0 0; background: #f0f7ff; border: 1px solid #bfd9f7; border-radius: 14px; padding: 10px 12px; }
+        .reading-followups .rf-title { font-size: 0.82rem; font-weight: 700; color: #1e2b5e; margin-bottom: 8px; }
+        .reading-followups .rf-chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 14px; border: 1px solid #f0c040; background: #fffde7; color: #9a3412; cursor: pointer; font-size: 0.8rem; }
+        .reading-followups .rf-chip:hover { background: #fef3c7; }
         .reading-level-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .reading-level-row label { font-size: 0.82rem; font-weight: 700; color: #8a7a5a; white-space: nowrap; }
         .reading-level-row select { padding: 6px 12px; border-radius: 16px; border: 1.5px solid #f0c78e; background: white; color: #1e2b5e; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
@@ -1184,6 +1188,7 @@
             <div class="reading-content" id="readingContent">
                 <div class="empty-detail" id="readingEmpty">还没有生成短文。选择等级后点击「生成短文」，AI 会为你写一篇有趣的短文。</div>
             </div>
+            <div id="readingFollowups" class="reading-followups" style="display:none;"></div>
             <div id="readingAsrPanel" class="reading-asr-panel" style="display:none;"></div>
             <div id="readingTaskArea" class="reading-task-area" style="display:none;">
                 <div class="reading-task-tabs">
@@ -16917,6 +16922,21 @@ const HSK2_VOCAB = [
         if(location.protocol === 'http:' || location.protocol === 'https:') return '/search-news';
         return '';
     }
+    // 小红书真实笔记素材（可选）：服务器配置了第三方小红书数据接口（xhs-key.txt）时才启用；
+    // 检测结果缓存一次，不配置时零开销、不影响生成流程
+    window._xhsAvailable = window._xhsAvailable === undefined ? undefined : window._xhsAvailable;
+    async function ensureXhsAvailable(){
+        if(window._xhsAvailable !== undefined) return window._xhsAvailable;
+        try{
+            const resp = await fetch('/xhs/status', { signal: aiFetchSignal(null, 4000) });
+            const data = await resp.json();
+            window._xhsAvailable = !!(data && data.available);
+        }catch(e){ window._xhsAvailable = false; }
+        return window._xhsAvailable;
+    }
+    function xhsSearchBase(){
+        return window._xhsAvailable ? '/xhs/search' : '';
+    }
     function getTodayCnDate(offsetDays){
         const d = new Date();
         d.setDate(d.getDate() + (offsetDays || 0));
@@ -17219,7 +17239,23 @@ const HSK2_VOCAB = [
                 }
             } catch (e) { /* rss2json 失败也继续 */ }
         }
-        const searchRule = newsContext ? newsContext : '【联网搜索素材】本次未搜索到新闻素材，文章可以写一个时间明确属于' + nowYear + '年近期的话题，但不要编造具体可查证的假新闻。';
+        // 小红书真实笔记素材（可选，服务器配置第三方接口后自动启用）：生活经验/做法/体验类话题更真实
+        let xhsContext = '';
+        try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
+        if (window._xhsAvailable) {
+            try {
+                const xhsResp = await fetch('/xhs/search?q=' + encodeURIComponent(searchQuery));
+                if (xhsResp.ok) {
+                    const xhsData = await xhsResp.json();
+                    const xhsItems = (xhsData && xhsData.items) || [];
+                    if (xhsItems.length) {
+                        xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实），并用' + vocabLevelLabel(mix.level) + '水平的简单中文改写，不要直接照抄长句。\n' +
+                            xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 80) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
+                    }
+                }
+            } catch (e) { /* 小红书搜索失败不影响生成 */ }
+        }
+        const searchRule = (newsContext ? newsContext : '【联网搜索素材】本次未搜索到新闻素材，文章可以写一个时间明确属于' + nowYear + '年近期的话题，但不要编造具体可查证的假新闻。') + (xhsContext ? '\n\n' + xhsContext : '');
         // 阅读只针对本模块：把「阅读理解还没点亮」的目标等级词自动加入必用词语（不跨模块带入听力词/听力错词）
         const _wsReadingWords = (function(){
             try{ return wsPickUnlit('reading', 8, mix.level); }catch(e){ return []; }
@@ -17326,6 +17362,7 @@ ${searchRule}
   "usedWords": ["短文中实际用到的本等级词汇"],
   "properNouns": ["正文中出现的所有人名、地名、机构名、作品名等专有名词（按原文原样列出；没有就填空数组）"],
   "cultureNotes": [{"term":"文章中的中文词","note":"用${targetLang}简单解释"}],
+  "followups": ["3个学生读完这篇文章后可能想进一步了解的问题（简单中文，每个不超过15个字，紧扣文章内容）"],
   "imageKeyword": "必须与本文内容直接相关的英文图片搜索关键词（2-4个英文单词，只描述文章主角/场景/物品，如写中秋节月饼就写 mid autumn festival mooncake，写熊猫就写 giant panda；严禁输出中文或其他语言；不要选需要文字、海报、图表、截图才能表达的词）",
   "topic": "这篇短文的新闻主题（用${targetLang}一句话说明）"
 }
@@ -17414,6 +17451,7 @@ ${searchRule}
                 usedWords: usedWords,
                 properNouns: (Array.isArray(result.properNouns) ? result.properNouns : []).map(p => String(p || '').trim()).filter(p => p.length >= 2 && /[\u4e00-\u9fff]/.test(p)),
                 cultureNotes: (Array.isArray(result.cultureNotes) ? result.cultureNotes : []).filter(cn => cn && cn.term).slice(0, 6),
+                followups: (Array.isArray(result.followups) ? result.followups : []).map(q => String(q || '').trim()).filter(q => q && q.length <= 30).slice(0, 3),
                 topic: result.topic || '',
                 level: mix.level,
                 date: getLocalDateTime()
@@ -17460,6 +17498,7 @@ ${searchRule}
             }
             currentReading = reading;
             renderReadingArticle(reading);
+            renderReadingFollowups(reading);
             renderReadingHistory();
             const _gsDone = document.getElementById('readingGenStatus'); if(_gsDone) _gsDone.remove();
             if(!window._extListenRequest){
@@ -17902,6 +17941,23 @@ ${searchRule}
         } else {
             hideReadingSelection();
         }
+    }
+    // 文章生成后显示「想进一步了解？」追问按钮：点击直接进入文章讨论，向 AI 追问该问题
+    function renderReadingFollowups(reading){
+        const el = document.getElementById('readingFollowups');
+        if(!el) return;
+        const qs = (reading && reading.followups) || [];
+        if(!qs.length){ el.innerHTML = ''; el.style.display = 'none'; return; }
+        el.style.display = '';
+        el.innerHTML = '<div class="rf-title">🔍 想进一步了解？点一个问题，AI 老师接着讲：</div>' + qs.map(function(q, i){
+            return '<button class="rf-chip" data-q="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>';
+        }).join('');
+        el.querySelectorAll('.rf-chip').forEach(function(b){
+            b.onclick = function(){
+                const q = b.dataset.q;
+                if(q) jumpToChatFromMode('reading', q);
+            };
+        });
     }
     async function renderReadingArticle(reading) {
         const renderSeq = ++readingRenderSeq;
@@ -19490,9 +19546,10 @@ ${searchRule}
         document.getElementById('gotoChatYes').onclick = function(){ ov.remove(); jumpToChatFromMode(kind); };
         document.getElementById('gotoChatNo').onclick = function(){ ov.remove(); };
     }
-    async function jumpToChatFromMode(kind){
+    async function jumpToChatFromMode(kind, presetQuestion){
         const apiKey = currentApiKey();
         if(!apiKey){ alert(t('api_key_required')); return; }
+        const presetQ = String(presetQuestion || '').trim();
         let ctx = '';
         if(kind === 'reading'){
             if(!currentReading){ showToast(t('reading.no_article')); return; }
@@ -19512,6 +19569,13 @@ ${searchRule}
             window._chatTopicContext = '学生刚写完一篇作文。作文：' + String(text).slice(0, 1000);
         }
         switchMode('chat');
+        if (presetQ) {
+            // 用户点了「想进一步了解」的问题：直接把该问题作为 AI 主持人提出的问题进入文章讨论
+            chatHistory.push({ role:'assistant', content: presetQ, time: new Date().toISOString() });
+            saveChatHistory();
+            addAssistantMessage(presetQ.replace(/\n/g, '<br>'), true, presetQ);
+            return;
+        }
         addAssistantMessage(t('mode_chat.preparing').replace('{kind}', kind === 'reading' ? t('reading.kind_name') : t('writing.kind_name')), false);
         const targetLang = targetLangSelect.value;
         const level = parseInt(aiLevelSelect.value) || 3;

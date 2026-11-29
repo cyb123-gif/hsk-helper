@@ -66,6 +66,21 @@ function loadDoubaoConfig() {
 
 let DOUBAO_CONFIG = loadDoubaoConfig();
 
+// 从小红书数据接口配置读取：第 1 行 = 第三方数据接口 Key（如 DataXAPI），第 2 行（可选）= 接口地址，默认 https://api.dataxapi.com
+function loadXhsConfig() {
+    const keyFile = path.join(__dirname, 'xhs-key.txt');
+    try {
+        const content = fs.readFileSync(keyFile, 'utf-8');
+        const lines = content.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+        if (!lines.length) return null;
+        return { key: lines[0], base: (lines[1] || process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, '') };
+    } catch (e) { /* 文件不存在 */ }
+    if (process.env.XHS_API_KEY) return { key: process.env.XHS_API_KEY, base: (process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, '') };
+    return null;
+}
+
+let XHS_CONFIG = loadXhsConfig();
+
 // MIME 类型映射
 const MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -229,6 +244,72 @@ function handleDoubaoProxy(req, res) {
         proxyReq.write(outBody);
         proxyReq.end();
     });
+}
+
+// 小红书笔记搜索代理：转发到第三方数据接口（如 DataXAPI），只把标题/正文/点赞/链接等公开字段返回前端
+function handleXhsSearch(res, q) {
+    if (!XHS_CONFIG || !XHS_CONFIG.key) {
+        res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '小红书搜索未配置：请在 xhs-key.txt 第1行填第三方数据接口 Key（第2行可填接口地址，默认 https://api.dataxapi.com）' }));
+        return;
+    }
+    let upstreamUrl = '';
+    try {
+        upstreamUrl = XHS_CONFIG.base + '/v1/xiaohongshu/notes/search?query=' + encodeURIComponent(q);
+    } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '无效的搜索词' }));
+        return;
+    }
+    let host = '', path = '';
+    try {
+        const u = new URL(upstreamUrl);
+        host = u.hostname; path = u.pathname + u.search;
+    } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '小红书接口地址无效' }));
+        return;
+    }
+    const proxyReq = https.request({
+        hostname: host, port: 443, path: path, method: 'GET',
+        headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + XHS_CONFIG.key },
+        timeout: 10000
+    }, (proxyRes) => {
+        let body = '';
+        proxyRes.setEncoding('utf8');
+        proxyRes.on('data', chunk => { body += chunk; });
+        proxyRes.on('end', () => {
+            let json = {};
+            try { json = JSON.parse(body); } catch (e) { /* 非 JSON 忽略 */ }
+            if (proxyRes.statusCode !== 200) {
+                res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ error: '小红书搜索失败：' + proxyRes.statusCode }));
+                return;
+            }
+            const raw = (json.data && Array.isArray(json.data.items)) ? json.data.items : [];
+            const items = raw.slice(0, 10).map(function (it) {
+                return {
+                    title: String(it.title || '').slice(0, 120),
+                    text: String(it.text || it.desc || it.content || '').slice(0, 300),
+                    likes: (it.metrics && typeof it.metrics.likes === 'number') ? it.metrics.likes : (typeof it.likes === 'number' ? it.likes : 0),
+                    url: String(it.url || ''),
+                    published_at: String(it.published_at || it.publish_time || '')
+                };
+            }).filter(function (it) { return it.title || it.text; });
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ items: items }));
+        });
+    });
+    proxyReq.on('error', (err) => {
+        res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '小红书搜索请求失败: ' + err.message }));
+    });
+    proxyReq.on('timeout', () => {
+        proxyReq.destroy();
+        res.writeHead(504, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '小红书搜索超时' }));
+    });
+    proxyReq.end();
 }
 
 // Groq 语音转文字代理（multipart/form-data 直接流转发）
@@ -1512,6 +1593,25 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // 小红书笔记搜索代理（可选：xhs-key.txt 配置第三方数据接口 Key）
+    if (req.url === '/xhs/status') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ available: !!(XHS_CONFIG && XHS_CONFIG.key) }));
+        return;
+    }
+    if (req.url.startsWith('/xhs/search') && req.method === 'GET') {
+        try {
+            const u = new URL(req.url, 'http://localhost');
+            const q = String(u.searchParams.get('q') || '').trim().slice(0, 100);
+            if (!q) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: '缺少 q 参数' })); return; }
+            handleXhsSearch(res, q);
+        } catch (e) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: '无效的小红书搜索请求' }));
+        }
+        return;
+    }
+
     // Groq 语音转文字代理
     if (req.url === GROQ_CLIENT_PATH && req.method === 'POST') {
         handleGroqProxy(req, res);
@@ -1531,9 +1631,10 @@ const server = http.createServer((req, res) => {
         GROQ_API_KEY = loadGroqKey();
         TENCENT_KEYS = loadTencentKeys();
         DOUBAO_CONFIG = loadDoubaoConfig();
+        XHS_CONFIG = loadXhsConfig();
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ status: 'ok', key_configured: !!API_KEY, groq_key_configured: !!GROQ_API_KEY, tencent_tts_configured: !!TENCENT_KEYS, doubao_configured: !!(DOUBAO_CONFIG && DOUBAO_CONFIG.key && DOUBAO_CONFIG.model) }));
-        console.log('[Server] 密钥已重载：DeepSeek ' + (API_KEY ? '有效' : '未配置') + '，Groq ' + (GROQ_API_KEY ? '有效' : '未配置') + '，腾讯云语音 ' + (TENCENT_KEYS ? '有效' : '未配置') + '，豆包 ' + (DOUBAO_CONFIG && DOUBAO_CONFIG.key ? '有效' : '未配置'));
+        res.end(JSON.stringify({ status: 'ok', key_configured: !!API_KEY, groq_key_configured: !!GROQ_API_KEY, tencent_tts_configured: !!TENCENT_KEYS, doubao_configured: !!(DOUBAO_CONFIG && DOUBAO_CONFIG.key && DOUBAO_CONFIG.model), xhs_configured: !!(XHS_CONFIG && XHS_CONFIG.key) }));
+        console.log('[Server] 密钥已重载：DeepSeek ' + (API_KEY ? '有效' : '未配置') + '，Groq ' + (GROQ_API_KEY ? '有效' : '未配置') + '，腾讯云语音 ' + (TENCENT_KEYS ? '有效' : '未配置') + '，豆包 ' + (DOUBAO_CONFIG && DOUBAO_CONFIG.key ? '有效' : '未配置') + '，小红书 ' + (XHS_CONFIG && XHS_CONFIG.key ? '有效' : '未配置'));
         return;
     }
 
