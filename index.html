@@ -589,6 +589,8 @@
         .reading-followups .rf-title { font-size: 0.82rem; font-weight: 700; color: #1e2b5e; margin-bottom: 8px; }
         .reading-followups .rf-chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 14px; border: 1px solid #f0c040; background: #fffde7; color: #9a3412; cursor: pointer; font-size: 0.8rem; }
         .reading-followups .rf-chip:hover { background: #fef3c7; }
+        .reading-followups .rf-ask-row { display: flex; gap: 6px; margin-top: 8px; }
+        .reading-followups .rf-ask-row input { flex: 1; padding: 6px 10px; border: 1px solid #d0dae8; border-radius: 12px; font-size: 0.8rem; outline: none; }
         .reading-refnotes { margin: 10px 0 0; background: #fdf6ec; border: 1px solid #f0d9b5; border-radius: 14px; padding: 10px 12px; }
         .reading-refnotes .rf-title { font-size: 0.82rem; font-weight: 700; color: #7c4a03; margin-bottom: 8px; }
         .reading-refnotes .rr-item { margin-bottom: 8px; font-size: 0.8rem; }
@@ -1199,7 +1201,7 @@
             <div id="readingTaskArea" class="reading-task-area" style="display:none;">
                 <div class="reading-task-tabs">
                     <button class="reading-task-tab active" id="readingJudgeTabBtn">🎯 判断题练习</button>
-                    <button class="reading-task-tab" id="readingRetellTabBtn">📝 复述文章</button>
+                    <button class="reading-task-tab" id="readingRetellTabBtn" style="display:none;">📝 复述文章</button>
                 </div>
                 <div id="readingJudgeArea" class="reading-judge-area"></div>
                 <div id="readingRetellPrep" class="reading-retell-prep" style="display:none;">
@@ -17241,7 +17243,7 @@ const HSK2_VOCAB = [
             }
             topicInstr = topicIsRequirement
                 ? '【写作要求 - 最高优先级】学生用一句话提出了一个写作要求，请严格按这个要求写文章：' + customTopic + '。全文从头到尾都要满足这个要求：标题要点题，每一段都要为实现这个要求服务，不要偏题、不要加入无关话题；写完自检：把要求逐条对照文章，确认每一点都做到了，没做到就重写。要求必须合法合规、积极健康；如果涉及违法、暴力、色情、政治敏感等内容，请拒绝并改写为一个安全、积极、适合语言学习的话题。'
-                : '【唯一主题 - 最高优先级】文章只能围绕这一个主题：' + customTopic + '。全文从头到尾只写这个主题，不要加入任何其他话题、热点、新闻、节日、人物或事件；不要写着写着转到别的主题；搜索素材只能作为这个主题的事实参考。话题必须合法合规、积极健康；如果话题涉及违法、暴力、色情、政治敏感等内容，请拒绝该话题并改写为一个安全、积极、适合语言学习的话题。';
+                : '【唯一主题+必须回答问题 - 最高优先级】文章只能围绕这一个主题：' + customTopic + '。如果学生输入的是一个问题（如“怎么做…”“为什么…”“什么是…”“怎么样…”），文章必须正面、直接回答这个问题：开头第一段直接给出答案，再展开原因/方法/步骤/例子；写完自检：如果学生读完文章仍然不知道问题的答案，就必须重写。全文从头到尾只写这个主题，不要加入任何其他话题、热点、新闻、节日、人物或事件；不要写着写着转到别的主题；搜索素材只能作为这个主题的事实参考。话题必须合法合规、积极健康；如果话题涉及违法、暴力、色情、政治敏感等内容，请拒绝该话题并改写为一个安全、积极、适合语言学习的话题。';
         } else {
             const topic = topicObj;
             topicInstr = String(topic.v).startsWith('fresh_')
@@ -17261,6 +17263,7 @@ const HSK2_VOCAB = [
         // 小红书真实笔记素材（可选，服务器配置第三方接口后自动启用）：生活经验/做法/体验类话题更真实
         let xhsContext = '';
         let xhsRefNotes = [];
+        let xhsRefVideos = [];
         try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
         if (window._xhsAvailable) {
             try {
@@ -17269,16 +17272,20 @@ const HSK2_VOCAB = [
                 const _xhsKey = 'q:' + searchQuery;
                 const _xhsCached = window._xhsCache[_xhsKey];
                 let xhsItems = [];
+                let xhsVideos = [];
                 if (_xhsCached && (Date.now() - _xhsCached.t) < 600000) {
                     xhsItems = _xhsCached.items || [];
+                    xhsVideos = _xhsCached.videos || [];
                 } else {
                     const xhsResp = await fetch('/xhs/search?q=' + encodeURIComponent(searchQuery));
                     if (xhsResp.ok) {
                         const xhsData = await xhsResp.json();
                         xhsItems = (xhsData && xhsData.items) || [];
-                        window._xhsCache[_xhsKey] = { t: Date.now(), items: xhsItems };
+                        xhsVideos = (xhsData && xhsData.videos) || [];
+                        window._xhsCache[_xhsKey] = { t: Date.now(), items: xhsItems, videos: xhsVideos };
                     }
                 }
+                xhsRefVideos = xhsVideos.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), url: String(it.url || '') })).filter(v => v.title && v.url);
                 if (xhsItems.length) {
                         xhsRefNotes = xhsItems.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), text: String(it.text || '').slice(0, 160), url: String(it.url || '') })).filter(n => n.title || n.text);
                         xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+文字内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实）。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、品牌、效果等事实，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，而不是删掉；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。【专有名词不限等级】人名、地名、品牌名、菜名、产品名、平台名等专有名词（如瑞幸、番茄炒蛋、上海）不受目标等级限制，必须按原文原样写进文章，不计数到超纲词；普通动词、形容词再用简单说法。\n' +
@@ -17369,7 +17376,7 @@ ${searchRule}
 2. 建议新词（学生没学过，从${nextLevelName}中选3-8个自然用进短文，并在newWords中列出；同样受【意思优先】约束）：${newList}
 3. 其他词语必须符合${levelName}水平；如果有很难的词，必须改成${levelName}的简单说法。
 4. 尽量让短文中有3-8个新词（从建议新词中选，真正写进正文），让学生有东西可学。
-5. 尽量使用至少12个第1条的可用词汇（从上面列表里选，自然写进正文），并把它们写进 usedWords 字段，不要编造；如果达不到12个，就如实填写真正用到的词。
+5. 在句子自然的前提下尽量多用第1条列表里的词，不设数量下限；每句话都必须是母语者会自然说的话，如果某个词放进去会让句子别扭，就绝不用这个词；把真正用到的词写进 usedWords 字段，不要编造。
 6. 篇幅允许的情况下，尽量多地使用第1条列表里的词，越多越好；但【意思优先】原则高于本要求。
 7. 超纲词：低等级（如HSK1）为了把意思说清楚，允许使用少量必要的超纲词（全文不超过3个），但要优先使用最自然的说法，例如应写「打开手机」而不是「开手机」；能用已学词语说清楚的，就不要用超纲词。写完数一数：如果本等级词覆盖明显不足，就把一些超纲词换成本等级词（前提是句子依然自然）。【专有名词例外 - 必须遵守】人名、地名、品牌名、菜名、产品名、平台名等专有名词不受这个限制、不计数，必须按原文原样保留（如「瑞幸」「番茄炒蛋」「上海」「皮爷咖啡」），不要为了降级把它们改写成奇怪的说法。
 
@@ -17413,6 +17420,8 @@ ${searchRule}
             const content = (data.choices[0].message.content || '').replace(/```json/g, '').replace(/```/g, '').trim();
             const result = safeJsonParse(content);
             if (!result.content) throw new Error('empty content');
+            // 生成的文章题目就是用户输入话题栏的内容
+            if (customTopic) { result.title = customTopic; }
             // 时效性校验：出现往年旧时间表述（去年/前年/往年）就重试
             const _freshText = (result.title || '') + '\n' + (result.content || '');
             const _curYear = new Date().getFullYear();
@@ -17438,7 +17447,7 @@ ${searchRule}
             // 词汇数量不足、或本等级词+高一级词覆盖比例过低、或话题没扣住时自动重试（最多2次）
             const coverage = measureReadingCoverage(result.content || '', mix.level, mix.nextLevel);
             // 一句话写作要求不做“逐字出现”校验（由 AI 按提示词自检），普通话题仍要求扣题
-            const topicCheckSource = (!customTopic || topicIsRequirement) ? (customTopic ? '' : ((topicObj && (topicObj.check || topicObj.labelCn)) || '')) : customTopic;
+            const topicCheckSource = (!customTopic || topicIsRequirement) ? (customTopic ? '' : (topicObj && String(topicObj.v || '').startsWith('fresh_') ? '' : ((topicObj && (topicObj.check || topicObj.labelCn)) || ''))) : customTopic;
             const topicOk = topicCheckSource ? readingTopicHit(topicCheckSource, (result.title || '') + '\n' + (result.content || '')) : true;
             const wordsOk = mustWords.length === 0 || mustWords.every(w => String(result.content || '').indexOf(w) !== -1);
             let maxRetry = 2;
@@ -17488,6 +17497,7 @@ ${searchRule}
                 cultureNotes: (Array.isArray(result.cultureNotes) ? result.cultureNotes : []).filter(cn => cn && cn.term).slice(0, 6),
                 followups: (Array.isArray(result.followups) ? result.followups : []).map(q => String(q || '').trim()).filter(q => q && q.length <= 30).slice(0, 3),
                 refNotes: xhsRefNotes,
+                refVideos: xhsRefVideos,
                 topic: result.topic || '',
                 level: mix.level,
                 date: getLocalDateTime()
@@ -17835,9 +17845,7 @@ ${searchRule}
             } else if (tk.cls === 'proper') {
                 html += '<span class="read-word proper" data-word="' + escapeHtml(tk.word) + '" data-level="0" title="' + escapeHtml(tk.word + ' · 专有名词') + '">' + content + '</span>';
             } else {
-                const lvName = tk.level ? vocabLevelLabel(tk.level) : '';
-                const catLabel = tk.level ? (tk.level < level ? t('ws.badge_known') : (tk.level === level ? t('ws.badge_target') : t('ws.badge_above'))) : '';
-                const title = tk.level ? (tk.word + ' · ' + lvName + ' · ' + catLabel) : tk.word;
+                const title = tk.word;
                 html += '<span class="read-word ' + tk.cls + '" data-word="' + escapeHtml(tk.word) + '" data-level="' + tk.level + '" title="' + escapeHtml(title) + '">' + content + '</span>';
             }
             pos = tk.end;
@@ -17980,30 +17988,68 @@ ${searchRule}
         }
     }
     // 文章生成后显示「想进一步了解？」追问按钮：点击直接进入文章讨论，向 AI 追问该问题
+    function readingFollowupLabels(){
+        const m = {
+            'Chinese': ['🔍 想进一步了解？点一个问题，AI 老师接着讲：', '输入你的问题，点「问 AI」和 AI 老师聊', '问 AI'],
+            'English': ['🔍 Want to know more? Tap a question and the AI teacher continues:', 'Type your question, then tap "Ask AI" to chat with the teacher', 'Ask AI'],
+            'Japanese': ['🔍 もっと知りたい？質問をタップするとAI先生が続けて話します：', '質問を入力して「AIに聞く」を押すとチャットへ', 'AIに聞く'],
+            'Korean': ['🔍 더 알고 싶나요? 질문을 누르면 AI 선생님이 이어서 설명해요:', '질문을 입력하고 「AI에게 묻기」를 누르면 채팅으로 이동', 'AI에게 묻기'],
+            'French': ['🔍 Envie d\'en savoir plus ? Touchez une question :', 'Saisissez votre question puis appuyez sur « Demander à l\'IA »', 'Demander'],
+            'German': ['🔍 Mehr wissen? Tippe eine Frage an:', 'Frage eingeben und auf „KI fragen“ tippen', 'KI fragen'],
+            'Spanish': ['🔍 ¿Quieres saber más? Toca una pregunta:', 'Escribe tu pregunta y pulsa «Preguntar a la IA»', 'Preguntar'],
+            'Russian': ['🔍 Хотите узнать больше? Нажмите на вопрос:', 'Введите вопрос и нажмите «Спросить ИИ»', 'Спросить ИИ'],
+            'Thai': ['🔍 อยากรู้เพิ่มไหม? แตะคำถาม:', 'พิมพ์คำถามแล้วกด "ถาม AI"', 'ถาม AI'],
+            'Italian': ['🔍 Vuoi saperne di più? Tocca una domanda:', 'Scrivi la domanda e premi «Chiedi all\'IA»', 'Chiedi'],
+            'Vietnamese': ['🔍 Muốn biết thêm? Chạm vào câu hỏi:', 'Nhập câu hỏi rồi bấm "Hỏi AI"', 'Hỏi AI'],
+            'Indonesian': ['🔍 Ingin tahu lebih lanjut? Ketuk pertanyaan:', 'Ketik pertanyaan lalu tekan "Tanya AI"', 'Tanya AI'],
+            'Slovak': ['🔍 Chcete vedieť viac? Ťuknite na otázku:', 'Napíšte otázku a stlačte „Opýtať sa AI“', 'Opýtať sa AI']
+        };
+        const lang = (targetLangSelect && targetLangSelect.value) || 'Chinese';
+        return m[lang] || m.Chinese;
+    }
+    // 点一个问题 / 自己输入问题 → 跳转聊天模式，AI 直接回答这句话；
+    // 这一轮不进入词语/语法改错分析，也不自动朗读
+    function askReadingFollowup(q){
+        const qq = String(q || '').trim();
+        if(!qq) return;
+        if(!currentReading){ showToast(t('reading.no_article')); return; }
+        window._hideReadingForTask = 'discuss';
+        window._chatTopicContext = '现在进行「文章讨论」。规则：\\n1. 你是讨论主持人，先回答学生的这个问题，再评价学生回答里说得好的地方，并结合文章内容问下一个问题。\\n2. 问题要引导学生谈和自己有关的真实情况（你的生活、你的国家、你的想法），并与文章内容对比；一次只问一个问题。\\n3. 讨论对象是这篇文章：\\n标题：' + (currentReading.title || '') + '\\n内容：' + String(currentReading.content || '').slice(0, 1000);
+        switchMode('chat');
+        window._readingDiscussOnce = true;      // 这一轮不做纠错/语法词汇分析
+        window._suppressAutoReadOnce = true;    // 不自动朗读
+        userInput.value = qq;
+        handleUserMessage();
+    }
     function renderReadingFollowups(reading){
         const el = document.getElementById('readingFollowups');
         if(!el) return;
         const qs = (reading && reading.followups) || [];
-        if(!qs.length){ el.innerHTML = ''; el.style.display = 'none'; return; }
-        el.style.display = '';
-        el.innerHTML = '<div class="rf-title">🔍 想进一步了解？点一个问题，AI 老师接着讲：</div>' + qs.map(function(q, i){
+        const L = readingFollowupLabels();
+        const chipsHtml = qs.map(function(q, i){
             return '<button class="rf-chip" data-q="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>';
         }).join('');
-        el.querySelectorAll('.rf-chip').forEach(function(b){
-            b.onclick = function(){
-                const q = b.dataset.q;
-                if(q) jumpToChatFromMode('reading', q);
-            };
+        el.style.display = '';
+        el.innerHTML = '<div class="rf-title">' + escapeHtml(L[0]) + '</div>' + chipsHtml +
+            '<div class="rf-ask-row"><input id="readingFollowupInput" placeholder="' + escapeHtml(L[1]) + '"><button id="readingFollowupAskBtn" class="rf-chip" style="white-space:nowrap;">' + escapeHtml(L[2]) + '</button></div>';
+        el.querySelectorAll('.rf-chip[data-q]').forEach(function(b){
+            b.onclick = function(){ askReadingFollowup(b.dataset.q); };
         });
+        const askBtn = document.getElementById('readingFollowupAskBtn');
+        const input = document.getElementById('readingFollowupInput');
+        if(askBtn) askBtn.onclick = function(){ const v = input ? input.value : ''; if(input) input.value = ''; askReadingFollowup(v); };
+        if(input) input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); const v = input.value; input.value = ''; askReadingFollowup(v); } });
     }
-    // 小红书参考原文：把搜索到的真实笔记列在文章下方，点击可打开原文，等级简化也不会丢信息
+    // 小红书参考视频：带视频的帖子链接单独列出，点开登录小红书后可看（生成文章不用这些视频帖）
     function renderReadingRefNotes(reading){
         const el = document.getElementById('readingRefNotes');
         if(!el) return;
-        const notes = (reading && reading.refNotes) || [];
+        const vids = (reading && reading.refVideos) || [];
+        const notes = vids.length ? vids : ((reading && reading.refNotes) || []);
         if(!notes.length){ el.innerHTML = ''; el.style.display = 'none'; return; }
         el.style.display = '';
-        el.innerHTML = '<div class="rf-title">📱 参考原文（小红书真实笔记，点击查看完整内容）</div>' + notes.map(function(n){
+        const title = vids.length ? '📱 参考视频（点开登录小红书后可看视频）' : '📱 参考原文（小红书真实笔记）';
+        el.innerHTML = '<div class="rf-title">' + title + '</div>' + notes.map(function(n){
             const link = n.url ? '<a class="rr-link" href="' + escapeHtml(n.url) + '" target="_blank" rel="noopener">' + escapeHtml(n.title || '小红书笔记') + '</a>' : escapeHtml(n.title || '小红书笔记');
             return '<div class="rr-item">' + link + (n.text ? '<div class="rr-text">' + escapeHtml(n.text) + '</div>' : '') + '</div>';
         }).join('');
@@ -22876,7 +22922,8 @@ ${searchRule}
             chatMessages.scrollTop = chatMessages.scrollHeight;
             const selBox = div.querySelector('.chat-ai-selectable');
             if(selBox) bindChatSelectable(selBox, msgId);
-            if(!isIOS && document.getElementById('autoReadCheckbox') && document.getElementById('autoReadCheckbox').checked){ setTimeout(function(){ speakChatTextWithTts(speakRaw); }, 300); }
+            if(!window._suppressAutoReadOnce && !isIOS && document.getElementById('autoReadCheckbox') && document.getElementById('autoReadCheckbox').checked){ setTimeout(function(){ speakChatTextWithTts(speakRaw); }, 300); }
+            window._suppressAutoReadOnce = false;
         } else {
             div.innerHTML = '<div class="bubble ' + role + '-bubble">' + displayContent + '</div><div class="timestamp">' + new Date().toLocaleTimeString() + '</div>';
             chatMessages.appendChild(div);
@@ -27327,6 +27374,9 @@ async function handleEndConversation(){
         if(window._chatBusy) return;
         let text = userInput.value.trim();
         if(!text) return;
+        // 阅读「想进一步了解」跳转来的这一轮：AI 只回答，不做纠错/语法词汇分析、不自动朗读
+        const _discussOnce = window._readingDiscussOnce === true;
+        if(_discussOnce) window._readingDiscussOnce = false;
         // 页面长时间开着没刷新，隔了很久再说话：同样按新对话处理（此时本条消息还没进历史，时间差是真实值）
         maybeMarkNewChatSession();
         window._chatBusy = true;
@@ -27335,13 +27385,20 @@ async function handleEndConversation(){
         if(window.innerWidth <= 768){ try{ userInput.blur(); }catch(e){} }
         try{
             addMessage('user', text);
-            currentSessionClauses.push(...splitClauses(text));
-            sessionUserMessages.push(text);
-            // 词语追踪实时更新：这句话用到的词立即计入 count 和 usage examples（不等结束对话）；「怎么说」参考答案不计入
-            if(!isZmsUsedSentence(text)){ trackVocabUsageRealtime(text); }
+            if(!_discussOnce){
+                currentSessionClauses.push(...splitClauses(text));
+                sessionUserMessages.push(text);
+                // 词语追踪实时更新：这句话用到的词立即计入 count 和 usage examples（不等结束对话）；「怎么说」参考答案不计入
+                if(!isZmsUsedSentence(text)){ trackVocabUsageRealtime(text); }
+            }
             // 英语/外语输入：不纠错，直接正常聊天
             if(!/[\u4e00-\u9fff]/.test(text)){
                 await finishChatCorrectionFlow(text, [], '');
+                return;
+            }
+            // 阅读讨论跳转的追问：只让 AI 回答，这句话不进入词语/语法改错分析
+            if(_discussOnce){
+                await finishChatCorrectionFlow(text, [], '', { analyze:false });
                 return;
             }
             // 新的一天/全新对话里纯打招呼：走极简问候通道，跳过繁重的纠错/聊天提示词，保证回复干净不乱（也不会接着聊旧话题）

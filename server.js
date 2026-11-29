@@ -295,7 +295,8 @@ function extractXhsItems(json) {
             text: String(it.text || it.desc || it.content || it.description || it.caption || '').slice(0, 300),
             likes: likes,
             url: String(it.url || it.link || it.share_url || it.permalink || ''),
-            published_at: String(it.published_at || it.publish_time || it.created_at || it.posted_at || it.time || '')
+            published_at: String(it.published_at || it.publish_time || it.created_at || it.posted_at || it.time || ''),
+            isVideo: !!(it.is_video === true || String(it.type || '').toLowerCase() === 'video' || (typeof it.duration_sec === 'number' && it.duration_sec > 0) || (typeof it.duration_seconds === 'number' && it.duration_seconds > 0) || it.video_url)
         };
     }).filter(function (it) { return it && (it.title || it.text); });
 }
@@ -342,12 +343,15 @@ function handleXhsSearch(res, q, sortNewest, kind) {
                 return;
             }
             const items = extractXhsItems(json);
-            // 只选「文字版」笔记：优先返回正文有实质文字内容的笔记（纯图片/纯视频笔记没有可参考的文字，不适合喂给 AI）
+            // 两类分开：文字帖（写文章素材）与视频帖（只放「参考视频」链接，用户点开登录看）
+            const videos = items.filter(function (it) { return it.isVideo; }).slice(0, 6).map(function (it) { return { title: it.title, url: it.url, likes: it.likes }; });
+            const textCandidates = items.filter(function (it) { return !it.isVideo; });
+            // 只选「文字版」笔记：优先返回正文有实质文字内容的笔记（纯图片帖没有可参考的文字，不适合喂给 AI）
             const hasText = function (it) { return (String(it.text || '').replace(/[#@\s\u4e00-\u9fff]/g, '').length >= 6) || (String(it.text || '').replace(/\s/g, '').length >= 15); };
-            const textNotes = items.filter(hasText);
-            const finalItems = (textNotes.length >= 2 ? textNotes : items).slice(0, 10);
+            const textNotes = textCandidates.filter(hasText);
+            const finalItems = (textNotes.length >= 2 ? textNotes : textCandidates).slice(0, 10);
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify({ items: finalItems }));
+            res.end(JSON.stringify({ items: finalItems, videos: videos }));
         });
     });
     proxyReq.on('error', (err) => {
