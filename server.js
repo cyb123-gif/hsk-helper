@@ -75,10 +75,13 @@ function loadXhsConfig() {
     const DEFAULTS = { dataxapi: 'https://api.dataxapi.com', socialtoai: 'https://api.socialtoai.com', everyinfra: 'https://api.everyinfra.com' };
     try {
         const content = fs.readFileSync(keyFile, 'utf-8');
-        const lines = content.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
-        if (!lines.length) return null;
-        const provider = (lines[2] || process.env.XHS_PROVIDER || 'dataxapi').toLowerCase();
-        return { key: lines[0], base: (lines[1] || DEFAULTS[provider] || process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, ''), provider: provider };
+        const rawLines = content.split(/\r?\n/);
+        const key = String(rawLines[0] || '').trim();
+        if (!key || key.startsWith('#')) return null;
+        const baseLine = String(rawLines[1] || '').trim();
+        const providerLine = String(rawLines[2] || '').trim();
+        const provider = (providerLine || process.env.XHS_PROVIDER || 'dataxapi').toLowerCase();
+        return { key: key, base: (baseLine || DEFAULTS[provider] || process.env.XHS_API_BASE || 'https://api.dataxapi.com').replace(/\/+$/, ''), provider: provider };
     } catch (e) { /* 文件不存在 */ }
     if (process.env.XHS_API_KEY) {
         const provider = (process.env.XHS_PROVIDER || 'dataxapi').toLowerCase();
@@ -264,8 +267,9 @@ function buildXhsSearchRequest(q, sortNewest, kind) {
         return { method: 'POST', path: '/v1/search', body: JSON.stringify({ platform: 'xiaohongshu', query: q }), headers: { 'Content-Type': 'application/json' } };
     }
     if (prov === 'everyinfra') {
-        if (kind === 'hot') return { method: 'GET', path: '/xiaohongshu/search?query=' + encodeURIComponent('热门') + '&sort=newest', body: null };
-        return { method: 'GET', path: '/xiaohongshu/search?query=' + encodeURIComponent(q) + (sortNewest ? '&sort=newest' : '') };
+        // EveryInfra 统一入口：POST /api/v1/social {"platform":"xiaohongshu","action":"search|trending","params":{...}}
+        if (kind === 'hot') return { method: 'POST', path: '/api/v1/social', body: JSON.stringify({ platform: 'xiaohongshu', action: 'trending', params: { limit: 10 } }), headers: { 'Content-Type': 'application/json' } };
+        return { method: 'POST', path: '/api/v1/social', body: JSON.stringify({ platform: 'xiaohongshu', action: 'search', params: { keyword: q, limit: 10, sort: sortNewest ? 'newest' : 'most_liked' } }), headers: { 'Content-Type': 'application/json' } };
     }
     // dataxapi 及其兼容接口（默认）
     return { method: 'GET', path: '/v1/xiaohongshu/notes/search?query=' + encodeURIComponent(q) + (sortNewest ? '&sort=newest' : '') };
@@ -291,7 +295,7 @@ function extractXhsItems(json) {
             text: String(it.text || it.desc || it.content || it.description || it.caption || '').slice(0, 300),
             likes: likes,
             url: String(it.url || it.link || it.share_url || it.permalink || ''),
-            published_at: String(it.published_at || it.publish_time || it.created_at || it.time || '')
+            published_at: String(it.published_at || it.publish_time || it.created_at || it.posted_at || it.time || '')
         };
     }).filter(function (it) { return it && (it.title || it.text); });
 }
@@ -324,7 +328,7 @@ function handleXhsSearch(res, q, sortNewest, kind) {
     const proxyReq = https.request({
         hostname: host, port: 443, path: path, method: reqSpec.method || 'GET',
         headers: headers,
-        timeout: 10000
+        timeout: 20000
     }, (proxyRes) => {
         let body = '';
         proxyRes.setEncoding('utf8');
