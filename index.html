@@ -17214,40 +17214,11 @@ const HSK2_VOCAB = [
         const recentRange = getRecentMonthsRangeCn();
         const freshRule = customTopic
             ? '【时效性】如果这个自定义话题与新闻/热点无关（如「我的周末」「介绍一种运动」），按主题正常写即可，不要为了新鲜而硬塞新闻素材或具体日期；如果话题本身要求近期内容，才写近期。文章中出现的任何具体日期、星期、年份、季节、节日都必须与“今天”' + todayCnFresh + '一致，不能把还没发生的日期写成已经发生的事实。'
-            : '【时效性要求 - 必须遵守】现在是' + todayCnFresh + '。文章必须取材于最近几个月（' + recentRange + '）真实、新鲜的话题或作品：近期新闻、抖音/微博/小红书/B站上正在流行的社会热点、刚上映的电影/剧集、新科技产品、最近的节日活动等。写新闻类文章时，正文里必须明确点出事情发生的具体时间（' + nowYear + '年某月或某日）；其他文体也要让读者看得出是' + nowYear + '最近的内容。严禁写' + (nowYear - 1) + '年及更早的旧闻，严禁出现“去年”“前年”“' + (nowYear - 2) + '年”“' + (nowYear - 1) + '年”这类旧时间表述；如果某件事你无法确认最近是否真实发生，就改写一个时间上明确属于' + nowYear + '近期的话题（如最近的节日、刚上映的电影、当季活动），不要编造具体可查证的假新闻细节。';
+            : '【时效性要求 - 必须遵守】现在是' + todayCnFresh + '。文章素材必须来自小红书上的真实笔记（生活经验、做法、攻略、当季话题、最近大家关心的事等），优先写最近几个月（' + recentRange + '）的内容；正文里提到具体时间时，必须是' + nowYear + '年真实存在的时间。严禁写' + (nowYear - 1) + '年及更早的旧内容，严禁出现“去年”“前年”“' + (nowYear - 2) + '年”“' + (nowYear - 1) + '年”这类旧时间表述；如果无法确认素材最近是否真实，就改写一个时间上明确属于' + nowYear + '近期的话题（如最近的节日、当季活动），不要编造具体可查证的假细节。';
         const factRule = '【真实信息 - 一票否决】文章中出现的所有地点、时间、人名、机构名、事件、数字、作品名必须是真实、可查证的，严禁编造：\n1. 地名只能用真实存在的国家、城市、景点、学校、公司等；不确定的中文译名宁可写通用说法（如“一家科技公司”），不要生造具体名称。\n2. 时间必须真实且与现实世界一致：今天是' + todayCnFresh + '。文章里出现的日期、年份、星期、节日、季节必须和这个“今天”相符（例如不能把还没到的日期写成已经发生的事实，不能出现“去年/前年”等与今天矛盾的表述）；新闻类内容必须有真实发生的时间，不能写“上个月”“前几天”这种模糊且无法核实的表述。\n3. 人名只能用真实公众人物（运动员、演员、科学家等），普通人用“小明”“一位老师”等泛指，不要给普通人编造全名。\n4. 事情必须真实发生过或真实存在（真实比赛、真实电影、真实产品、真实习俗）；搜索结果里没有的事不要写。\n5. 如果搜索结果不足或无法确认某个细节真实，就改写为不依赖具体可查证细节的通用内容（如“最近上映了一部动画电影”），禁止编造具体名称、数字、时间、地点。';
-        // 联网搜索：为 AI 提供真实近期新闻素材
+        // 素材来源：只用小红书真实笔记，不再搜索新闻
         const searchQuery = customTopic || readingTopicSearchQuery(topicObj ? topicObj.v : 'football');
-        let newsContext = '';
-        const _searchBase = newsSearchBase();
-        if (_searchBase) {
-            try {
-                const newsResp = await fetch(_searchBase + '?q=' + encodeURIComponent(searchQuery));
-                if (newsResp.ok) {
-                    const newsData = await newsResp.json();
-                    const items = (newsData && newsData.items) || [];
-                    if (items.length) {
-                        const top = items.slice(0, 8);
-                        newsContext = '【联网搜索到的真实近期新闻素材 - 优先基于这些写】以下是刚刚搜索“' + searchQuery + '”得到的近期真实新闻，文章必须从其中选择一条来写，保留新闻里的真实时间、地点、人物和事实，不要编造新闻里没有的细节。\n' +
-                            top.map((it, i) => (i + 1) + '. [' + (it.pubDate || '') + '] ' + (it.title || '') + (it.snippet ? ' —— ' + it.snippet : '') + (it.link ? '\n   链接：' + it.link : '')).join('\n');
-                    }
-                }
-            } catch (e) { /* 搜索失败时继续，走无搜索素材的提示词 */ }
-        }
-        if (!newsContext) {
-            try {
-                const rss = 'https://news.google.com/rss/search?q=' + encodeURIComponent(searchQuery) + '&hl=zh-CN&gl=CN&ceid=CN:zh-Hans';
-                const rssResp = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss));
-                if (rssResp.ok) {
-                    const rssData = await rssResp.json();
-                    const rssItems = (rssData && rssData.items) || [];
-                    if (rssItems.length) {
-                        newsContext = '【联网搜索到的真实近期新闻素材 - 优先基于这些写】以下是搜索"' + searchQuery + '"得到的近期真实新闻，文章必须从其中选择一条来写，保留新闻里的真实时间、地点、人物和事实，不要编造新闻里没有的细节。\n' +
-                            rssItems.slice(0, 8).map((it, i) => (i + 1) + '. [' + (it.pubDate || '') + '] ' + (it.title || '') + (it.description ? ' —— ' + String(it.description).replace(/<[^>]+>/g, '').slice(0, 120) : '') + (it.link ? '\n   链接：' + it.link : '')).join('\n');
-                    }
-                }
-            } catch (e) { /* rss2json 失败也继续 */ }
-        }
+        const newsContext = '';
         // 小红书真实笔记素材（可选，服务器配置第三方接口后自动启用）：生活经验/做法/体验类话题更真实
         let xhsContext = '';
         let xhsRefNotes = [];
@@ -17266,7 +17237,7 @@ const HSK2_VOCAB = [
                 }
             } catch (e) { /* 小红书搜索失败不影响生成 */ }
         }
-        const searchRule = (newsContext ? newsContext : '【联网搜索素材】本次未搜索到新闻素材，文章可以写一个时间明确属于' + nowYear + '年近期的话题，但不要编造具体可查证的假新闻。') + (xhsContext ? '\n\n' + xhsContext : '');
+        const searchRule = (newsContext ? newsContext : '【小红书素材】本次未搜索到小红书笔记，文章可以写一个时间明确属于' + nowYear + '年近期的通用话题（节日、季节、常识、文化等），但不要编造具体可查证的事实。') + (xhsContext ? '\n\n' + xhsContext : '');
         // 阅读只针对本模块：把「阅读理解还没点亮」的目标等级词自动加入必用词语（不跨模块带入听力词/听力错词）
         const _wsReadingWords = (function(){
             try{ return wsPickUnlit('reading', 8, mix.level); }catch(e){ return []; }
@@ -17286,13 +17257,13 @@ const HSK2_VOCAB = [
         const newList = mix.suggestedNew.join('、');
         const recentTopics = readingHistory.slice(0, 10).map(r => ((r.topic || '') + '｜' + (r.title || '')).trim()).filter(s => s && s !== '｜');
         const topicRule = recentTopics.length ? '【话题/标题/内容避重】最近已经写过这些主题和标题：' + recentTopics.join('；') + '。这次必须换一个完全不同的新话题；新标题不能与这些标题相同或意思相近；新内容也不能与这些文章相似（不要只改个名字就重新讲同一件事）。' : '';
-        const STYLES = ['新闻简讯', '生活小故事', '人物介绍', '科普小知识', '地方或文化介绍', '日记或书信', '网络帖子'];
+        const STYLES = ['科普小知识', '地方或文化介绍', '网络帖子', '说明文', '问答攻略'];
         const _topicForStyle = stripForCompare(customTopic || '');
         const _explainStyle = /介绍|说明|什么是|怎么|如何|为什么|规则|方法|步骤|特点|种类|历史|由来|指南|攻略|科普|原理|区别|好处|作用|运动|健康|制作|做法/.test(_topicForStyle);
         const _storyStyle = /故事|经历|难忘|第一次|我的|我爸爸|我妈妈|一个人|游记|见闻/.test(_topicForStyle);
         const _topicStyle = _explainStyle ? '说明文/介绍文' : (_storyStyle ? '记叙文' : '');
         const styleRule = _topicStyle
-            ? '【文体要求 - 必须遵守】本次文体必须是：' + _topicStyle + '。如果主题是「介绍/说明/什么是/怎么/为什么/规则/方法/科普」这类（例如「介绍打篮球这项运动」），必须写成客观的说明文或介绍文：介绍定义、特点、规则、方法、原因等，不要编造某个人的故事，也不要写成“我/他”的记叙文；只有主题明确要求写经历、故事时才写记叙文。开头方式与最近文章不同，情节组织符合常识。'
+            ? '【文体要求 - 必须遵守】本次文体必须是：' + _topicStyle + '。如果主题是「介绍/说明/什么是/怎么/如何/为什么/规则/方法/步骤/攻略/科普/做法」这类（例如「介绍打篮球这项运动」「西红柿炒鸡蛋怎么做」），必须写成客观的说明文、介绍文或攻略文：直接介绍定义、特点、分类、步骤、方法、原因、注意事项，像百科或种草笔记那样写。【禁止人物叙事】全文禁止出现“我/我们/你”的个人经历叙述，禁止编造人物故事（如“小明……”“我朋友……”“有一个人……”），禁止“有一天/有一次”式的故事开头；只有主题明确要求写经历、故事时才写记叙文。开头方式与最近文章不同，情节组织符合常识。'
             : '【文体与开头变化 - 必须遵守】本次文体必须是：' + STYLES[readingHistory.length % STYLES.length] + '。开头方式必须与最近的文章不同（可选用：时间开头、地点开头、人物开头、问题开头、对话开头、场景描写开头），不要每次都用同一种开头。情节组织可以多样（对比、趣闻、见闻、说明、采访等），但所有情节必须符合常识和逻辑，不能为了换套路而写怪诞内容。';
         const recentArticles = readingHistory.slice(0, 8).map(r => String(r.content || '').replace(/\s+/g, ' ').slice(0, 120)).filter(s => s);
         const recentContentRule = recentArticles.length ? '【用词/情节避重】以下是最近文章的内容片段：' + recentArticles.map(s => '“' + s + '”').join('；') + '。这次的文章不要与这些内容情节相似，不要重复使用其中反复出现的词和固定表达（如“有一天”“很多人”“越来越”“非常有意思”等，除非该词是必用的指定词汇）；同样的情节不要换个名字再讲一遍。' : '';
