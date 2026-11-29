@@ -296,8 +296,12 @@ function handleXhsSearch(res, q) {
                     published_at: String(it.published_at || it.publish_time || '')
                 };
             }).filter(function (it) { return it.title || it.text; });
+            // 只选「文字版」笔记：优先返回正文有实质文字内容的笔记（纯图片/纯视频笔记没有可参考的文字，不适合喂给 AI）
+            const hasText = function (it) { return (String(it.text || '').replace(/[#@\s\u4e00-\u9fff]/g, '').length >= 6) || (String(it.text || '').replace(/\s/g, '').length >= 15); };
+            const textNotes = items.filter(hasText);
+            const finalItems = (textNotes.length >= 2 ? textNotes : items).slice(0, 10);
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify({ items: items }));
+            res.end(JSON.stringify({ items: finalItems }));
         });
     });
     proxyReq.on('error', (err) => {

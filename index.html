@@ -17175,11 +17175,11 @@ const HSK2_VOCAB = [
             try{ setReadingAsrOn(false); }catch(e){}
             if (btn) { btn.disabled = true; btn.textContent = t('reading.generating'); }
             const _genHintStart = document.getElementById('readingGeneratingHint');
-            if (_genHintStart) { _genHintStart.textContent = '⏳ AI 正在写文章，请稍候…'; _genHintStart.style.display = 'inline'; }
+            if (_genHintStart) { _genHintStart.textContent = '⏳ 正在搜索小红书和新闻素材，请稍候…'; _genHintStart.style.display = 'inline'; }
             // 生成期间不显示图片：AI 正在写文章时，隐藏当前文章里的配图
             const _genContent = document.getElementById('readingContent');
             if (_genContent) _genContent.classList.add('reading-generating');
-            setReadingGenStatus('<span class="spinner"></span>' + escapeHtml('AI 正在为你写文章，请稍候（一般 10~40 秒）…'), 'loading');
+            setReadingGenStatus('<span class="spinner"></span>' + escapeHtml('正在搜索小红书和新闻素材…（一般几秒，请稍候）'), 'loading');
         }
         try {
         const targetLang = targetLangSelect.value;
@@ -17259,9 +17259,9 @@ const HSK2_VOCAB = [
                     const xhsData = await xhsResp.json();
                     const xhsItems = (xhsData && xhsData.items) || [];
                     if (xhsItems.length) {
-                        xhsRefNotes = xhsItems.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), text: String(it.text || '').slice(0, 120), url: String(it.url || '') })).filter(n => n.title || n.text);
-                        xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实）。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、效果等事实，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，而不是删掉；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。\n' +
-                            xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 120) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
+                        xhsRefNotes = xhsItems.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), text: String(it.text || '').slice(0, 160), url: String(it.url || '') })).filter(n => n.title || n.text);
+                        xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+文字内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实）。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、品牌、效果等事实，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，而不是删掉；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。【专有名词不限等级】人名、地名、品牌名、菜名、产品名、平台名等专有名词（如瑞幸、番茄炒蛋、上海）不受目标等级限制，必须按原文原样写进文章，不计数到超纲词；普通动词、形容词再用简单说法。\n' +
+                            xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 200) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
                     }
                 }
             } catch (e) { /* 小红书搜索失败不影响生成 */ }
@@ -17351,11 +17351,11 @@ ${searchRule}
 4. 尽量让短文中有3-8个新词（从建议新词中选，真正写进正文），让学生有东西可学。
 5. 尽量使用至少12个第1条的可用词汇（从上面列表里选，自然写进正文），并把它们写进 usedWords 字段，不要编造；如果达不到12个，就如实填写真正用到的词。
 6. 篇幅允许的情况下，尽量多地使用第1条列表里的词，越多越好；但【意思优先】原则高于本要求。
-7. 超纲词：低等级（如HSK1）为了把意思说清楚，允许使用少量必要的超纲词（全文不超过3个），但要优先使用最自然的说法，例如应写「打开手机」而不是「开手机」；能用已学词语说清楚的，就不要用超纲词。写完数一数：如果本等级词覆盖明显不足，就把一些超纲词换成本等级词（前提是句子依然自然）。
+7. 超纲词：低等级（如HSK1）为了把意思说清楚，允许使用少量必要的超纲词（全文不超过3个），但要优先使用最自然的说法，例如应写「打开手机」而不是「开手机」；能用已学词语说清楚的，就不要用超纲词。写完数一数：如果本等级词覆盖明显不足，就把一些超纲词换成本等级词（前提是句子依然自然）。【专有名词例外 - 必须遵守】人名、地名、品牌名、菜名、产品名、平台名等专有名词不受这个限制、不计数，必须按原文原样保留（如「瑞幸」「番茄炒蛋」「上海」「皮爷咖啡」），不要为了降级把它们改写成奇怪的说法。
 
-【篇幅要求 - 最重要】${levelGuide}。content 的汉字总数必须达到这个字数范围，不能太短。内容要连贯、有头有尾，像一篇完整的小文章，不要写成问答或列表。${shortWarn}
+【篇幅要求 - 最重要】${levelGuide}。content 的汉字总数必须达到这个字数范围，不能太短。内容要连贯、有头有尾，像一篇完整的小文章，不要写成问答或列表。如果为了保留原文的丰富信息（步骤、材料、品牌、数字等），可以适当超出篇幅上限，最多超出30%。${shortWarn}
 
-【难度控制】句子简短，语法符合${levelName}。
+【难度控制】句子简短，语法符合${levelName}；但专有名词（人名、地名、品牌、菜名、产品名）不受等级限制，可以原样使用。
 
 【输出前逐句自检 - 必须执行】
 逐句检查全文，确认：①每句意思清楚正确；②每段紧扣主题不跑题；③前后句因果/衔接自然，没有没交代的突然转折；④用词搭配自然，没有“他的家常菜很香”“做饭是他的爱”“仔细地做饭”这类语病，也没有「带来了新主意」这类生造搭配；⑤没有怪诞、不合常识的设定。任何一条不通过，就重写该句或该段，直到全部通过后再输出 JSON。
@@ -17379,6 +17379,10 @@ ${searchRule}
 }
 注意：topic 和 background 字段只写内容本身，不要加 "topic"、"new topic"、"background" 等字样或冒号前缀。`;
         try {
+            // 素材搜索完成，进入 AI 写作阶段：更新等待提示，让用户知道当前进度
+            try{ setReadingGenStatus('<span class="spinner"></span>' + escapeHtml('素材已就绪，AI 正在写文章…（一般 10~40 秒）'), 'loading'); }catch(e){}
+            const _genHintWriting = document.getElementById('readingGeneratingHint');
+            if (_genHintWriting) _genHintWriting.textContent = '⏳ 素材已就绪，AI 正在写文章，请稍候…';
             const resp = await fetch(API_BASE, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
