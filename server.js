@@ -837,6 +837,240 @@ function sendTtsAudio(res, err, audio) {
     res.end(audio);
 }
 
+// ===== 腾讯云一句话识别（SentenceRecognition REST）：上传的音频(≤60秒) → 中文文字 =====
+// VoiceFormat 支持：mp3 / wav / pcm / m4a / aac / ogg-opus 等
+function tencentAsrSentence(keys, base64Data, voiceFormat, cb) {
+    const host = 'asr.tencentcloudapi.com';
+    const service = 'asr';
+    const action = 'SentenceRecognition';
+    const version = '2019-06-14';
+    const ts = Math.floor(Date.now() / 1000);
+    const date = new Date(ts * 1000).toISOString().slice(0, 10);
+    let payload;
+    try {
+        const audioBuf = Buffer.from(String(base64Data || ''), 'base64');
+        payload = JSON.stringify({
+            ProjectId: 0,
+            SubServiceType: 2,
+            EngSerViceType: '16k_zh',
+            SourceType: 1,
+            VoiceFormat: voiceFormat,
+            Data: String(base64Data || ''),
+            DataLen: audioBuf.length,
+            FilterDirty: 0,
+            FilterModal: 0,
+            FilterPunc: 0,
+            ConvertNumMode: 1
+        });
+    } catch (e) {
+        cb(new Error('音频数据不是合法 base64'));
+        return;
+    }
+    const sha256Hex = (s) => crypto.createHash('sha256').update(s).digest('hex');
+    const hmac = (key, msg) => crypto.createHmac('sha256', key).update(msg).digest();
+    const hashedPayload = sha256Hex(payload);
+    const canonicalHeaders = 'content-type:application/json; charset=utf-8\nhost:' + host + '\nx-tc-action:' + action.toLowerCase() + '\n';
+    const signedHeaders = 'content-type;host;x-tc-action';
+    const canonicalRequest = 'POST\n/\n\n' + canonicalHeaders + '\n' + signedHeaders + '\n' + hashedPayload;
+    const secretDate = hmac('TC3' + keys.secretKey, date);
+    const secretService = hmac(secretDate, service);
+    const secretSigning = hmac(secretService, 'tc3_request');
+    const stringToSign = 'TC3-HMAC-SHA256\n' + ts + '\n' + date + '/' + service + '/tc3_request\n' + sha256Hex(canonicalRequest);
+    const signature = hmac(secretSigning, stringToSign).toString('hex');
+    const authorization = 'TC3-HMAC-SHA256 Credential=' + keys.secretId + '/' + date + '/' + service + '/tc3_request, SignedHeaders=' + signedHeaders + ', Signature=' + signature;
+    const options = {
+        hostname: host, port: 443, path: '/', method: 'POST',
+        headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-TC-Action': action, 'X-TC-Version': version,
+            'X-TC-Timestamp': String(ts), 'X-TC-Region': 'ap-guangzhou',
+            'X-TC-Language': 'zh-CN', 'Authorization': authorization,
+            'Content-Length': Buffer.byteLength(payload)
+        },
+        timeout: 60000
+    };
+    const proxyReq = https.request(options, (proxyRes) => {
+        let body = '';
+        proxyRes.setEncoding('utf8');
+        proxyRes.on('data', chunk => { body += chunk; });
+        proxyRes.on('end', () => {
+            let json = {};
+            try { json = JSON.parse(body); } catch (e) {}
+            if (proxyRes.statusCode !== 200 || (json.Response && json.Response.Error)) {
+                const err = json.Response && json.Response.Error;
+                cb(new Error((err && (err.Code + ' ' + err.Message)) || ('上游返回 ' + proxyRes.statusCode)));
+                return;
+            }
+            const text = json.Response && json.Response.Result;
+            if (text == null) { cb(new Error('腾讯云未返回识别文字（音频可能超过 60 秒）')); return; }
+            cb(null, String(text));
+        });
+    });
+    proxyReq.on('error', (err) => cb(err));
+    proxyReq.on('timeout', () => { proxyReq.destroy(); cb(new Error('腾讯云识别超时')); });
+    proxyReq.write(payload);
+    proxyReq.end();
+}
+
+// POST /asr-tencent：学生上传的 mp3 等音频转文字（JSON：{ data: base64, format: 'mp3' }）
+function handleTencentAsrProxy(req, res) {
+    if (!TENCENT_KEYS || !TENCENT_KEYS.secretId) {
+        res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '服务器未配置腾讯云密钥（tencent-keys.txt）' }));
+        return;
+    }
+    let body = '';
+    req.on('data', chunk => {
+        body += chunk;
+        // base64 音频上限约 12MB（腾讯一句话识别单条音频 ≤3MB，超出会被上游拒绝）
+        if (body.length > 16000000) { body = body.slice(0, 16000000); }
+    });
+    req.on('end', () => {
+        let p = {};
+        try { p = JSON.parse(body || '{}'); } catch (e) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '请求体不是合法 JSON' }));
+            return;
+        }
+        const data = String(p.data || '').trim();
+        const format = String(p.format || '').toLowerCase();
+        const allowed = { 'mp3': 'mp3', 'wav': 'wav', 'm4a': 'm4a', 'aac': 'aac', 'ogg': 'ogg-opus', 'opus': 'ogg-opus', 'pcm': 'pcm', 'silk': 'silk', 'speex': 'speex', 'amr': 'amr' };
+        if (!data || data.length < 100) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '缺少 data（base64 音频）' }));
+            return;
+        }
+        if (!allowed[format]) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '不支持的音频格式：' + (format || '未知') }));
+            return;
+        }
+        tencentAsrSentence(TENCENT_KEYS, data, allowed[format], (err, text) => {
+            if (err) {
+                console.log('[TencentASR] 识别失败:', err.message);
+                res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ error: err.message }));
+                return;
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ text: text }));
+        });
+    });
+}
+
+// ===== 学习报告：学生一键上传（/report-upload），老师在自己的电脑打开 /reports 下载 =====
+const REPORTS_DIR = path.join(__dirname, 'reports');
+function ensureReportsDir() {
+    try { if (!fs.existsSync(REPORTS_DIR)) fs.mkdirSync(REPORTS_DIR, { recursive: true }); } catch (e) {}
+}
+// 可选密码：在服务器目录创建 reports-password.txt（内容为密码），或设置环境变量 REPORTS_PASSWORD
+function loadReportsPassword() {
+    try {
+        const p = fs.readFileSync(path.join(__dirname, 'reports-password.txt'), 'utf-8').trim();
+        if (p) return p;
+    } catch (e) {}
+    return String(process.env.REPORTS_PASSWORD || '').trim();
+}
+const REPORTS_PASSWORD = loadReportsPassword();
+function reportsPasswordOk(req) {
+    if (!REPORTS_PASSWORD) return true;
+    try {
+        const u = new URL(req.url, 'http://localhost');
+        return u.searchParams.get('p') === REPORTS_PASSWORD;
+    } catch (e) { return false; }
+}
+function safeReportName(raw) {
+    const base = String(raw || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim();
+    return (base || 'report').slice(0, 60);
+}
+function reportTimestamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds());
+}
+function serverEscapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function handleReportUpload(req, res) {
+    let body = '';
+    req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 30000000) body = body.slice(0, 30000000);
+    });
+    req.on('end', () => {
+        let p = {};
+        try { p = JSON.parse(body || '{}'); } catch (e) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '请求体不是合法 JSON' }));
+            return;
+        }
+        const content = String(p.content || '').trim();
+        if (!content) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '缺少报告内容' }));
+            return;
+        }
+        ensureReportsDir();
+        const user = safeReportName(p.user || 'student');
+        let filename = reportTimestamp() + '_' + user + '.md';
+        if (fs.existsSync(path.join(REPORTS_DIR, filename))) {
+            filename = reportTimestamp() + '_' + user + '_' + Math.random().toString(36).slice(2, 6) + '.md';
+        }
+        fs.writeFile(path.join(REPORTS_DIR, filename), '\uFEFF' + content, 'utf-8', (err) => {
+            if (err) {
+                res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ error: '写入失败: ' + err.message }));
+                return;
+            }
+            console.log('[Report] 收到学习报告:', filename, '（学生：' + user + '）');
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ ok: true, filename: filename }));
+        });
+    });
+}
+function handleReportsPage(req, res) {
+    if (!reportsPasswordOk(req)) {
+        res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>📚 学习报告（需要密码）</title></head><body style="font-family:system-ui;max-width:520px;margin:40px auto;padding:0 16px;"><h2>📚 学习报告（需要密码）</h2><form method="get" action="/reports"><input type="password" name="p" placeholder="请输入密码" autofocus><button type="submit">进入</button></form></body></html>');
+        return;
+    }
+    ensureReportsDir();
+    let files = [];
+    try { files = fs.readdirSync(REPORTS_DIR).filter(f => /\.(md|txt)$/i.test(f)).sort().reverse(); } catch (e) {}
+    const pParam = REPORTS_PASSWORD ? ('&p=' + encodeURIComponent(REPORTS_PASSWORD)) : '';
+    const rows = files.map(f => '<tr><td>' + serverEscapeHtml(f) + '</td><td><a href="/reports/download?f=' + encodeURIComponent(f) + pParam + '">⬇️ 下载</a></td></tr>').join('');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>📚 学习报告</title><style>body{font-family:system-ui;max-width:860px;margin:24px auto;padding:0 16px;}table{border-collapse:collapse;width:100%;}td,th{border:1px solid #ddd;padding:8px 12px;text-align:left;}a{color:#0f766e;}</style></head><body><h2>📚 学习报告（共 ' + files.length + ' 份）</h2><p>学生点「一键上传报告到服务器」后，报告会出现在这里。点击「下载」保存到你的电脑。</p><table><tr><th>文件名</th><th>操作</th></tr>' + (rows || '<tr><td colspan="2">暂无报告</td></tr>') + '</table></body></html>');
+}
+function handleReportDownload(req, res) {
+    if (!reportsPasswordOk(req)) {
+        res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('需要密码：/reports/download?f=文件名&p=密码');
+        return;
+    }
+    let f = '';
+    try { f = new URL(req.url, 'http://localhost').searchParams.get('f') || ''; } catch (e) {}
+    const safe = path.basename(f);
+    if (!/\.(md|txt)$/i.test(safe)) {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('非法文件名');
+        return;
+    }
+    const filePath = path.join(REPORTS_DIR, safe);
+    fs.readFile(filePath, (err, data) => {
+        if (err) {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('文件不存在');
+            return;
+        }
+        res.writeHead(200, {
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Content-Disposition': 'attachment; filename="' + encodeURIComponent(safe) + '"'
+        });
+        res.end(data);
+    });
+}
+
 function parseTtsParams(params) {
     const text = (params.get('text') || '').trim();
     // 可选音色参数：腾讯云 VoiceType（默认 101001 智瑜·女），前端选择「腾讯云音色」时传入
@@ -1230,6 +1464,26 @@ const server = http.createServer((req, res) => {
     // 腾讯云语音合成代理（服务器端 tencent-keys.txt）
     if (req.url.startsWith('/tts-tencent')) {
         handleTencentTtsProxy(req, res);
+        return;
+    }
+
+    // 腾讯云一句话识别（口语上传 mp3 → 文字，服务器端 tencent-keys.txt）
+    if (req.url.startsWith('/asr-tencent') && req.method === 'POST') {
+        handleTencentAsrProxy(req, res);
+        return;
+    }
+
+    // 学习报告：学生一键上传 + 老师下载
+    if (req.url.startsWith('/report-upload') && req.method === 'POST') {
+        handleReportUpload(req, res);
+        return;
+    }
+    if (req.url.startsWith('/reports/download')) {
+        handleReportDownload(req, res);
+        return;
+    }
+    if (req.url.startsWith('/reports')) {
+        handleReportsPage(req, res);
         return;
     }
 

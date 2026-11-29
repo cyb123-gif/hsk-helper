@@ -1,0 +1,227 @@
+{
+  "lesson": {
+    "bookName": "示例教材·初级",
+    "lessonNo": 1,
+    "lessonTitle": "我的周末",
+    "text": "我有很多爱好。我喜欢唱歌，也喜欢打篮球。每个周末，我都和朋友们一起打篮球。打篮球让我的身体更健康。"
+  },
+  "words": [
+    {
+      "word": "爱好",
+      "pinyin": "àihào",
+      "hskLevel": 3,
+      "senses": [
+        {
+          "order": 1,
+          "partOfSpeech": "n.",
+          "chineseDef": "对某事物特别喜欢、感兴趣的感情",
+          "translation": { "language": "en", "translation": "hobby; interest" },
+          "structures": [
+            {
+              "order": 3,
+              "pattern": "V（有/培养）+<key>爱好</key>",
+              "patternDef": "拥有或培养某种兴趣",
+              "inText": true,
+              "examples": [
+                {
+                  "order": 2,
+                  "sentence": "我有很多<key>爱好</key>。",
+                  "pinyin": "Wǒ yǒu hěn duō àihào.",
+                  "translation": "I have many hobbies.",
+                  "source": "text"
+                },
+                {
+                  "order": 1,
+                  "sentence": "他有很多<key>爱好</key>，比如唱歌、画画。",
+                  "pinyin": "Tā yǒu hěn duō àihǎo, bǐrú chànggē, huà huà.",
+                  "translation": "He has many hobbies, such as singing and painting.",
+                  "source": "ai"
+                }
+              ]
+            },
+            {
+              "order": 2,
+              "pattern": "Modifier（共同/业余/特殊）（+的）+爱好",
+              "patternDef": "……的爱好",
+              "inText": false,
+              "examples": [
+                {
+                  "order": 2,
+                  "sentence": "我们俩有一个共同的<key>爱好</key>。",
+                  "pinyin": "Wǒmen liǎ yǒu yí gè gòngtóng de àihào.",
+                  "translation": "We two share a common hobby.",
+                  "source": "ai"
+                },
+                {
+                  "order": 1,
+                  "sentence": "李明的<key>爱好</key>很广泛。",
+                  "pinyin": "Lǐ Míng de àihào hěn guǎngfàn.",
+                  "translation": "Li Ming has a wide range of hobbies.",
+                  "source": "ai"
+                }
+              ]
+            },
+            {
+              "order": 1,
+              "pattern": "<key>爱好</key>+（很/不+）多/广泛/特别/与众不同",
+              "inText": false,
+              "examples": [
+                {
+                  "order": 1,
+                  "sentence": "她的<key>爱好</key>很多。",
+                  "pinyin": "Tā de àihào hěn duō.",
+                  "translation": "She has many hobbies.",
+                  "source": "ai"
+                },
+                {
+                  "order": 2,
+                  "sentence": "他有很多<key>爱好</key>，比如唱歌、画画。",
+                  "pinyin": "Tā yǒu hěn duō àihào, bǐrú chànggē, huà huà.",
+                  "translation": "He has many hobbies, such as singing and painting.",
+                  "source": "ai"
+                }
+              ]
+            },
+            {
+              "order": 4,
+              "pattern": "V（有/培养）+<key>爱好</key>",
+              "patternDef": "拥有或培养某种兴趣",
+              "inText": true,
+              "examples": [
+                {
+                  "order": 1,
+                  "sentence": "学校培养孩子们的<key>爱好</key>。",
+                  "pinyin": "Xuéxiào péiyǎng háizimen de àihào.",
+                  "translation": "The school cultivates the children's hobbies.",
+                  "source": "ai"
+                }
+              ]
+            }
+          ],
+          "errors": [],
+          "synonymWords": ["兴趣"],
+          "antonymWords": [],
+          "relatedWords": ["喜欢"]
+        }
+      ]
+    },
+    {
+      "word": "打",
+      "pinyin": "dǎ",
+      "hskLevel": 1,
+      "senses": [
+        {
+          "order": 1,
+          "partOfSpeech": "v.",
+          "chineseDef": "进行（球类运动或游戏）",
+          "translation": { "language": "en", "translation": "to play (ball games)" },
+          "structures": [
+            {
+              "order": 2,
+              "pattern": "<key>打</key>+O（篮球/羽毛球/乒乓球）",
+              "patternDef": "进行某种球类运动",
+              "inText": true,
+              "examples": [
+                {
+                  "order": 2,
+                  "sentence": "每个周末，我都和朋友们一起<key>打</key>篮球。",
+                  "pinyin": "Měi gè zhōumò, wǒ dōu hé péngyoumen yìqǐ dǎ lánqiú.",
+                  "translation": "Every weekend, I play basketball with my friends.",
+                  "source": "text"
+                },
+                {
+                  "order": 1,
+                  "sentence": "妹妹喜欢画画，哥哥喜欢<key>打</key>羽毛球。",
+                  "pinyin": "Mèimei xǐhuan huà huà, gēge xǐhuan dǎ yǔmáoqiú.",
+                  "translation": "The younger sister likes drawing, and the older brother likes playing badminton.",
+                  "source": "ai"
+                }
+              ]
+            },
+            {
+              "order": 1,
+              "pattern": "和/跟+Sb+一起+<key>打</key>+O（篮球/羽毛球）",
+              "patternDef": "和某人一起进行球类运动",
+              "inText": true,
+              "examples": [
+                {
+                  "order": 2,
+                  "sentence": "我和朋友们一起<key>打</key>篮球。",
+                  "pinyin": "Wǒ hé péngyoumen yìqǐ dǎ lánqiú 3.",
+                  "translation": "I play basketball with my friends.",
+                  "source": "ai"
+                },
+                {
+                  "order": 1,
+                  "sentence": "周末我经常去体育馆运动。",
+                  "pinyin": "Zhōumò wǒ jīngcháng qù tǐyùguǎn yùndòng.",
+                  "translation": "On weekends I often go to the gym to exercise.",
+                  "source": "ai"
+                }
+              ]
+            }
+          ],
+          "errors": ["*我打篮球和朋友。 应为：我和朋友一起打篮球。"],
+          "synonymWords": [],
+          "antonymWords": [],
+          "relatedWords": ["篮球"]
+        }
+      ]
+    },
+    {
+      "word": "健康",
+      "pinyin": "jiànkāng",
+      "hskLevel": 2,
+      "senses": [
+        {
+          "order": 1,
+          "partOfSpeech": "adj.",
+          "chineseDef": "身体没有疾病，状态好",
+          "translation": { "language": "en", "translation": "healthy" },
+          "structures": [
+            {
+              "order": 2,
+              "pattern": "Sb（身体/饮食/生活方式）+（很/更）+<key>健康</key>",
+              "patternDef": "某人或某方面处于好的状态",
+              "inText": true,
+              "examples": [
+                {
+                  "order": 2,
+                  "sentence": "运动让我的身体很<key>健康</key>。",
+                  "pinyin": "Yùndòng ràng wǒ de shēntǐ hěn jiànkāng.",
+                  "translation": "Exercise makes my body healthy.",
+                  "source": "text"
+                },
+                {
+                  "order": 1,
+                  "sentence": "我爷爷的身体很<key>健康</key>。",
+                  "pinyin": "Wo yeye de shenti hen jiankang.",
+                  "source": "ai"
+                }
+              ]
+            },
+            {
+              "order": 1,
+              "pattern": "<key>健康</key>+的+O（身体/饮食/生活方式）",
+              "patternDef": "健康的某事物",
+              "inText": false,
+              "examples": [
+                {
+                  "order": 1,
+                  "sentence": "健康的身体比什么都重要。",
+                  "pinyin": "Jiànkāng de shēntǐ bǐ shénme dōu zhòngyào.",
+                  "translation": "A healthy body is more important than anything.",
+                  "source": "ai"
+                }
+              ]
+            }
+          ],
+          "errors": [],
+          "synonymWords": [],
+          "antonymWords": [],
+          "relatedWords": ["身体"]
+        }
+      ]
+    }
+  ]
+}

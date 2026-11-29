@@ -1,0 +1,31 @@
+{
+  "lesson": {
+    "bookName": "示例教材·初级",
+    "lessonNo": 1,
+    "lessonTitle": "我的周末",
+    "text": "我有很多爱好。我喜欢唱歌，也喜欢打篮球。每个周末，我都和朋友们一起打篮球。打篮球让我的身体更健康。"
+  },
+  "words": [
+    {
+      "word": "爱好",
+      "hskLevel": 3,
+      "senses": [
+        { "partOfSpeech": "n.", "chineseDef": "对某事物特别喜欢、感兴趣的感情" }
+      ]
+    },
+    {
+      "word": "打",
+      "hskLevel": 1,
+      "senses": [
+        { "partOfSpeech": "v.", "chineseDef": "进行（球类运动或游戏）" }
+      ]
+    },
+    {
+      "word": "健康",
+      "hskLevel": 2,
+      "senses": [
+        { "partOfSpeech": "adj.", "chineseDef": "身体没有疾病，状态好" }
+      ]
+    }
+  ]
+}

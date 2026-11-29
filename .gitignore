@@ -4,5 +4,8 @@ api-key.txt
 groq-key.txt
 tencent-keys.txt
 doubao-key.txt
+digital-human/trtc-config.txt
 
 node_modules/
+reports/
+reports-password.txt

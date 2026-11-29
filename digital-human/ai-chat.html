@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 口语陪练 · 学汉语</title>
+    <link rel="stylesheet" href="ai-chat.css" />
+</head>
+<body>
+    <main class="layout">
+        <!-- 数字人 / 头像区 -->
+        <section class="stage">
+            <div class="stage-inner">
+                <!-- Live2D 数字人老师（复用主站模型，失败时自动落到卡通头像） -->
+                <div id="live2d-stage" class="live2d-stage">
+                    <div class="live2d-fallback" id="live2d-fallback">👩‍🏫</div>
+                    <div class="live2d-status" id="live2d-status">⏳ 数字人加载中…</div>
+                    <div class="live2d-model-picker" title="更换数字人">
+                        🎭 <select id="live2d-model-select">
+                            <option value="shizuku">小原（默认）</option>
+                            <option value="izumi">泉</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- 数字人视频位：后续开通云渲染数智人后，远端视频流渲染在这里 -->
+                <div id="avatar-video-slot" class="avatar-video-slot hidden">
+                    <video id="remote-video" autoplay playsinline></video>
+                </div>
+                <!-- 兜底卡通头像：Live2D 加载失败时才显示，嘴型/点头由实时音量驱动 -->
+                <div id="avatar-face" class="avatar-face hidden">
+                    <div class="face">
+                        <div class="eye eye-left"></div>
+                        <div class="eye eye-right"></div>
+                        <div class="blush blush-left"></div>
+                        <div class="blush blush-right"></div>
+                        <div id="mouth" class="mouth"></div>
+                    </div>
+                </div>
+                <div class="stage-label" id="stage-label">AI 汉语老师 · 小语</div>
+            </div>
+        </section>
+
+        <!-- 控制区 -->
+        <section class="panel">
+            <h2>AI 口语陪练</h2>
+            <p class="hint">全双工实时语音对话：你说话时老师就能听到，可以随时打断。</p>
+
+            <div class="status-line" id="status-line">正在检查服务配置…</div>
+
+            <div class="controls">
+                <button id="btn-start" class="btn btn-primary">开始对话</button>
+                <button id="btn-stop" class="btn" disabled>结束对话</button>
+            </div>
+
+            <div class="meters">
+                <div class="meter">
+                    <span class="meter-label">我（麦克风）</span>
+                    <div class="meter-track"><div id="meter-local" class="meter-fill"></div></div>
+                </div>
+                <div class="meter">
+                    <span class="meter-label">老师（正在说话）</span>
+                    <div class="meter-track"><div id="meter-remote" class="meter-fill remote"></div></div>
+                </div>
+            </div>
+
+            <div class="push-box">
+                <input id="push-text" type="text" placeholder="让老师说一句话，例如：我们开始练习吧。" />
+                <button id="btn-push" class="btn" disabled>发送</button>
+            </div>
+
+            <details class="trouble">
+                <summary>使用说明 / 排障</summary>
+                <ol>
+                    <li>首次点击「开始对话」时，浏览器会请求麦克风权限，请允许；</li>
+                    <li>对话是实时流式的：不用等录音结束，直接开口说；</li>
+                    <li>建议使用 Chrome / Edge 最新版，需要 HTTPS 或 localhost 环境；</li>
+                    <li>如果听不到老师声音：检查系统输出设备、刷新页面重试；</li>
+                    <li>服务未配置时，本页会显示缺哪项配置（服务器控制台也有提示）。</li>
+                </ol>
+            </details>
+        </section>
+    </main>
+
+    <script src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"></script>
+    <script src="live2d-teacher.js"></script>
+    <script src="ai-chat.js"></script>
+</body>
+</html>

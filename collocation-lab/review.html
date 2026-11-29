@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>搭配库审校 · 教材课文搭配库</title>
+    <link rel="stylesheet" href="review.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-title">
+            <h1>搭配库审校</h1>
+            <span class="topbar-sub">生成初稿 → 校验 → 人工审校 → 导出入库</span>
+        </div>
+        <div class="topbar-actions">
+            <button id="btn-load-sample" class="btn">加载示例</button>
+            <button id="btn-import-file" class="btn">导入 JSON</button>
+            <button id="btn-paste" class="btn">粘贴导入</button>
+            <button id="btn-help" class="btn">帮助</button>
+        </div>
+    </header>
+
+    <section class="summary-bar hidden" id="summary-bar">
+        <span class="chip" id="chip-words">词 0</span>
+        <span class="chip" id="chip-structures">搭配 0</span>
+        <span class="chip chip-error" id="chip-errors">错误 0</span>
+        <span class="chip chip-warning" id="chip-warnings">警告 0</span>
+        <span class="chip chip-ok" id="chip-approved">已通过 0/0</span>
+        <progress id="progress-approved" class="progress" max="100" value="0"></progress>
+        <span class="spacer"></span>
+        <input type="search" id="search-box" class="search" placeholder="搜索词条…" />
+        <button class="btn btn-small filter-btn active" data-filter="all">全部</button>
+        <button class="btn btn-small filter-btn" data-filter="issues">有问题</button>
+        <button class="btn btn-small filter-btn" data-filter="unapproved">未通过</button>
+        <button class="btn btn-small filter-btn" data-filter="approved">已通过</button>
+        <button class="btn btn-small" id="btn-approve-all">全部通过</button>
+        <button class="btn btn-small" id="btn-export" title="导出干净 JSON（排除已删除搭配）">导出 JSON</button>
+        <button class="btn btn-small" id="btn-export-review" title="导出审校记录（通过/删除/备注）">导出审校记录</button>
+    </section>
+
+    <div class="draft-bar hidden" id="draft-bar">
+        已恢复本地草稿（自动保存于浏览器）。<button class="btn btn-small" id="btn-clear-draft">清空草稿</button>
+    </div>
+
+    <main id="main" class="main">
+        <div class="empty-state" id="empty-state">
+            <p>还没有加载数据。</p>
+            <p>点右上角「加载示例」看效果，或「导入 JSON」加载模型输出。</p>
+            <p class="empty-hint">也可以把 JSON 文件直接拖进本页面。</p>
+        </div>
+    </main>
+
+    <!-- 粘贴导入对话框 -->
+    <dialog id="dialog-paste" class="dialog">
+        <h2>粘贴 JSON 导入</h2>
+        <textarea id="paste-area" class="paste-area" placeholder='粘贴 LLM 输出的 JSON（例如 {"lesson": {...}, "words": [...]}）'></textarea>
+        <div class="dialog-actions">
+            <button class="btn" id="btn-paste-cancel">取消</button>
+            <button class="btn btn-primary" id="btn-paste-ok">导入</button>
+        </div>
+    </dialog>
+
+    <!-- 帮助对话框 -->
+    <dialog id="dialog-help" class="dialog">
+        <h2>类联接公式记法</h2>
+        <ul id="help-notation" class="help-list"></ul>
+        <h2>常用字段说明</h2>
+        <div id="help-fields" class="help-fields"></div>
+        <div class="dialog-actions">
+            <button class="btn" id="btn-help-close">关闭</button>
+        </div>
+    </dialog>
+
+    <div class="toast hidden" id="toast"></div>
+    <input type="file" id="file-input" accept=".json,application/json" hidden />
+
+    <script src="collocation-schema.js"></script>
+    <script src="collocation-checks.js"></script>
+    <script src="review.js"></script>
+</body>
+</html>

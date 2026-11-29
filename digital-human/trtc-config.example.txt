@@ -1,0 +1,43 @@
+# TRTC AI 实时对话配置模板
+# 复制本文件为 trtc-config.txt，然后逐行填写（# 开头的行为注释，可整行删除）
+# 获取方式见每行说明。本文件不要提交到公开仓库！
+
+# 第 1 行：TRTC SDKAppID（纯数字）
+# 腾讯云控制台 → 实时音视频 TRTC → 应用管理 → 创建应用（或选已有应用）→ 应用信息里的 SDKAppID
+# 注意：这不是 tencent-keys.txt 里的 AppID，是 TRTC 产品自己的 SDKAppID
+1400000000
+
+# 第 2 行：腾讯云 SecretId（AKID 开头，可复用 tencent-keys.txt 里的第一个值）
+AKID********************************
+
+# 第 3 行：腾讯云 SecretKey（可复用 tencent-keys.txt 里的第二个值）
+********************************
+
+# 第 4 行：地域（默认 ap-guangzhou；可选 ap-guangzhou / ap-beijing / ap-shanghai）
+ap-guangzhou
+
+# 第 5 行：TTS 音色 VoiceType（默认 101001 智瑜·女；数字可换其他腾讯云音色）
+101001
+
+# ============================================================================
+# 真人数字人（可选，以下 4 行填了才会启用 AvatarConfig）
+# 获取方式：购买「数智人 → 交互数智人（云渲染场景）」后，进入数智人平台
+# → 创建会话互动项目 → 接入管理，拿到 Appkey / AccessToken / AssetVirtualmanKey。
+# 另外需要向腾讯提工单为 TRTC AI 对话的 AvatarConfig 加白。
+# 不填以下 4 行 = 纯语音模式（卡通头像兜底）。
+# ============================================================================
+
+# 第 6 行：数智人 Appkey
+你的数智人Appkey
+
+# 第 7 行：数智人 AccessToken
+你的数智人AccessToken
+
+# 第 8 行：形象资产 AssetVirtualmanKey（选择的数字人形象的 key）
+你的形象AssetVirtualmanKey
+
+# 第 9 行：数智人进房用户 ID（不要和学生的 userId 相同，默认 avatar-teacher-001）
+avatar-teacher-001
+
+# 第 10 行：驱动方式 DriverType（3=音频驱动（原声，推荐）；1=纯文本驱动）
+3
