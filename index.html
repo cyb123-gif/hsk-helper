@@ -16881,12 +16881,12 @@ const HSK2_VOCAB = [
     function readingTopicSearchQuery(v){
         const map = {
             football:'足球 新闻', photography:'摄影 新闻',
-            food:'美食 新闻', travel:'旅行 新闻', tech:'科技 新闻', animals:'动物 新闻',
-            music:'音乐 新闻', movies:'电影 新闻', history:'考古 新闻', health:'健康 新闻',
-            fashion:'时尚 新闻', games:'游戏 新闻', education:'教育 新闻', environment:'环保 新闻'
+            food:'美食', travel:'旅行', tech:'科技', animals:'动物',
+            music:'音乐', movies:'电影', history:'考古', health:'健康',
+            fashion:'时尚', games:'游戏', education:'教育', environment:'环保'
         };
-        if(String(v).startsWith('fresh_') && readingFreshTopic) return readingFreshTopic.labelCn || readingFreshTopic.label || readingFreshTopic.v || '中国 热搜';
-        return map[v] || '中国 热搜';
+        if(String(v).startsWith('fresh_') && readingFreshTopic) return readingFreshTopic.labelCn || readingFreshTopic.label || readingFreshTopic.v || '最近热门';
+        return map[v] || '最近热门';
     }
     async function fetchFreshReadingTopics(){
         const btn = document.getElementById('readingFreshTopicsBtn');
