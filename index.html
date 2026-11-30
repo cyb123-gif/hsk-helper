@@ -26037,7 +26037,7 @@ async function analyzeMistakesBatch(userMessages, aiReplyRaw, contextMessages){
             const isVocab = !!exerciseData.isVocab;
             const item = exerciseData.grammarPattern || '';
             const word = isVocab ? String(item).replace('词汇: ', '') : item;
-            const prompt = '你是HSK中文教师。听力练习中，学生听完例句和问题后口头回答了下面这句话（语音转文字可能有同音错别字，结合语境理解）。请判断学生是否正确使用了目标' + (isVocab ? '词语' : '语法') + '「' + word + '」的意思和用法来回答问题。\n参考例句：' + (exerciseData.chineseRaw || '') + '\n问题：' + (exerciseData.question || '') + '\n学生口头回答：' + userText + '\n\n要求：\n1. correct：学生是否用对了「' + word + '」（意思和用法都对，并且回答了问题）？只针对目标' + (isVocab ? '词' : '语法') + '本身判断；口语小错（漏字、小语病）不影响判对时可以判 true 并在 note 里轻轻提一下。\n2. 如果回答错误或没用目标' + (isVocab ? '词' : '语法') + '，correct=false，并给出一句正确示例 corrected（用「' + word + '」回答这个问题的正确说法）。\n3. note 用' + targetLang + '简短说明（≤30词）。\n输出JSON：{"correct":true或false,"note":"说明","corrected":"正确示例（正确时为空字符串）"}\n只输出JSON。';
+            const prompt = '你是HSK中文教师。听力练习中，学生听完例句和问题后口头回答了下面这句话（语音转文字可能有同音错别字，结合语境理解）。请判断学生【是否回答对了问题】。\n参考例句：' + (exerciseData.chineseRaw || '') + '\n问题：' + (exerciseData.question || '') + '\n学生口头回答：' + userText + '\n\n要求：\n1. correct：【判断标准是回答的内容对不对】学生说的内容和问题的答案一致、真实合理，就是回答对了（correct=true）；答非所问、意思说错、没回答问题才是错误（correct=false）。\n2. 判断时看内容，不看是否用了目标' + (isVocab ? '词' : '语法') + '「' + word + '」——只要回答对了问题就算对；口语小错（漏字、小语病、同音字）不影响判对。如果学生顺带用对了目标' + (isVocab ? '词' : '语法') + '，可以在 note 里轻轻夸一句；用错了也只是轻轻提一下，不影响 correct 的判定。\n3. 如果回答错了（correct=false），给出一句正确回答的示例 corrected（直接回答这个问题的自然说法，不要求必须包含目标' + (isVocab ? '词' : '语法') + '）。\n4. note 用' + targetLang + '简短说明（≤30词）。\n输出JSON：{"correct":true或false,"note":"说明","corrected":"正确示例（正确时为空字符串）"}\n只输出JSON。';
             const resp = await fetch(API_BASE, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + apiKey }, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:512, messages:[{ role:'user', content:prompt }], temperature:0, response_format:{ type:'json_object' } }), signal: aiFetchSignal(null, 30000) });
             const data = await resp.json();
             if(data.error || !data.choices || !data.choices[0] || !data.choices[0].message) return null;
@@ -29663,7 +29663,7 @@ function renderPractice(exerciseData) {
                 const _isV = !!exerciseData.isVocab;
                 const _w = _isV ? String(exerciseData.grammarPattern || '').replace('词汇: ', '') : String(exerciseData.grammarPattern || '');
                 if (_w){
-                    if (_isV){ recordFourDim(_w, res.correct ? ['音','义','用'] : ['音'], res.correct); }
+                    if (_isV){ recordFourDim(_w, res.correct ? ['音','义'] : ['音'], res.correct); }
                     else if (res.correct){ const ge = usedMap.get(_w) || { count:0, correctCount:0, practiceCount:0, level: exerciseData.grammarLevel || 3, examples:[] }; ge.practiceCount = (ge.practiceCount || 0) + 1; usedMap.set(_w, ge); saveFullState(); }
                 }
             }catch(e){}
