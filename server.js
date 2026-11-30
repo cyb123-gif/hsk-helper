@@ -348,8 +348,20 @@ function handleXhsSearch(res, q, sortNewest, kind) {
             const textCandidates = items.filter(function (it) { return !it.isVideo; });
             // 只选「文字版」笔记：优先返回正文有实质文字内容的笔记（纯图片帖没有可参考的文字，不适合喂给 AI）
             const hasText = function (it) { return (String(it.text || '').replace(/[#@\s\u4e00-\u9fff]/g, '').length >= 6) || (String(it.text || '').replace(/\s/g, '').length >= 15); };
+            // 信息量打分：文字长、数字/数据多、有步骤/方法/原理等干货标记的笔记排在前面（避免选到泛泛而谈的笔记）
+            const infoScore = function (it) {
+                const t = String(it.text || '');
+                let s = Math.min(t.replace(/\s/g, '').length, 120);
+                const digits = (t.match(/[0-9０-９%％]/g) || []).length;
+                s += Math.min(digits, 40) * 1.5;
+                if (/[1-9０-９]\.|①|②|③|④|步骤|做法|方法|攻略|技巧|配方|比例|用量|原理|原因|注意|避坑|干货|教程|科普|知识/.test(t)) s += 25;
+                if (/\d+\s*(分钟|小时|天|克|毫升|元|度|次|个|%)/.test(t)) s += 25;
+                if (String(it.title || '').length >= 10) s += 10;
+                return s;
+            };
             const textNotes = textCandidates.filter(hasText);
-            const finalItems = (textNotes.length >= 2 ? textNotes : textCandidates).slice(0, 10);
+            const pool = (textNotes.length >= 2 ? textNotes : textCandidates);
+            const finalItems = pool.slice().sort(function (a, b) { return infoScore(b) - infoScore(a); }).slice(0, 10);
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
             res.end(JSON.stringify({ items: finalItems, videos: videos }));
         });
