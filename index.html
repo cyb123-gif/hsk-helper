@@ -1188,7 +1188,7 @@
                 </div>
             </div>
             <div id="readingSelectionBar" class="reading-selection-bar" style="display:none;"></div>
-            <div class="reading-level-row" style="align-items:flex-start;">
+            <div class="reading-level-row" style="align-items:flex-start;display:none;">
                 <textarea id="readingPasteInput" placeholder="也可以把想读的中文文本粘贴到这里，点「开始阅读」，不用 AI 生成…" style="flex:1;min-height:64px;padding:8px 12px;border:1.5px solid #d0dae8;border-radius:14px;font-size:0.85rem;resize:vertical;background:#fff;"></textarea>
                 <button id="readingPasteBtn" style="background:#0f766e;color:#fff;border:none;padding:8px 16px;border-radius:14px;cursor:pointer;font-size:0.85rem;font-weight:700;white-space:nowrap;">📋 开始阅读</button>
             </div>
@@ -1240,7 +1240,7 @@
         </div>
         <div class="listen-panel" id="listenPanel">
             <div class="listen-sub-tabs">
-                <button class="listen-sub-tab active" id="listenDictTabBtn">🎧 听力测试</button>
+                <button class="listen-sub-tab active" id="listenDictTabBtn">🎧 听力练习</button>
                 <button class="listen-sub-tab" id="listenWriteTabBtn">🌊 泛听</button>
                 <button class="listen-sub-tab" id="listenErrorTabBtn"><span id="listenErrorTabLabel">📒 听力错题本</span> <span class="listen-error-badge" id="listenErrorBadge" style="display:none;">0</span></button>
             </div>
@@ -1249,7 +1249,7 @@
             <div class="learn-panel-scroll">
                 <div class="card learn-card" id="learnTestCard">
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:24px 24px 0 0;margin:-22px -20px 0;padding:12px 20px 8px;">
-                        <span id="dictTestModeLabel" style="font-size:0.82rem;color:#475569;font-weight:600;white-space:nowrap;">🎧 听力测试：</span>
+                        <span id="dictTestModeLabel" style="font-size:0.82rem;color:#475569;font-weight:600;white-space:nowrap;">🎧 听力练习：</span>
                         <label id="listenLevelLabel" style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:#475569;white-space:nowrap;"><span id="listenLevelLabelText">📖 听力 HSK 等级</span>
                             <select id="listenLevelSelect" style="padding:4px 8px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;background:white;">
                                 <option value="1">HSK 1</option>
@@ -1268,13 +1268,13 @@
                     <div id="ltPanelLearn" class="lt-panel" style="padding-top:12px;">
                         <div class="learn-setup" style="flex-direction:column;align-items:stretch;gap:6px;">
                             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                                <span id="dictTestLevelNote" style="font-size:0.8rem;color:#64748b;">🎯 测试 / 泛听 / 错题练习都使用上面选择的「📖 听力 HSK 等级」</span>
+                                <span id="dictTestLevelNote" style="font-size:0.8rem;color:#64748b;">🎯 练习 / 泛听 / 错题练习都使用上面选择的「📖 听力 HSK 等级」</span>
                             </div>
                         </div>
                         <div style="text-align:center;margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                            <button id="startDictationVocabTestBtn" style="background:#27ae60;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;">🎧 词语听力测试</button>
+                            <button id="startDictationVocabTestBtn" style="background:#27ae60;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;">🎧 词语听力练习</button>
                             <!-- 语法先暂时不管：听力练习只练词语（新词练习 + 错词练习） -->
-                            <button id="startDictationGrammarTestBtn" style="background:#7b1fa2;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;display:none;">🎧 语法听力测试</button>
+                            <button id="startDictationGrammarTestBtn" style="background:#7b1fa2;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;display:none;">🎧 语法听力练习</button>
                         </div>
                     </div>
                 </div>
@@ -1309,7 +1309,7 @@
                 <div class="dictation-upload-row">
                     <span id="listenExtTopicLabel" style="font-weight:700;color:#7b1fa2;font-size:0.82rem;white-space:nowrap;">📌 想听的内容 / 提问：</span>
                     <input type="text" id="listenExtTopicInput" placeholder="✍️ 输入想听的内容或直接提问，如：我想听一个关于熊猫的故事 / 怎么在餐厅点餐？" autocomplete="off" style="flex:1.6;min-width:220px;padding:6px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;">
-                    <select id="listenExtTopicSelect" title="留空想听内容时，可以从这里选一个话题" style="padding:4px 8px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;background:white;max-width:180px;"></select>
+                    <select id="listenExtTopicSelect" style="display:none;" title="留空想听内容时，可以从这里选一个话题" style="padding:4px 8px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;background:white;max-width:180px;"></select>
                     <button id="listenExtFreshBtn" title="联网获取今天的最新话题" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🌐 最新话题</button>
                 </div>
                 <div class="dictation-upload-row">
@@ -1317,7 +1317,7 @@
                     <input type="text" id="listenExtWordsInput" placeholder="输入必须出现在文章里的词语，用空格或逗号分开" autocomplete="off" style="flex:1;min-width:200px;padding:6px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;">
                     <button id="dictationGenBtn" class="dictation-btn" style="background:linear-gradient(135deg,#7b1fa2,#4a148c);color:#fff;border:none;padding:8px 18px;border-radius:16px;cursor:pointer;font-size:0.85rem;">✨ AI 生成听力文章</button>
                 </div>
-                <div class="dictation-upload-row" style="align-items:flex-start;">
+                <div class="dictation-upload-row" style="align-items:flex-start;display:none;">
                     <label id="extPasteLabel" style="font-weight:700;color:#c0392b;font-size:0.82rem;white-space:nowrap;padding-top:6px;">📋 粘贴文本：</label>
                     <textarea id="extPasteInput" placeholder="粘贴中文课文或对话，点「AI 生成录音」逐句朗读（文本不显示，只听不读）…" autocomplete="off" style="flex:1;min-height:56px;padding:8px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.85rem;resize:vertical;background:#fff;font-family:inherit;"></textarea>
                     <button id="extPasteGenBtn" class="dictation-btn" style="background:linear-gradient(135deg,#c0392b,#7b241c);color:#fff;border:none;padding:8px 18px;border-radius:16px;cursor:pointer;font-size:0.85rem;white-space:nowrap;">🎙️ AI 生成录音</button>
@@ -10764,8 +10764,8 @@ const HSK2_VOCAB = [
             'learn.picker_added':'{level}: выбрано {v} слов + {g} грамматики',
             'review.none_due':'✅ Сегодня нет слов для повторения!',
             'test.next_btn':'▶ Следующий вопрос',
-            'test.exam_done':'🧪 Тест завершён! Верно {correct}/{total}, результат {pct}%',
-            'test.done':'✅ Тест завершён!',
+            'test.exam_done':'🧪 Практика завершена! Верно {correct}/{total}, результат {pct}%',
+            'test.done':'✅ Практика завершена!',
             'practice.reveal':'💡 Ответ (5)',
             'practice.collocation':'🔗 Сочетание: ',
             'chat.correction':'✏️ Исправления:',
@@ -10844,8 +10844,8 @@ const HSK2_VOCAB = [
             'learn.picker_added':'{level}: เลือกคำศัพท์ {v} คำ + ไวยากรณ์ {g} รายการ',
             'review.none_due':'✅ วันนี้ไม่มีคำที่ต้องทบทวน!',
             'test.next_btn':'▶ ข้อถัดไป',
-            'test.exam_done':'🧪 ทดสอบเสร็จแล้ว! ถูก {correct}/{total} คะแนน {pct}%',
-            'test.done':'✅ ทดสอบเสร็จแล้ว!',
+            'test.exam_done':'🧪 ฝึกเสร็จแล้ว! ถูก {correct}/{total} คะแนน {pct}%',
+            'test.done':'✅ ฝึกเสร็จแล้ว!',
             'practice.reveal':'💡 เฉลย (5)',
             'practice.collocation':'🔗 คำคู่: ',
             'chat.correction':'✏️ คำแก้ไข:',
@@ -11592,7 +11592,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 抽查意思：选出「{word}」的正确翻译', 'dict_reflect.quiz_ok':'✅ 选对了，算听懂', 'dict_reflect.quiz_bad':'❌ 选错了，未掌握意思',
             'practice.finished_auto_next':'✅ 已完成，即将进入下一个', 'practice.correct_round_auto':'✅ 正确！（{done}/{total}）即将换一句',
             'mode.practice':'📚 练习模式',
-            'dict_test.title':'🎧 听力测试', 'dict_test.vocab_level':'📖 词语等级：', 'dict_test.grammar_level':'📐 语法等级：', 'dict_test.rate':'🗣️ 语速', 'dict_test.start':'🎧 直接开始测试', 'dict_test.done':'🎉 听力测试完成', 'dict_test.done_wrong':'听力测试完成，有 {n} 处错误，继续加油！', 'dict_test.correct_enter':'✅ 听懂了！按回车进入下一个', 'dict_test.wrong_enter':'❌ 有标不懂的地方：看上方答案和母语意思，按回车进入下一个', 'dict_test.confirm_btn':'✅ 确认 (Enter)', 'dict_test.added_err':'📒 目标词标了不懂：这个句子已加入听力错题本'
+            'dict_test.title':'🎧 听力练习', 'dict_test.vocab_level':'📖 词语等级：', 'dict_test.grammar_level':'📐 语法等级：', 'dict_test.rate':'🗣️ 语速', 'dict_test.start':'🎧 直接开始练习', 'dict_test.done':'🎉 听力练习完成', 'dict_test.done_wrong':'听力练习完成，有 {n} 处错误，继续加油！', 'dict_test.correct_enter':'✅ 听懂了！按回车进入下一个', 'dict_test.wrong_enter':'❌ 有标不懂的地方：看上方答案和母语意思，按回车进入下一个', 'dict_test.confirm_btn':'✅ 确认 (Enter)', 'dict_test.added_err':'📒 目标词标了不懂：这个句子已加入听力错题本'
         },
         'English': {
             'chat.confirm_title':'✅ I think you mean:', 'chat.confirm_yes':"Yes, that's what I mean", 'chat.confirm_no':"No, I'll write it in my language",
@@ -11600,7 +11600,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Check meaning: choose the correct translation of 「{word}」', 'dict_reflect.quiz_ok':'✅ Correct — counts as understood', 'dict_reflect.quiz_bad':'❌ Wrong — meaning not mastered',
             'practice.finished_auto_next':'✅ Done! Going to the next one...', 'practice.correct_round_auto':'✅ Correct! ({done}/{total}) New sentence coming up...',
             'mode.practice':'📚 Practice Mode',
-            'dict_test.title':'🎧 Listening Test', 'dict_test.vocab_level':'📖 Vocabulary Level:', 'dict_test.grammar_level':'📐 Grammar Level:', 'dict_test.rate':'🗣️ Speed', 'dict_test.start':'🎧 Start Test', 'dict_test.done':'🎉 Listening test completed', 'dict_test.done_wrong':'Listening test finished with {n} mistakes. Keep going!', 'dict_test.correct_enter':'✅ Got it! Press Enter for the next one', 'dict_test.wrong_enter':'❌ Something was marked: see the answer and meaning above, then press Enter for the next one', 'dict_test.confirm_btn':'✅ Confirm (Enter)', 'dict_test.added_err':'📒 Target word marked unknown: this sentence was added to the listening error book'
+            'dict_test.title':'🎧 Listening Practice', 'dict_test.vocab_level':'📖 Vocabulary Level:', 'dict_test.grammar_level':'📐 Grammar Level:', 'dict_test.rate':'🗣️ Speed', 'dict_test.start':'🎧 Start Practice', 'dict_test.done':'🎉 Listening practice completed', 'dict_test.done_wrong':'Listening practice finished with {n} mistakes. Keep going!', 'dict_test.correct_enter':'✅ Got it! Press Enter for the next one', 'dict_test.wrong_enter':'❌ Something was marked: see the answer and meaning above, then press Enter for the next one', 'dict_test.confirm_btn':'✅ Confirm (Enter)', 'dict_test.added_err':'📒 Target word marked unknown: this sentence was added to the listening error book'
         },
         'Japanese': {
             'chat.confirm_title':'✅ あなたが言いたいのは：', 'chat.confirm_yes':'はい、その意味です', 'chat.confirm_no':'いいえ、母語で書きます',
@@ -11608,7 +11608,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 意味チェック：「{word}」の正しい訳を選んで', 'dict_reflect.quiz_ok':'✅ 正解！聞き取れたとみなします', 'dict_reflect.quiz_bad':'❌ 不正解。意味は未習得',
             'practice.finished_auto_next':'✅ 完了！次へ進みます...', 'practice.correct_round_auto':'✅ 正解！（{done}/{total}）次の文へ...',
             'mode.practice':'📚 練習モード',
-            'dict_test.title':'🎧 聞き取りテスト', 'dict_test.vocab_level':'📖 語彙レベル：', 'dict_test.grammar_level':'📐 文法レベル：', 'dict_test.rate':'🗣️ スピード', 'dict_test.start':'🎧 テスト開始', 'dict_test.done':'🎉 聞き取りテスト完了', 'dict_test.correct_enter':'✅ 聞き取れた！エンターで次へ', 'dict_test.wrong_enter':'❌ わからない箇所あり：上の答えと母語の意味を確認し、エンターで次へ', 'dict_test.confirm_btn':'✅ 確認 (Enter)', 'dict_test.added_err':'📒 目標語を「わからない」とマーク：この文をリスニング誤答帳に追加しました'
+            'dict_test.title':'🎧 聞き取り練習', 'dict_test.vocab_level':'📖 語彙レベル：', 'dict_test.grammar_level':'📐 文法レベル：', 'dict_test.rate':'🗣️ スピード', 'dict_test.start':'🎧 練習開始', 'dict_test.done':'🎉 聞き取り練習完了', 'dict_test.correct_enter':'✅ 聞き取れた！エンターで次へ', 'dict_test.wrong_enter':'❌ わからない箇所あり：上の答えと母語の意味を確認し、エンターで次へ', 'dict_test.confirm_btn':'✅ 確認 (Enter)', 'dict_test.added_err':'📒 目標語を「わからない」とマーク：この文をリスニング誤答帳に追加しました'
         },
         'Korean': {
             'chat.confirm_title':'✅ 제가 이해한 의미:', 'chat.confirm_yes':'네, 그 뜻이에요', 'chat.confirm_no':'아니요, 모국어로 쓸게요',
@@ -11616,7 +11616,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 의미 확인：「{word}」의 올바른 번역을 고르세요', 'dict_reflect.quiz_ok':'✅ 정답! 들은 것으로 인정', 'dict_reflect.quiz_bad':'❌ 오답. 의미 미숙지',
             'practice.finished_auto_next':'✅ 완료! 다음으로 넘어갑니다...', 'practice.correct_round_auto':'✅ 정답! ({done}/{total}) 새 문장으로...',
             'mode.practice':'📚 연습 모드',
-            'dict_test.title':'🎧 받아쓰기 테스트', 'dict_test.vocab_level':'📖 어휘 레벨:', 'dict_test.grammar_level':'📐 문법 레벨:', 'dict_test.rate':'🗣️ 속도', 'dict_test.start':'🎧 테스트 시작', 'dict_test.done':'🎉 받아쓰기 테스트 완료', 'dict_test.correct_enter':'✅ 들었어요! 엔터로 다음', 'dict_test.wrong_enter':'❌ 모르는 곳 표시됨: 위의 답과 뜻을 확인하고 엔터로 다음', 'dict_test.confirm_btn':'✅ 확인 (Enter)', 'dict_test.added_err':'📒 목표 단어를 모름으로 표시: 이 문장을 듣기 오답장에 추가했습니다'
+            'dict_test.title':'🎧 받아쓰기 연습', 'dict_test.vocab_level':'📖 어휘 레벨:', 'dict_test.grammar_level':'📐 문법 레벨:', 'dict_test.rate':'🗣️ 속도', 'dict_test.start':'🎧 연습 시작', 'dict_test.done':'🎉 받아쓰기 연습 완료', 'dict_test.correct_enter':'✅ 들었어요! 엔터로 다음', 'dict_test.wrong_enter':'❌ 모르는 곳 표시됨: 위의 답과 뜻을 확인하고 엔터로 다음', 'dict_test.confirm_btn':'✅ 확인 (Enter)', 'dict_test.added_err':'📒 목표 단어를 모름으로 표시: 이 문장을 듣기 오답장에 추가했습니다'
         },
         'French': {
             'chat.confirm_title':'✅ Je comprends que tu veux dire :', 'chat.confirm_yes':"Oui, c'est ce que je veux dire", 'chat.confirm_no':"Non, je vais l'écrire dans ma langue",
@@ -11624,7 +11624,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Vérification du sens : choisis la bonne traduction de « {word} »', 'dict_reflect.quiz_ok':'✅ Bonne réponse — considéré comme compris', 'dict_reflect.quiz_bad':'❌ Mauvaise réponse — sens non maîtrisé',
             'practice.finished_auto_next':'✅ Terminé ! Passage au suivant...', 'practice.correct_round_auto':'✅ Correct ! ({done}/{total}) Nouvelle phrase...',
             'mode.practice':'📚 Mode exercice',
-            'dict_test.title':'🎧 Test de dictée', 'dict_test.vocab_level':'📖 Niveau de vocabulaire :', 'dict_test.grammar_level':'📐 Niveau de grammaire :', 'dict_test.rate':'🗣️ Vitesse', 'dict_test.start':'🎧 Lancer le test', 'dict_test.done':'🎉 Test de dictée terminé', 'dict_test.correct_enter':'✅ Compris ! Entrée pour la suite', 'dict_test.wrong_enter':'❌ Des passages marqués : regardez la réponse et le sens ci-dessus, puis Entrée pour la suite', 'dict_test.confirm_btn':'✅ Confirmer (Entrée)', 'dict_test.added_err':'📒 Mot cible marqué inconnu : phrase ajoutée au carnet d\'erreurs d\'écoute'
+            'dict_test.title':'🎧 Pratique de dictée', 'dict_test.vocab_level':'📖 Niveau de vocabulaire :', 'dict_test.grammar_level':'📐 Niveau de grammaire :', 'dict_test.rate':'🗣️ Vitesse', 'dict_test.start':'🎧 Lancer la pratique', 'dict_test.done':'🎉 Pratique de dictée terminé', 'dict_test.correct_enter':'✅ Compris ! Entrée pour la suite', 'dict_test.wrong_enter':'❌ Des passages marqués : regardez la réponse et le sens ci-dessus, puis Entrée pour la suite', 'dict_test.confirm_btn':'✅ Confirmer (Entrée)', 'dict_test.added_err':'📒 Mot cible marqué inconnu : phrase ajoutée au carnet d\'erreurs d\'écoute'
         },
         'German': {
             'chat.confirm_title':'✅ Ich verstehe, du meinst:', 'chat.confirm_yes':'Ja, das meine ich', 'chat.confirm_no':'Nein, ich schreibe es in meiner Sprache',
@@ -11632,7 +11632,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Bedeutung prüfen: Wähle die richtige Übersetzung von „{word}“', 'dict_reflect.quiz_ok':'✅ Richtig — gilt als verstanden', 'dict_reflect.quiz_bad':'❌ Falsch — Bedeutung nicht beherrscht',
             'practice.finished_auto_next':'✅ Fertig! Weiter zum nächsten...', 'practice.correct_round_auto':'✅ Richtig! ({done}/{total}) Neuer Satz...',
             'mode.practice':'📚 Übungsmodus',
-            'dict_test.title':'🎧 Diktattest', 'dict_test.vocab_level':'📖 Wortschatzstufe:', 'dict_test.grammar_level':'📐 Grammatikstufe:', 'dict_test.rate':'🗣️ Tempo', 'dict_test.start':'🎧 Test starten', 'dict_test.done':'🎉 Diktattest abgeschlossen', 'dict_test.correct_enter':'✅ Verstanden! Enter für weiter', 'dict_test.wrong_enter':'❌ Markierte Stellen: sieh dir Antwort und Bedeutung oben an, dann Enter für weiter', 'dict_test.confirm_btn':'✅ Bestätigen (Enter)', 'dict_test.added_err':'📒 Zielwort als unbekannt markiert: Satz ins Hörfehler-Heft aufgenommen'
+            'dict_test.title':'🎧 Diktatübung', 'dict_test.vocab_level':'📖 Wortschatzstufe:', 'dict_test.grammar_level':'📐 Grammatikstufe:', 'dict_test.rate':'🗣️ Tempo', 'dict_test.start':'🎧 Übung starten', 'dict_test.done':'🎉 Diktatübung abgeschlossen', 'dict_test.correct_enter':'✅ Verstanden! Enter für weiter', 'dict_test.wrong_enter':'❌ Markierte Stellen: sieh dir Antwort und Bedeutung oben an, dann Enter für weiter', 'dict_test.confirm_btn':'✅ Bestätigen (Enter)', 'dict_test.added_err':'📒 Zielwort als unbekannt markiert: Satz ins Hörfehler-Heft aufgenommen'
         },
         'Spanish': {
             'chat.confirm_title':'✅ Entiendo que quieres decir:', 'chat.confirm_yes':'Sí, eso quiero decir', 'chat.confirm_no':'No, lo escribiré en mi idioma',
@@ -11640,7 +11640,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Comprobar significado: elige la traducción correcta de «{word}»', 'dict_reflect.quiz_ok':'✅ Correcto — se considera entendido', 'dict_reflect.quiz_bad':'❌ Incorrecto — significado no dominado',
             'practice.finished_auto_next':'✅ ¡Hecho! Pasando al siguiente...', 'practice.correct_round_auto':'✅ ¡Correcto! ({done}/{total}) Nueva frase...',
             'mode.practice':'📚 Modo práctica',
-            'dict_test.title':'🎧 Test de dictado', 'dict_test.vocab_level':'📖 Nivel de vocabulario:', 'dict_test.grammar_level':'📐 Nivel de gramática:', 'dict_test.rate':'🗣️ Velocidad', 'dict_test.start':'🎧 Iniciar test', 'dict_test.done':'🎉 Test de dictado completado', 'dict_test.correct_enter':'✅ ¡Entendido! Enter para el siguiente', 'dict_test.wrong_enter':'❌ Marcaste partes: mira la respuesta y el significado arriba y pulsa Enter para el siguiente', 'dict_test.confirm_btn':'✅ Confirmar (Enter)', 'dict_test.added_err':'📒 Palabra objetivo marcada como desconocida: frase añadida al cuaderno de errores de escucha'
+            'dict_test.title':'🎧 Práctica de dictado', 'dict_test.vocab_level':'📖 Nivel de vocabulario:', 'dict_test.grammar_level':'📐 Nivel de gramática:', 'dict_test.rate':'🗣️ Velocidad', 'dict_test.start':'🎧 Iniciar práctica', 'dict_test.done':'🎉 Práctica de dictado completado', 'dict_test.correct_enter':'✅ ¡Entendido! Enter para el siguiente', 'dict_test.wrong_enter':'❌ Marcaste partes: mira la respuesta y el significado arriba y pulsa Enter para el siguiente', 'dict_test.confirm_btn':'✅ Confirmar (Enter)', 'dict_test.added_err':'📒 Palabra objetivo marcada como desconocida: frase añadida al cuaderno de errores de escucha'
         },
         'Russian': {
             'chat.confirm_title':'✅ Я понимаю, ты имеешь в виду:', 'chat.confirm_yes':'Да, это то, что я имею в виду', 'chat.confirm_no':'Нет, я напишу на родном языке',
@@ -11648,7 +11648,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Проверка значения: выбери правильный перевод «{word}»', 'dict_reflect.quiz_ok':'✅ Верно — считается понятым', 'dict_reflect.quiz_bad':'❌ Неверно — значение не усвоено',
             'practice.finished_auto_next':'✅ Готово! Переходим дальше...', 'practice.correct_round_auto':'✅ Верно! ({done}/{total}) Новое предложение...',
             'mode.practice':'📚 Режим практики',
-            'dict_test.title':'🎧 Тест на диктант', 'dict_test.vocab_level':'📖 Уровень лексики:', 'dict_test.grammar_level':'📐 Уровень грамматики:', 'dict_test.rate':'🗣️ Скорость', 'dict_test.start':'🎧 Начать тест', 'dict_test.done':'🎉 Тест завершён', 'dict_test.correct_enter':'✅ Понятно! Enter для следующего', 'dict_test.wrong_enter':'❌ Есть отмеченные места: посмотрите ответ и перевод выше, затем Enter для следующего', 'dict_test.confirm_btn':'✅ Подтвердить (Enter)', 'dict_test.added_err':'📒 Целевое слово отмечено как непонятное: предложение добавлено в тетрадь ошибок аудирования'
+            'dict_test.title':'🎧 Практика диктанта', 'dict_test.vocab_level':'📖 Уровень лексики:', 'dict_test.grammar_level':'📐 Уровень грамматики:', 'dict_test.rate':'🗣️ Скорость', 'dict_test.start':'🎧 Начать практику', 'dict_test.done':'🎉 Практика завершена', 'dict_test.correct_enter':'✅ Понятно! Enter для следующего', 'dict_test.wrong_enter':'❌ Есть отмеченные места: посмотрите ответ и перевод выше, затем Enter для следующего', 'dict_test.confirm_btn':'✅ Подтвердить (Enter)', 'dict_test.added_err':'📒 Целевое слово отмечено как непонятное: предложение добавлено в тетрадь ошибок аудирования'
         },
         'Thai': {
             'chat.confirm_title':'✅ ฉันเข้าใจว่าคุณหมายถึง:', 'chat.confirm_yes':'ใช่ หมายถึงแบบนี้', 'chat.confirm_no':'ไม่ใช่ ฉันจะเขียนเป็นภาษาแม่',
@@ -11656,7 +11656,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 เช็คความหมาย: เลือกคำแปลที่ถูกต้องของ「{word}」', 'dict_reflect.quiz_ok':'✅ ถูกต้อง — ถือว่าฟังเข้าใจ', 'dict_reflect.quiz_bad':'❌ ผิด — ยังไม่เข้าใจความหมาย',
             'practice.finished_auto_next':'✅ เสร็จแล้ว! ไปข้อถัดไป...', 'practice.correct_round_auto':'✅ ถูกต้อง! ({done}/{total}) กำลังขึ้นประโยคใหม่...',
             'mode.practice':'📚 โหมดฝึก',
-            'dict_test.title':'🎧 ทดสอบการฟัง', 'dict_test.vocab_level':'📖 ระดับคำศัพท์:', 'dict_test.grammar_level':'📐 ระดับไวยากรณ์:', 'dict_test.rate':'🗣️ ความเร็ว', 'dict_test.start':'🎧 เริ่มทดสอบ', 'dict_test.done':'🎉 ทดสอบเสร็จแล้ว', 'dict_test.correct_enter':'✅ ฟังเข้าใจแล้ว! กด Enter เพื่อข้อถัดไป', 'dict_test.wrong_enter':'❌ มีจุดที่ทำเครื่องหมาย: ดูคำตอบและความหมายด้านบน แล้วกด Enter เพื่อข้อถัดไป', 'dict_test.confirm_btn':'✅ ยืนยัน (Enter)', 'dict_test.added_err':'📒 คำเป้าหมายถูกทำเครื่องหมายว่าไม่เข้าใจ: ประโยคถูกเพิ่มในสมุดข้อผิดการฟัง'
+            'dict_test.title':'🎧 ฝึกฟัง', 'dict_test.vocab_level':'📖 ระดับคำศัพท์:', 'dict_test.grammar_level':'📐 ระดับไวยากรณ์:', 'dict_test.rate':'🗣️ ความเร็ว', 'dict_test.start':'🎧 เริ่มฝึก', 'dict_test.done':'🎉 ฝึกเสร็จแล้ว', 'dict_test.correct_enter':'✅ ฟังเข้าใจแล้ว! กด Enter เพื่อข้อถัดไป', 'dict_test.wrong_enter':'❌ มีจุดที่ทำเครื่องหมาย: ดูคำตอบและความหมายด้านบน แล้วกด Enter เพื่อข้อถัดไป', 'dict_test.confirm_btn':'✅ ยืนยัน (Enter)', 'dict_test.added_err':'📒 คำเป้าหมายถูกทำเครื่องหมายว่าไม่เข้าใจ: ประโยคถูกเพิ่มในสมุดข้อผิดการฟัง'
         },
         'Italian': {
             'chat.confirm_title':'✅ Capisco che vuoi dire:', 'chat.confirm_yes':'Sì, è quello che intendo', 'chat.confirm_no':'No, lo scrivo nella mia lingua',
@@ -11664,7 +11664,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Verifica significato: scegli la traduzione corretta di «{word}»', 'dict_reflect.quiz_ok':'✅ Corretto — considerato compreso', 'dict_reflect.quiz_bad':'❌ Sbagliato — significato non acquisito',
             'practice.finished_auto_next':'✅ Fatto! Prossimo...', 'practice.correct_round_auto':'✅ Corretto! ({done}/{total}) Nuova frase...',
             'mode.practice':'📚 Modalità pratica',
-            'dict_test.title':'🎧 Test di dettato', 'dict_test.vocab_level':'📖 Livello vocabolario:', 'dict_test.grammar_level':'📐 Livello grammatica:', 'dict_test.rate':'🗣️ Velocità', 'dict_test.start':'🎧 Inizia test', 'dict_test.done':'🎉 Test di dettato completato', 'dict_test.correct_enter':'✅ Capito! Invio per il prossimo', 'dict_test.wrong_enter':'❌ Hai segnato dei punti: guarda risposta e significato sopra, poi Invio per il prossimo', 'dict_test.confirm_btn':'✅ Conferma (Invio)', 'dict_test.added_err':'📒 Parola obiettivo segnata come sconosciuta: frase aggiunta al quaderno errori di ascolto'
+            'dict_test.title':'🎧 Pratica di dettato', 'dict_test.vocab_level':'📖 Livello vocabolario:', 'dict_test.grammar_level':'📐 Livello grammatica:', 'dict_test.rate':'🗣️ Velocità', 'dict_test.start':'🎧 Inizia pratica', 'dict_test.done':'🎉 Pratica di dettato completato', 'dict_test.correct_enter':'✅ Capito! Invio per il prossimo', 'dict_test.wrong_enter':'❌ Hai segnato dei punti: guarda risposta e significato sopra, poi Invio per il prossimo', 'dict_test.confirm_btn':'✅ Conferma (Invio)', 'dict_test.added_err':'📒 Parola obiettivo segnata come sconosciuta: frase aggiunta al quaderno errori di ascolto'
         },
         'Vietnamese': {
             'chat.confirm_title':'✅ Tôi hiểu ý bạn là:', 'chat.confirm_yes':'Đúng, ý tôi là vậy', 'chat.confirm_no':'Không, tôi sẽ viết bằng tiếng mẹ đẻ',
@@ -11672,7 +11672,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Kiểm tra nghĩa: chọn bản dịch đúng của「{word}」', 'dict_reflect.quiz_ok':'✅ Đúng — tính là đã nghe hiểu', 'dict_reflect.quiz_bad':'❌ Sai — chưa nắm được nghĩa',
             'practice.finished_auto_next':'✅ Xong! Chuyển câu tiếp theo...', 'practice.correct_round_auto':'✅ Đúng! ({done}/{total}) Sắp có câu mới...',
             'mode.practice':'📚 Chế độ luyện tập',
-            'dict_test.title':'🎧 Kiểm tra nghe', 'dict_test.vocab_level':'📖 Cấp độ từ vựng:', 'dict_test.grammar_level':'📐 Cấp độ ngữ pháp:', 'dict_test.rate':'🗣️ Tốc độ', 'dict_test.start':'🎧 Bắt đầu kiểm tra', 'dict_test.done':'🎉 Kiểm tra nghe hoàn tất', 'dict_test.correct_enter':'✅ Nghe hiểu rồi! Nhấn Enter sang câu tiếp', 'dict_test.wrong_enter':'❌ Có chỗ đã đánh dấu: xem đáp án và nghĩa phía trên, rồi nhấn Enter sang câu tiếp', 'dict_test.confirm_btn':'✅ Xác nhận (Enter)', 'dict_test.added_err':'📒 Từ mục tiêu được đánh dấu không hiểu: câu này đã thêm vào sổ câu nghe sai'
+            'dict_test.title':'🎧 Luyện nghe', 'dict_test.vocab_level':'📖 Cấp độ từ vựng:', 'dict_test.grammar_level':'📐 Cấp độ ngữ pháp:', 'dict_test.rate':'🗣️ Tốc độ', 'dict_test.start':'🎧 Bắt đầu luyện tập', 'dict_test.done':'🎉 Luyện nghe hoàn tất', 'dict_test.correct_enter':'✅ Nghe hiểu rồi! Nhấn Enter sang câu tiếp', 'dict_test.wrong_enter':'❌ Có chỗ đã đánh dấu: xem đáp án và nghĩa phía trên, rồi nhấn Enter sang câu tiếp', 'dict_test.confirm_btn':'✅ Xác nhận (Enter)', 'dict_test.added_err':'📒 Từ mục tiêu được đánh dấu không hiểu: câu này đã thêm vào sổ câu nghe sai'
         },
         'Indonesian': {
             'chat.confirm_title':'✅ Saya paham maksudmu:', 'chat.confirm_yes':'Ya, itu maksud saya', 'chat.confirm_no':'Tidak, saya tulis dalam bahasa saya',
@@ -11680,7 +11680,7 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Cek arti: pilih terjemahan yang benar untuk「{word}」', 'dict_reflect.quiz_ok':'✅ Benar — dianggap paham', 'dict_reflect.quiz_bad':'❌ Salah — arti belum dikuasai',
             'practice.finished_auto_next':'✅ Selesai! Lanjut berikutnya...', 'practice.correct_round_auto':'✅ Benar! ({done}/{total}) Kalimat baru...',
             'mode.practice':'📚 Mode Latihan',
-            'dict_test.title':'🎧 Tes Mendengar', 'dict_test.vocab_level':'📖 Level Kosakata:', 'dict_test.grammar_level':'📐 Level Tata Bahasa:', 'dict_test.rate':'🗣️ Kecepatan', 'dict_test.start':'🎧 Mulai Tes', 'dict_test.done':'🎉 Tes mendengar selesai', 'dict_test.correct_enter':'✅ Paham! Enter untuk lanjut', 'dict_test.wrong_enter':'❌ Ada yang ditandai: lihat jawaban dan arti di atas, lalu Enter untuk lanjut', 'dict_test.confirm_btn':'✅ Konfirmasi (Enter)', 'dict_test.added_err':'📒 Kata target ditandai tidak paham: kalimat ini ditambahkan ke buku salah dengar'
+            'dict_test.title':'🎧 Latihan Mendengar', 'dict_test.vocab_level':'📖 Level Kosakata:', 'dict_test.grammar_level':'📐 Level Tata Bahasa:', 'dict_test.rate':'🗣️ Kecepatan', 'dict_test.start':'🎧 Mulai Latihan', 'dict_test.done':'🎉 Tes mendengar selesai', 'dict_test.correct_enter':'✅ Paham! Enter untuk lanjut', 'dict_test.wrong_enter':'❌ Ada yang ditandai: lihat jawaban dan arti di atas, lalu Enter untuk lanjut', 'dict_test.confirm_btn':'✅ Konfirmasi (Enter)', 'dict_test.added_err':'📒 Kata target ditandai tidak paham: kalimat ini ditambahkan ke buku salah dengar'
         },
         'Slovak': {
             'chat.confirm_title':'✅ Chápem, že myslíš:', 'chat.confirm_yes':'Áno, to som myslel/a', 'chat.confirm_no':'Nie, napíšem to vo svojom jazyku',
@@ -11688,14 +11688,14 @@ const HSK2_VOCAB = [
             'dict_reflect.quiz_title':'🎯 Kontrola významu: vyber správny preklad「{word}」', 'dict_reflect.quiz_ok':'✅ Správne — počíta sa ako porozumené', 'dict_reflect.quiz_bad':'❌ Nesprávne — význam nezvládnutý',
             'practice.finished_auto_next':'✅ Hotovo! Idem na ďalšie...', 'practice.correct_round_auto':'✅ Správne! ({done}/{total}) Nová veta...',
             'mode.practice':'📚 Režim cvičenia',
-            'dict_test.title':'🎧 Test diktátu', 'dict_test.vocab_level':'📖 Úroveň slovnej zásoby:', 'dict_test.grammar_level':'📐 Úroveň gramatiky:', 'dict_test.rate':'🗣️ Rýchlosť', 'dict_test.start':'🎧 Spustiť test', 'dict_test.done':'🎉 Test diktátu dokončený', 'dict_test.correct_enter':'✅ Rozumiem! Enter pre ďalšie', 'dict_test.wrong_enter':'❌ Označené miesta: pozri odpoveď a význam hore, potom Enter pre ďalšie', 'dict_test.confirm_btn':'✅ Potvrdiť (Enter)', 'dict_test.added_err':'📒 Cieľové slovo označené ako nezrozumiteľné: veta pridaná do zápisníka chýb z počúvania'
+            'dict_test.title':'🎧 Precvičovanie diktátu', 'dict_test.vocab_level':'📖 Úroveň slovnej zásoby:', 'dict_test.grammar_level':'📐 Úroveň gramatiky:', 'dict_test.rate':'🗣️ Rýchlosť', 'dict_test.start':'🎧 Spustiť precvičovanie', 'dict_test.done':'🎉 Precvičovanie diktátu dokončený', 'dict_test.correct_enter':'✅ Rozumiem! Enter pre ďalšie', 'dict_test.wrong_enter':'❌ Označené miesta: pozri odpoveď a význam hore, potom Enter pre ďalšie', 'dict_test.confirm_btn':'✅ Potvrdiť (Enter)', 'dict_test.added_err':'📒 Cieľové slovo označené ako nezrozumiteľné: veta pridaná do zápisníka chýb z počúvania'
         }
     };
 
     // 阅读/听打新一轮 UI 文案多语种字典
     const I18N_NEW2 = {
         'Chinese': {
-            'dict_test.start_vocab':'🎧 词语听力测试', 'dict_test.start_grammar':'🎧 语法听力测试',
+            'dict_test.start_vocab':'🎧 词语听力练习', 'dict_test.start_grammar':'🎧 语法听力练习',
             'reading.title_short':'📰 短文阅读', 'reading.selection_hint':'💡 点击词语直接翻译（可多点几个词）；点击句子直接翻译；按住拖动可选中连续词语或句子',
             'reading.culture_notes':'📖 文化注释', 'reading.abc_title':'🤔 这句话/这段话里有不认识的词吗？',
             'reading.abc_a':'A · 每个词语都认识，但是合起来不认识', 'reading.abc_b':'B · 有几个词语不认识', 'reading.abc_c':'C · 误点错了，都认识',
@@ -11703,7 +11703,7 @@ const HSK2_VOCAB = [
             'reading.sent_which_word':'这个句子中哪个词你不明白？', 'reading.sent_note_ph':'关于这个句子，你哪里不明白？（可选）', 'reading.sent_skip':'跳过', 'reading.sent_done':'完成'
         },
         'English': {
-            'dict_test.start_vocab':'🎧 Vocabulary Listening Test', 'dict_test.start_grammar':'🎧 Grammar Listening Test',
+            'dict_test.start_vocab':'🎧 Vocabulary Listening Practice', 'dict_test.start_grammar':'🎧 Grammar Listening Practice',
             'reading.title_short':'📰 Reading', 'reading.selection_hint':'💡 Click a word to translate it (you can click more words); click a sentence to translate it; hold and drag to select consecutive words or sentences',
             'reading.culture_notes':'📖 Culture Notes', 'reading.abc_title':"🤔 Any words you don't know here?",
             'reading.abc_a':'A · I know every word, but not together', 'reading.abc_b':'B · Some words are new to me', 'reading.abc_c':'C · Mis-tapped, I know them all',
@@ -11711,35 +11711,35 @@ const HSK2_VOCAB = [
             'reading.sent_which_word':"Which word(s) in this sentence don't you understand?", 'reading.sent_note_ph':"What don't you understand about this sentence? (optional)", 'reading.sent_skip':'Skip', 'reading.sent_done':'Done'
         },
         'Japanese': {
-            'dict_test.start_vocab':'🎧 語彙リスニングテスト', 'dict_test.start_grammar':'🎧 文法リスニングテスト',
+            'dict_test.start_vocab':'🎧 語彙リスニング練習', 'dict_test.start_grammar':'🎧 文法リスニング練習',
             'reading.title_short':'📰 読解', 'reading.selection_hint':'💡 単語をクリックで選択、ドラッグで文を選択、「翻訳」をタップ',
             'reading.culture_notes':'📖 文化メモ', 'reading.abc_title':'🤔 知らない言葉はありますか？',
             'reading.abc_a':'A · 単語は全部知っているが、つなげると意味がわからない', 'reading.abc_b':'B · 知らない単語がいくつかある', 'reading.abc_c':'C · 押し間違えた、全部知っている',
             'reading.abc_b_pick':'知らない単語をクリックしてください', 'reading.abc_b_done':'✅ 完了', 'reading.abc_cancel':'キャンセル', 'reading.dim_marked':'形—義 未習得としてマークしました', 'reading.generating_hint':'⏳ AIが記事を書いています。少々お待ちください…'
         },
         'Korean': {
-            'dict_test.start_vocab':'🎧 어휘 받아쓰기 테스트', 'dict_test.start_grammar':'🎧 문법 받아쓰기 테스트',
+            'dict_test.start_vocab':'🎧 어휘 받아쓰기 연습', 'dict_test.start_grammar':'🎧 문법 받아쓰기 연습',
             'reading.title_short':'📰 읽기', 'reading.selection_hint':'💡 단어를 클릭해 선택, 드래그로 문장 선택 후 「번역」',
             'reading.culture_notes':'📖 문화 메모', 'reading.abc_title':'🤔 모르는 단어가 있나요?',
             'reading.abc_a':'A · 단어는 다 아는데 합치면 모르겠어요', 'reading.abc_b':'B · 모르는 단어가 몇 개 있어요', 'reading.abc_c':'C · 잘못 눌렀어요, 다 알아요',
             'reading.abc_b_pick':'모르는 단어를 클릭하세요', 'reading.abc_b_done':'✅ 완료', 'reading.abc_cancel':'취소', 'reading.dim_marked':'형—의 미숙지로 표시됨', 'reading.generating_hint':'⏳ AI가 글을 쓰고 있어요. 잠시만 기다려 주세요…'
         },
         'French': {
-            'dict_test.start_vocab':'🎧 Test de dictée vocabulaire', 'dict_test.start_grammar':'🎧 Test de dictée grammaire',
+            'dict_test.start_vocab':'🎧 Pratique de dictée vocabulaire', 'dict_test.start_grammar':'🎧 Pratique de dictée grammaire',
             'reading.title_short':'📰 Lecture', 'reading.selection_hint':'💡 Cliquez un mot pour le sélectionner, glissez pour sélectionner une phrase, puis « Traduire »',
             'reading.culture_notes':'📖 Notes culturelles', 'reading.abc_title':'🤔 Y a-t-il des mots inconnus ici ?',
             'reading.abc_a':"A · Je connais chaque mot, mais pas l'ensemble", 'reading.abc_b':'B · Quelques mots me sont inconnus', 'reading.abc_c':'C · Erreur de clic, je connais tout',
             'reading.abc_b_pick':'Cliquez les mots que vous ne connaissez pas', 'reading.abc_b_done':'✅ Terminé', 'reading.abc_cancel':'Annuler', 'reading.dim_marked':'Marqué comme forme-sens non maîtrisé', 'reading.generating_hint':'⏳ L\'IA rédige l\'article, veuillez patienter…'
         },
         'German': {
-            'dict_test.start_vocab':'🎧 Wortschatz-Diktattest', 'dict_test.start_grammar':'🎧 Grammatik-Diktattest',
+            'dict_test.start_vocab':'🎧 Wortschatz-Diktatübung', 'dict_test.start_grammar':'🎧 Grammatik-Diktatübung',
             'reading.title_short':'📰 Lesen', 'reading.selection_hint':'💡 Wort anklicken zum Auswählen, ziehen für Satz, dann „Übersetzen“',
             'reading.culture_notes':'📖 Kulturnotizen', 'reading.abc_title':'🤔 Gibt es unbekannte Wörter?',
             'reading.abc_a':'A · Ich kenne jedes Wort, aber zusammen nicht', 'reading.abc_b':'B · Einige Wörter kenne ich nicht', 'reading.abc_c':'C · Versehen, ich kenne alle',
             'reading.abc_b_pick':'Klicke die unbekannten Wörter an', 'reading.abc_b_done':'✅ Fertig', 'reading.abc_cancel':'Abbrechen', 'reading.dim_marked':'Als Form-Bedeutung nicht beherrscht markiert', 'reading.generating_hint':'⏳ KI schreibt den Artikel, bitte warten…'
         },
         'Spanish': {
-            'dict_test.start_vocab':'🎧 Test de dictado de vocabulario', 'dict_test.start_grammar':'🎧 Test de dictado de gramática',
+            'dict_test.start_vocab':'🎧 Práctica de dictado de vocabulario', 'dict_test.start_grammar':'🎧 Práctica de dictado de gramática',
             'reading.title_short':'📰 Lectura', 'reading.selection_hint':'💡 Haz clic en una palabra para seleccionarla, arrastra para una frase y pulsa «Traducir»',
             'reading.culture_notes':'📖 Notas culturales', 'reading.abc_title':'🤔 ¿Hay palabras que no conoces?',
             'reading.abc_a':'A · Conozco cada palabra, pero no juntas', 'reading.abc_b':'B · Hay algunas palabras que no conozco', 'reading.abc_c':'C · Me equivoqué al tocar, las conozco todas',
@@ -11760,28 +11760,28 @@ const HSK2_VOCAB = [
             'reading.abc_b_pick':'คลิกคำที่ไม่รู้จัก', 'reading.abc_b_done':'✅ เสร็จ', 'reading.abc_cancel':'ยกเลิก', 'reading.dim_marked':'ทำเครื่องหมายว่า ยังไม่เข้าใจรูป—ความหมาย', 'reading.generating_hint':'⏳ AI กำลังเขียนบทความ กรุณารอสักครู่…'
         },
         'Italian': {
-            'dict_test.start_vocab':'🎧 Test di dettato vocaboli', 'dict_test.start_grammar':'🎧 Test di dettato grammatica',
+            'dict_test.start_vocab':'🎧 Pratica di dettato vocaboli', 'dict_test.start_grammar':'🎧 Pratica di dettato grammatica',
             'reading.title_short':'📰 Lettura', 'reading.selection_hint':'💡 Clicca una parola per selezionarla, trascina per una frase, poi «Traduci»',
             'reading.culture_notes':'📖 Note culturali', 'reading.abc_title':'🤔 Ci sono parole che non conosci?',
             'reading.abc_a':'A · Conosco ogni parola, ma non insieme', 'reading.abc_b':'B · Alcune parole non le conosco', 'reading.abc_c':'C · Ho sbagliato a toccare, le conosco tutte',
             'reading.abc_b_pick':'Tocca le parole che non conosci', 'reading.abc_b_done':'✅ Fatto', 'reading.abc_cancel':'Annulla', 'reading.dim_marked':'Segnato come forma-significato non acquisito', 'reading.generating_hint':'⏳ L\'IA sta scrivendo l\'articolo, attendi…'
         },
         'Vietnamese': {
-            'dict_test.start_vocab':'🎧 Kiểm tra nghe từ vựng', 'dict_test.start_grammar':'🎧 Kiểm tra nghe ngữ pháp',
+            'dict_test.start_vocab':'🎧 Luyện nghe từ vựng', 'dict_test.start_grammar':'🎧 Luyện nghe ngữ pháp',
             'reading.title_short':'📰 Đọc', 'reading.selection_hint':'💡 Bấm chọn từ, kéo chọn câu, rồi bấm 「Dịch」',
             'reading.culture_notes':'📖 Ghi chú văn hóa', 'reading.abc_title':'🤔 Có từ nào bạn không biết không?',
             'reading.abc_a':'A · Biết từng từ nhưng ghép lại không hiểu', 'reading.abc_b':'B · Có vài từ chưa biết', 'reading.abc_c':'C · Bấm nhầm, đều biết cả',
             'reading.abc_b_pick':'Bấm vào những từ bạn chưa biết', 'reading.abc_b_done':'✅ Xong', 'reading.abc_cancel':'Hủy', 'reading.dim_marked':'Đã đánh dấu chưa thuộc hình—nghĩa', 'reading.generating_hint':'⏳ AI đang viết bài, vui lòng chờ…'
         },
         'Indonesian': {
-            'dict_test.start_vocab':'🎧 Tes Mendengar Kosakata', 'dict_test.start_grammar':'🎧 Tes Mendengar Tata Bahasa',
+            'dict_test.start_vocab':'🎧 Latihan Mendengar Kosakata', 'dict_test.start_grammar':'🎧 Latihan Mendengar Tata Bahasa',
             'reading.title_short':'📰 Membaca', 'reading.selection_hint':'💡 Klik kata untuk memilih, seret untuk kalimat, lalu tekan 「Terjemahkan」',
             'reading.culture_notes':'📖 Catatan Budaya', 'reading.abc_title':'🤔 Ada kata yang tidak dikenal?',
             'reading.abc_a':'A · Tahu setiap kata, tapi gabungannya tidak', 'reading.abc_b':'B · Ada beberapa kata yang tidak dikenal', 'reading.abc_c':'C · Salah klik, semuanya dikenal',
             'reading.abc_b_pick':'Klik kata yang tidak kamu kenal', 'reading.abc_b_done':'✅ Selesai', 'reading.abc_cancel':'Batal', 'reading.dim_marked':'Ditandai belum menguasai bentuk—makna', 'reading.generating_hint':'⏳ AI sedang menulis artikel, mohon tunggu…'
         },
         'Slovak': {
-            'dict_test.start_vocab':'🎧 Test diktátu slovnej zásoby', 'dict_test.start_grammar':'🎧 Test diktátu gramatiky',
+            'dict_test.start_vocab':'🎧 Precvičovanie diktátu slovnej zásoby', 'dict_test.start_grammar':'🎧 Precvičovanie diktátu gramatiky',
             'reading.title_short':'📰 Čítanie', 'reading.selection_hint':'💡 Klikni na slovo, ťahaj pre vetu, potom „Preložiť“',
             'reading.culture_notes':'📖 Kultúrne poznámky', 'reading.abc_title':'🤔 Sú tu slová, ktoré nepoznáš?',
             'reading.abc_a':'A · Poznám každé slovo, ale spolu nie', 'reading.abc_b':'B · Niekoľko slov nepoznám', 'reading.abc_c':'C · Omyl, poznám všetky',
@@ -14058,7 +14058,7 @@ const HSK2_VOCAB = [
     // 本轮新增：听打/改错/泛听 文案多语种字典
     const I18N_NEW16 = {
         'Chinese': {
-            'lt.tab_dict':'🎧 听力测试', 'lt.tab_ext':'🌊 泛听', 'lt.tab_err':'📒 听力错题本', 'lt.level_label':'📖 听力 HSK 等级', 'lt.level_note':'🎯 测试 / 泛听 / 听力错题本都使用上面选择的「📖 听力 HSK 等级」', 'table.show_examples':'📌 显示例句（{n} 条）', 'table.hide_examples':'📌 收起例句',
+            'lt.tab_dict':'🎧 听力练习', 'lt.tab_ext':'🌊 泛听', 'lt.tab_err':'📒 听力错题本', 'lt.level_label':'📖 听力 HSK 等级', 'lt.level_note':'🎯 练习 / 泛听 / 听力错题本都使用上面选择的「📖 听力 HSK 等级」', 'table.show_examples':'📌 显示例句（{n} 条）', 'table.hide_examples':'📌 收起例句',
             'lt.hint_play_once':'▶ 先点「开始播放」听句子（听完可以点「再听一遍」反复听），然后把没听清的位置标不懂，按回车看答案和母语意思', 'lt.hint_record':'🎤 现在点「录音说句子」，把刚才听到的整句说出来',
             'lt.hint_mark':'👂 把没听清楚的位置标不懂：←/→ 移动，空格标词；没有不懂的直接按回车看答案和母语意思',
             'lt.btn_play_once':'▶ 开始播放', 'lt.btn_played':'✅ 已听一遍', 'lt.btn_answer':'✅ 出答案', 'lt.btn_record_sentence':'🎤 录音说句子', 'lt.btn_another':'🔄 换一句', 'lt.btn_relisten':'🔁 再听一遍',
@@ -14091,7 +14091,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'第{a}块（共{b}块）', 'dv.unknown_badge':'不懂'
         },
         'English': {
-            'lt.tab_dict':'🎧 Listening Test', 'lt.tab_ext':'🌊 Extensive Listening', 'lt.tab_err':'📒 Listening Error Book', 'lt.level_label':'📖 Listening HSK Level', 'lt.level_note':'🎯 Test, extensive listening and the listening error book all use the "📖 Listening HSK Level" selected above', 'table.show_examples':'📌 Show examples ({n})', 'table.hide_examples':'📌 Hide examples',
+            'lt.tab_dict':'🎧 Listening Practice', 'lt.tab_ext':'🌊 Extensive Listening', 'lt.tab_err':'📒 Listening Error Book', 'lt.level_label':'📖 Listening HSK Level', 'lt.level_note':'🎯 Practice, extensive listening and the listening error book all use the "📖 Listening HSK Level" selected above', 'table.show_examples':'📌 Show examples ({n})', 'table.hide_examples':'📌 Hide examples',
             'lt.hint_play_once':'▶ Tap "Start playback" to listen (tap "Listen again" to replay), then mark the parts you did not catch; press Enter to see the answer and its meaning', 'lt.hint_record':'🎤 Now tap "Record sentence" and say the whole sentence you just heard',
             'lt.hint_mark':'👂 Mark the parts you did not hear clearly: ←/→ to move, Space to mark a word; if nothing to mark, just press Enter to see the answer and its meaning',
             'lt.btn_play_once':'▶ Start playback', 'lt.btn_played':'✅ Listened once', 'lt.btn_answer':'✅ Show Answer', 'lt.btn_record_sentence':'🎤 Record sentence', 'lt.btn_another':'🔄 Another sentence', 'lt.btn_relisten':'🔁 Listen again',
@@ -14124,7 +14124,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'chunk {a}/{b}', 'dv.unknown_badge':'not known'
         },
         'Japanese': {
-            'lt.tab_dict':'🎧 聞き取り入力', 'lt.tab_ext':'🌊 多聴', 'lt.tab_err':'📒 リスニング誤答帳',
+            'lt.tab_dict':'🎧 聞き取り練習', 'lt.tab_ext':'🌊 多聴', 'lt.tab_err':'📒 リスニング誤答帳',
             'ext.subtitle':'聞きたい内容や質問を入力すると、AIがリーディングと同じ技術で文章を生成（リスニング誤答帳の目標語を優先）し、音声で再生。テキストは非表示で聞くだけ。聞き終わるとAIが理解度を質問し、リーディングへ案内します。',
             'ext.rate_label':'🔉 再生速度', 'ext.voice_label':'🗣️ 音声', 'ext.level_label':'📖 レベル', 'ext.topic_label':'📌 聞きたい内容 / 質問：', 'ext.fresh_btn':'🌐 最新トピック',
             'ext.custom_ph':'✍️ 聞きたい内容を入力、または質問（例：パンダの話が聞きたい / レストランでの注文方法は？）', 'ext.words_label':'🔑 ヒント語：', 'ext.words_ph':'記事に必ず含める語（スペースかカンマ区切り）',
@@ -14147,7 +14147,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'第{a}語塊（全{b}語塊）', 'dv.unknown_badge':'わからない'
         },
         'Korean': {
-            'lt.tab_dict':'🎧 받아쓰기', 'lt.tab_ext':'🌊 다청', 'lt.tab_err':'📒 듣기 오답장',
+            'lt.tab_dict':'🎧 받아쓰기 연습', 'lt.tab_ext':'🌊 다청', 'lt.tab_err':'📒 듣기 오답장',
             'ext.subtitle':'듣고 싶은 내용이나 질문을 입력하면 AI가 읽기와 같은 기술로 글을 생성(듣기 오답장의 목표 단어 우선)하고 음성으로 재생합니다. 텍스트는 숨김. 다 들으면 AI가 이해도를 묻고 읽기로 안내합니다.',
             'ext.rate_label':'🔉 재생 속도', 'ext.voice_label':'🗣️ 음성', 'ext.level_label':'📖 레벨', 'ext.topic_label':'📌 듣고 싶은 내용 / 질문:', 'ext.fresh_btn':'🌐 최신 주제',
             'ext.custom_ph':'✍️ 듣고 싶은 내용을 입력하거나 질문하세요（예: 판다 이야기를 들려줘 / 식당에서 주문하는 방법은?）', 'ext.words_label':'🔑 힌트 단어:', 'ext.words_ph':'글에 반드시 들어갈 단어(공백/쉼표 구분)',
@@ -14170,7 +14170,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'{a}번째 덩어리(총 {b}개)', 'dv.unknown_badge':'모름'
         },
         'French': {
-            'lt.tab_dict':'🎧 Dictée orale', 'lt.tab_ext':'🌊 Écoute extensive', 'lt.tab_err':'📒 Carnet d\'erreurs d\'écoute',
+            'lt.tab_dict':'🎧 Pratique de dictée', 'lt.tab_ext':'🌊 Écoute extensive', 'lt.tab_err':'📒 Carnet d\'erreurs d\'écoute',
             'ext.subtitle':'Écrivez ce que vous voulez écouter ou une question — l\'IA rédige l\'article avec la même technologie que la lecture (priorité aux mots cibles du carnet d\'erreurs d\'écoute), puis le lit à voix haute. Texte masqué. À la fin, l\'IA vous demande combien vous avez compris et vous emmène à la lecture.',
             'ext.rate_label':'🔉 Vitesse de lecture', 'ext.voice_label':'🗣️ Voix', 'ext.level_label':'📖 Niveau', 'ext.topic_label':'📌 Contenu à écouter / votre question :', 'ext.fresh_btn':'🌐 Derniers sujets',
             'ext.custom_ph':'✍️ Écrivez ce que vous voulez écouter ou posez une question (ex. « une histoire sur les pandas » / « comment commander au restaurant ? »)', 'ext.words_label':'🔑 Mots-indices :', 'ext.words_ph':'Mots qui doivent apparaître dans l\'article, séparés par des espaces ou virgules',
@@ -14193,7 +14193,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'bloc {a}/{b}', 'dv.unknown_badge':'inconnu'
         },
         'German': {
-            'lt.tab_dict':'🎧 Hör-Diktat', 'lt.tab_ext':'🌊 Extensives Hören', 'lt.tab_err':'📒 Hörfehler-Heft',
+            'lt.tab_dict':'🎧 Hörübung', 'lt.tab_ext':'🌊 Extensives Hören', 'lt.tab_err':'📒 Hörfehler-Heft',
             'ext.subtitle':'Schreib, was du hören willst, oder eine Frage — die KI schreibt den Artikel mit derselben Technik wie beim Lesen (Zielwörter aus dem Hörfehler-Heft zuerst) und liest ihn vor. Der Text bleibt verborgen. Am Ende fragt die KI, wie viel du verstanden hast, und bringt dich zum Lesen.',
             'ext.rate_label':'🔉 Wiedergabegeschwindigkeit', 'ext.voice_label':'🗣️ Stimme', 'ext.level_label':'📖 Stufe', 'ext.topic_label':'📌 Was du hören willst / deine Frage:', 'ext.fresh_btn':'🌐 Neueste Themen',
             'ext.custom_ph':'✍️ Schreib, was du hören willst, oder stelle eine Frage (z. B. „Eine Geschichte über Pandas" / „Wie bestelle ich im Restaurant?")', 'ext.words_label':'🔑 Hinweiswörter:', 'ext.words_ph':'Wörter, die im Artikel vorkommen müssen (Leerzeichen/Komma getrennt)',
@@ -14216,7 +14216,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'Block {a}/{b}', 'dv.unknown_badge':'unbekannt'
         },
         'Spanish': {
-            'lt.tab_dict':'🎧 Dictado auditivo', 'lt.tab_ext':'🌊 Escucha extensiva', 'lt.tab_err':'📒 Cuaderno de errores de escucha',
+            'lt.tab_dict':'🎧 Práctica de dictado', 'lt.tab_ext':'🌊 Escucha extensiva', 'lt.tab_err':'📒 Cuaderno de errores de escucha',
             'ext.subtitle':'Escribe lo que quieres escuchar o una pregunta: la IA escribe el artículo con la misma tecnología que Lectura (prioridad a las palabras objetivo del cuaderno de errores de escucha) y lo lee en voz alta. El texto no se muestra. Al terminar, la IA te pregunta cuánto entendiste y te lleva a Lectura.',
             'ext.rate_label':'🔉 Velocidad de reproducción', 'ext.voice_label':'🗣️ Voz', 'ext.level_label':'📖 Nivel', 'ext.topic_label':'📌 Qué quieres escuchar / tu pregunta:', 'ext.fresh_btn':'🌐 Temas recientes',
             'ext.custom_ph':'✍️ Escribe lo que quieres escuchar o haz una pregunta (p. ej. «una historia sobre pandas» / «¿cómo pedir en un restaurante?»)', 'ext.words_label':'🔑 Palabras clave:', 'ext.words_ph':'Palabras que deben aparecer en el artículo, separadas por espacios o comas',
@@ -14239,7 +14239,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'bloque {a}/{b}', 'dv.unknown_badge':'no sé'
         },
         'Russian': {
-            'lt.tab_dict':'🎧 Аудиодиктант', 'lt.tab_ext':'🌊 Обширное аудирование', 'lt.tab_err':'📒 Тетрадь ошибок аудирования',
+            'lt.tab_dict':'🎧 Практика аудирования', 'lt.tab_ext':'🌊 Обширное аудирование', 'lt.tab_err':'📒 Тетрадь ошибок аудирования',
             'ext.subtitle':'Напишите, что хотите послушать, или вопрос — ИИ напишет текст по той же технологии, что и чтение（сначала целевые слова из тетради ошибок аудирования）, и озвучит его. Текст скрыт. В конце ИИ спросит, сколько вы поняли, и отправит вас в чтение.',
             'ext.rate_label':'🔉 Скорость воспроизведения', 'ext.voice_label':'🗣️ Голос', 'ext.level_label':'📖 Уровень', 'ext.topic_label':'📌 Что послушать / ваш вопрос:', 'ext.fresh_btn':'🌐 Свежие темы',
             'ext.custom_ph':'✍️ Напишите, что хотите послушать, или задайте вопрос（например: «история про панд» / «как заказать еду в ресторане?»）', 'ext.words_label':'🔑 Слова-подсказки:', 'ext.words_ph':'Слова, которые должны быть в тексте (через пробел или запятую)',
@@ -14262,7 +14262,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'блок {a}/{b}', 'dv.unknown_badge':'не знаю'
         },
         'Thai': {
-            'lt.tab_dict':'🎧 ฟัง-เขียน', 'lt.tab_ext':'🌊 ฟังแบบกว้าง', 'lt.tab_err':'📒 สมุดข้อผิดการฟัง',
+            'lt.tab_dict':'🎧 ฝึกฟัง-เขียน', 'lt.tab_ext':'🌊 ฟังแบบกว้าง', 'lt.tab_err':'📒 สมุดข้อผิดการฟัง',
             'ext.subtitle':'พิมพ์สิ่งที่อยากฟังหรือคำถาม — AI เขียนบทความด้วยเทคโนโลยีเดียวกับการอ่าน（ให้ความสำคัญกับคำเป้าหมายจากสมุดข้อผิดการฟัง）แล้วอ่านออกเสียง ไม่แสดงข้อความ ฟังจบ AI จะถามว่าเข้าใจแค่ไหน แล้วพาไปอ่านบทความนี้',
             'ext.rate_label':'🔉 ความเร็วการเล่น', 'ext.voice_label':'🗣️ เสียง', 'ext.level_label':'📖 ระดับ', 'ext.topic_label':'📌 เนื้อหาที่อยากฟัง / คำถาม:', 'ext.fresh_btn':'🌐 หัวข้อล่าสุด',
             'ext.custom_ph':'✍️ พิมพ์สิ่งที่อยากฟังหรือถามได้เลย（เช่น: อยากฟังเรื่องแพนด้า / สั่งอาหารในร้านยังไง?）', 'ext.words_label':'🔑 คำใบ้:', 'ext.words_ph':'คำที่ต้องมีในบทความ คั่นด้วยช่องว่างหรือจุลภาค',
@@ -14285,7 +14285,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'บล็อกที่ {a}/{b}', 'dv.unknown_badge':'ไม่รู้'
         },
         'Italian': {
-            'lt.tab_dict':'🎧 Dettato orale', 'lt.tab_ext':'🌊 Ascolto estensivo', 'lt.tab_err':'📒 Quaderno errori di ascolto',
+            'lt.tab_dict':'🎧 Pratica di dettato', 'lt.tab_ext':'🌊 Ascolto estensivo', 'lt.tab_err':'📒 Quaderno errori di ascolto',
             'ext.subtitle':'Scrivi cosa vuoi ascoltare o una domanda: l\'IA scrive l\'articolo con la stessa tecnologia della lettura (priorità alle parole obiettivo del quaderno errori di ascolto) e lo legge ad alta voce. Il testo non viene mostrato. Alla fine l\'IA ti chiede quanto hai capito e ti porta alla lettura.',
             'ext.rate_label':'🔉 Velocità di riproduzione', 'ext.voice_label':'🗣️ Voce', 'ext.level_label':'📖 Livello', 'ext.topic_label':'📌 Cosa vuoi ascoltare / la tua domanda:', 'ext.fresh_btn':'🌐 Argomenti recenti',
             'ext.custom_ph':'✍️ Scrivi cosa vuoi ascoltare o fai una domanda (es. «una storia sui panda» / «come ordinare al ristorante?»)', 'ext.words_label':'🔑 Parole indizio:', 'ext.words_ph':'Parole che devono apparire nell\'articolo, separate da spazi o virgole',
@@ -14308,7 +14308,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'blocco {a}/{b}', 'dv.unknown_badge':'non so'
         },
         'Vietnamese': {
-            'lt.tab_dict':'🎧 Nghe-viết', 'lt.tab_ext':'🌊 Nghe mở rộng', 'lt.tab_err':'📒 Sổ câu nghe sai',
+            'lt.tab_dict':'🎧 Luyện nghe-viết', 'lt.tab_ext':'🌊 Nghe mở rộng', 'lt.tab_err':'📒 Sổ câu nghe sai',
             'ext.subtitle':'Nhập nội dung muốn nghe hoặc câu hỏi — AI viết bài bằng công nghệ giống phần Đọc（ưu tiên từ mục tiêu trong sổ câu nghe sai）rồi đọc thành tiếng. Không hiện văn bản. Nghe xong AI hỏi bạn hiểu bao nhiêu rồi đưa bạn sang phần Đọc.',
             'ext.rate_label':'🔉 Tốc độ phát', 'ext.voice_label':'🗣️ Giọng', 'ext.level_label':'📖 Cấp độ', 'ext.topic_label':'📌 Nội dung muốn nghe / câu hỏi:', 'ext.fresh_btn':'🌐 Chủ đề mới nhất',
             'ext.custom_ph':'✍️ Nhập nội dung muốn nghe hoặc đặt câu hỏi（VD: muốn nghe một câu chuyện về gấu trúc / gọi món trong nhà hàng thế nào?）', 'ext.words_label':'🔑 Từ gợi ý:', 'ext.words_ph':'Từ bắt buộc có trong bài, cách nhau bằng dấu cách hoặc phẩy',
@@ -14331,7 +14331,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'cụm {a}/{b}', 'dv.unknown_badge':'không biết'
         },
         'Indonesian': {
-            'lt.tab_dict':'🎧 Dengar-Tulis', 'lt.tab_ext':'🌊 Mendengar Luas', 'lt.tab_err':'📒 Buku Salah Dengar',
+            'lt.tab_dict':'🎧 Latihan Dengar-Tulis', 'lt.tab_ext':'🌊 Mendengar Luas', 'lt.tab_err':'📒 Buku Salah Dengar',
             'ext.subtitle':'Ketik yang ingin didengar atau pertanyaan — AI menulis artikel dengan teknologi yang sama seperti Membaca（prioritas kata target dari buku salah dengar）lalu membacakannya. Teks disembunyikan. Setelah selesai, AI menanyakan seberapa paham kamu lalu membawamu ke Membaca.',
             'ext.rate_label':'🔉 Kecepatan putar', 'ext.voice_label':'🗣️ Suara', 'ext.level_label':'📖 Level', 'ext.topic_label':'📌 Yang ingin didengar / pertanyaan:', 'ext.fresh_btn':'🌐 Topik terbaru',
             'ext.custom_ph':'✍️ Ketik yang ingin didengar atau ajukan pertanyaan（misal: cerita tentang panda / cara pesan makanan di restoran?）', 'ext.words_label':'🔑 Kata kunci:', 'ext.words_ph':'Kata yang wajib muncul di artikel, dipisah spasi/koma',
@@ -14354,7 +14354,7 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'potongan {a}/{b}', 'dv.unknown_badge':'tidak tahu'
         },
         'Slovak': {
-            'lt.tab_dict':'🎧 Diktát počutím', 'lt.tab_ext':'🌊 Extenzívne počúvanie', 'lt.tab_err':'📒 Zápisník chýb z počúvania',
+            'lt.tab_dict':'🎧 Precvičovanie počúvania', 'lt.tab_ext':'🌊 Extenzívne počúvanie', 'lt.tab_err':'📒 Zápisník chýb z počúvania',
             'ext.subtitle':'Napíš, čo chceš počúvať, alebo otázku — AI napíše článok rovnakou technológiou ako pri čítaní（priorita cieľových slov zo zápisníka chýb z počúvania）a prečíta ho nahlas. Text je skrytý. Na konci sa AI opýta, koľko si rozumel(a), a presunie ťa na čítanie.',
             'ext.rate_label':'🔉 Rýchlosť prehrávania', 'ext.voice_label':'🗣️ Hlas', 'ext.level_label':'📖 Úroveň', 'ext.topic_label':'📌 Čo chceš počúvať / tvoja otázka:', 'ext.fresh_btn':'🌐 Najnovšie témy',
             'ext.custom_ph':'✍️ Napíš, čo chceš počúvať, alebo polož otázku（napr.: príbeh o pandách / ako si objednať v reštaurácii?）', 'ext.words_label':'🔑 Nápovedné slová:', 'ext.words_ph':'Slová, ktoré musia byť v článku (medzera/čiarka)',
@@ -14510,11 +14510,11 @@ const HSK2_VOCAB = [
             'toast.report_uploaded':'✅ Správa nahratá — učiteľ si ju môže stiahnuť na stránke /reports', 'toast.report_upload_fail':'⚠️ Nahrávanie zlyhalo（otvor stránku cez server）'
         }
     };
-    // ===== 听力错题本（听力测试里目标词标「不懂」的句子）多语种 =====
+    // ===== 听力错题本（听力练习里目标词标「不懂」的句子）多语种 =====
     const I18N_NEW18 = {
         'Chinese': {
             'lnerr.title':'📒 听力错题本（测试里目标词标了「不懂」的句子）',
-            'lnerr.empty':'暂无错句：在听力测试里把句子中的目标词标「不懂」，这个句子就会自动记到这里，可点「用法解释」看母语意思',
+            'lnerr.empty':'暂无错句：在听力练习里把句子中的目标词标「不懂」，这个句子就会自动记到这里，可点「用法解释」看母语意思',
             'lnerr.explain_btn':'📖 用法解释',
             'lnerr.translation':'🌐 母语意思：',
             'lnerr.translate_now':'🌐 翻译成当前语言',
@@ -14528,7 +14528,7 @@ const HSK2_VOCAB = [
         },
         'English': {
             'lnerr.title':'📒 Listening Error Book (sentences whose target word was marked unknown in the test)',
-            'lnerr.empty':'No wrong sentences yet: mark the target word of a sentence as unknown in the listening test and the sentence is saved here. Tap "Usage & Translation" to see its meaning.',
+            'lnerr.empty':'No wrong sentences yet: mark the target word of a sentence as unknown in the listening practice and the sentence is saved here. Tap "Usage & Translation" to see its meaning.',
             'lnerr.explain_btn':'📖 Usage & Translation',
             'lnerr.translation':'🌐 Meaning: ',
             'lnerr.translate_now':'🌐 Translate into current language',
@@ -14542,7 +14542,7 @@ const HSK2_VOCAB = [
         },
         'Japanese': {
             'lnerr.title':'📒 リスニング誤答帳（テストで目標語を「わからない」とマークした文）',
-            'lnerr.empty':'まだ誤答文はありません：リスニングテストで文中の目標語を「わからない」とマークすると、この文が自動でここに記録され、「使い方・訳」で母語の意味を見られます',
+            'lnerr.empty':'まだ誤答文はありません：リスニング練習で文中の目標語を「わからない」とマークすると、この文が自動でここに記録され、「使い方・訳」で母語の意味を見られます',
             'lnerr.explain_btn':'📖 使い方・訳',
             'lnerr.translation':'🌐 母語の意味：',
             'lnerr.translate_now':'🌐 現在の言語に翻訳',
@@ -14626,7 +14626,7 @@ const HSK2_VOCAB = [
         },
         'Thai': {
             'lnerr.title':'📒 สมุดข้อผิดการฟัง（ประโยคที่ทำเครื่องหมายคำเป้าหมายว่าไม่เข้าใจในแบบทดสอบ）',
-            'lnerr.empty':'ยังไม่มีประโยคที่ผิด: ทำเครื่องหมายคำเป้าหมายในประโยคว่าไม่เข้าใจในแบบทดสอบการฟัง แล้วประโยคจะถูกบันทึกที่นี่ กด「วิธีใช้・คำแปล」เพื่อดูความหมาย',
+            'lnerr.empty':'ยังไม่มีประโยคที่ผิด: ทำเครื่องหมายคำเป้าหมายในประโยคว่าไม่เข้าใจในแบบฝึกฟัง แล้วประโยคจะถูกบันทึกที่นี่ กด「วิธีใช้・คำแปล」เพื่อดูความหมาย',
             'lnerr.explain_btn':'📖 วิธีใช้・คำแปล',
             'lnerr.translation':'🌐 ความหมาย: ',
             'lnerr.translate_now':'🌐 แปลเป็นภาษาปัจจุบัน',
@@ -14695,7 +14695,7 @@ const HSK2_VOCAB = [
             'lnerr.no_practice':'📒 Zápisník chýb z počúvania len ukladá vety — žiadne cvičenie'
         }
     };
-    // ===== 听力测试按钮（11语言补充）+ 泛听听懂程度问答（13语言） =====
+    // ===== 听力练习按钮（11语言补充）+ 泛听听懂程度问答（13语言） =====
     const I18N_NEW19 = {
         'Chinese': {
             'ext.comp_title':'🤔 你听懂了这段话的多少？', 'ext.comp_q':'听完后自我评估一下，然后马上带你去阅读这篇文章。',
@@ -15395,7 +15395,7 @@ const HSK2_VOCAB = [
     if(_ldtb) _ldtb.onclick = function(){ listenSubTab('dict'); };
     if(_lwtb) _lwtb.onclick = function(){ listenSubTab('write'); };
     if(_letb) _letb.onclick = function(){ listenSubTab('error'); };
-    // ===== 听力模式统一 HSK 等级：测试 / 泛听 / 错题练习 全部受它限制（不受全局目标等级影响） =====
+    // ===== 听力模式统一 HSK 等级：练习 / 泛听 / 错题练习 全部受它限制（不受全局目标等级影响） =====
     function listenLevel(){
         const sel = document.getElementById('listenLevelSelect');
         const v = parseInt(sel ? sel.value : 0, 10);
@@ -16429,7 +16429,10 @@ const HSK2_VOCAB = [
         const status = dictationEl('dictationAudioStatus');
         if(status) status.textContent = t('ext.hidden');
         extListenTurnIdx = 0;
-        extListenSpeakTurn(0);
+        // 不自动朗读：浏览器常拦截无用户手势的自动播放，导致整篇静音跳完。
+        // 生成完成后点「▶ 播放全文」由用户手势触发，保证有声。
+        if(status) status.textContent = t('ext.play') + ' ▶';
+        extListenUpdateButtons();
     }
     // 泛听整篇播完：问「听懂了这段话的多少」→ 选完直接跳阅读模式看这篇文章
     function extAskComprehension(){
@@ -16449,9 +16452,21 @@ const HSK2_VOCAB = [
             + '<div style="font-weight:800;font-size:1.05rem;color:#1e2b5e;margin-bottom:6px;">' + escapeHtml(t('ext.comp_title')) + '</div>'
             + '<div style="font-size:0.88rem;color:#475569;margin-bottom:14px;">' + escapeHtml(t('ext.comp_q')) + '</div>'
             + btnsHtml
+            + '<button class="ext-comp-opt" id="extGotoReadBtn" style="display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid #7b1fa2;background:#f3e8ff;cursor:pointer;font-size:0.95rem;font-weight:700;color:#7b1fa2;margin:4px 0 0;">📖 ' + escapeHtml(t('reading.tab')) + '</button>'
             + '</div>';
         document.body.appendChild(ov);
-        ov.querySelectorAll('.ext-comp-opt').forEach(function(b){
+        const goReadBtn = ov.querySelector('#extGotoReadBtn');
+        if(goReadBtn) goReadBtn.onclick = function(){
+            st.compChoice = 'skip';
+            const reading = st.reading || { title: '', content: st.text, level: st.level || listenLevel(), date: getLocalDateTime(), background: '', sourceUrl: '', newWords: [], usedWords: [], properNouns: [], cultureNotes: [], topic: '', followups: [], refNotes: [], refVideos: [] };
+            try{ ov.remove(); }catch(e){}
+            extListenStop();
+            try{ switchMode('reading'); }catch(e){}
+            try{ renderReadingArticle(reading); }catch(e){}
+            try{ renderReadingFollowups(reading); }catch(e){}
+            try{ renderReadingRefNotes(reading); }catch(e){}
+        };
+        ov.querySelectorAll('.ext-comp-opt[data-choice]').forEach(function(b){
             b.onclick = function(){
                 const choice = b.dataset.choice;
                 st.compChoice = choice;
@@ -17895,16 +17910,6 @@ ${searchRule}
     function renderReadingArticleHtml(reading, paras, rLevel, keepSelection) {
         const contentEl = document.getElementById('readingContent');
         if (!contentEl) return;
-        // 复述/讨论进行中：原文锁定，结束后才能看
-        if (window._hideReadingForTask) {
-            contentEl.innerHTML = '<div class="empty-detail" style="padding:40px 16px;">🔒 ' +
-                escapeHtml(window._hideReadingForTask === 'retell' ? t('reading.lock_retell') : t('reading.lock_discuss')) +
-                '</div>';
-            const taskArea = document.getElementById('readingTaskArea');
-            if (taskArea) taskArea.style.display = 'none';
-            hideReadingSelection();
-            return;
-        }
         const properNouns = reading.properNouns || [];
         let html = '<div class="reading-article">';
         const titleText = reading.titleNative || reading.title;
@@ -18013,7 +18018,7 @@ ${searchRule}
         const qq = String(q || '').trim();
         if(!qq) return;
         if(!currentReading){ showToast(t('reading.no_article')); return; }
-        window._hideReadingForTask = 'discuss';
+        
         window._chatTopicContext = '现在进行「文章讨论」。规则：\\n1. 你是讨论主持人，先回答学生的这个问题，再评价学生回答里说得好的地方，并结合文章内容问下一个问题。\\n2. 问题要引导学生谈和自己有关的真实情况（你的生活、你的国家、你的想法），并与文章内容对比；一次只问一个问题。\\n3. 讨论对象是这篇文章：\\n标题：' + (currentReading.title || '') + '\\n内容：' + String(currentReading.content || '').slice(0, 1000);
         switchMode('chat');
         window._readingDiscussOnce = true;      // 这一轮不做纠错/语法词汇分析
@@ -19372,7 +19377,7 @@ ${searchRule}
         document.querySelectorAll('#readingContent .read-word.kw-mark').forEach(el => el.classList.remove('kw-mark'));
         window._retellContext = { article: retellState.article, keywords: retellState.keywords.slice(), outline: retellState.outline, title: retellState.title };
         // 复述进行中：阅读原文和历史锁定，写作结束后才能看
-        window._hideReadingForTask = 'retell';
+        
         const taskArea = document.getElementById('readingTaskArea');
         if (taskArea) taskArea.style.display = 'none';
         if (currentReading) {
@@ -19652,7 +19657,7 @@ ${searchRule}
             if(!currentReading){ showToast(t('reading.no_article')); return; }
             ctx = '学生刚读完一篇短文。\n标题：' + (currentReading.title || '') + '\n主题：' + (currentReading.topic || '') + '\n内容：\n' + String(currentReading.content || '').slice(0, 1200);
             // 讨论进行中：阅读原文和历史锁定，结束对话后才能看
-            window._hideReadingForTask = 'discuss';
+            
             if (currentReading) {
                 const _ps = String(currentReading.content || '').split(/\n+/).filter(p => p.trim());
                 renderReadingArticleHtml(currentReading, _ps, currentReading.level || getReadingLevel());
@@ -22302,7 +22307,7 @@ ${searchRule}
     function updateDictRecordBtn(){
         const b = document.getElementById('dictRecordBtn');
         if(!b) return;
-        // 听力测试：没听过一遍之前不能录音（先听后录）；出答案后也不能再录（要改就点重来/换一句）
+        // 听力练习：没听过一遍之前不能录音（先听后录）；出答案后也不能再录（要改就点重来/换一句）
         b.disabled = !!window._dictMarkPhase || !!(window._dictationTestState && ((!window._testPlayedOnce && !window._dictRecorded && !window._dictRecording) || window._practiceCanAdvance));
         if(window._dictRecording && !voiceIsRecording && tencentAsrStarting){
             // 麦克风还在打开/连接中：立即反馈，防止用户以为没反应又连点
@@ -22325,7 +22330,7 @@ ${searchRule}
     function updateDictVoiceHint(){
         const el = document.getElementById('dictVoiceHint');
         if(!el) return;
-        // 听力测试：分阶段提示（先听→标不懂→出答案和母语意思；不录音）
+        // 听力练习：分阶段提示（先听→标不懂→出答案和母语意思；不录音）
         if(window._dictationTestState){
             if(window._practiceCanAdvance){ el.textContent = t('lt.hint_next'); el.style.color = '#1e8449'; }
             else if(window._dictMarkPhase){ el.textContent = t('lt.hint_mark'); el.style.color = '#b45309'; }
@@ -22356,7 +22361,7 @@ ${searchRule}
             el.style.color = '#b45309';
         }
     }
-    // 听力测试「标不懂」首次提示框：点 ✅ 后写入本地标记，下次不再出现
+    // 听力练习「标不懂」首次提示框：点 ✅ 后写入本地标记，下次不再出现
     function showListenMarkTipOnce(){
         try{
             const key = 'HSK_LISTEN_MARK_TIP_OFF';
@@ -22395,7 +22400,7 @@ ${searchRule}
             window._dictRecorded = true;
             const chk = document.getElementById('practiceCheckBtn');
             if(chk) chk.disabled = false;
-            // 听力测试：录音完成后进入「标不懂」阶段，标完直接出答案
+            // 听力练习：录音完成后进入「标不懂」阶段，标完直接出答案
             if(window._dictationTestState){
                 window._dictMarkPhase = true;
                 window._dictMarkCursor = 0;
@@ -28825,14 +28830,14 @@ function renderPractice(exerciseData) {
         const itemLabel = isVocab ? ('📖 ' + escapeHtml(itemName)) : ('🎯 ' + escapeHtml(grammarPattern) + ' (HSK' + grammarLevel + ')');
         // 打句练习听打界面：只保留「听句子 + 打汉字」；词语库点击保留完整界面（翻译/释义/拼音/换一句/下一个词）
         const simpleMode = window._dictationMode && window._dictationOnly;
-        // 听力测试：听句子（可反复听）→ 标不懂 → 按回车出答案+母语意思（无录音）
+        // 听力练习：听句子（可反复听）→ 标不懂 → 按回车出答案+母语意思（无录音）
         const listenTest = !!(window._dictationMode && window._dictationTestState);
         // 练习模式（其他层错题练习的听打）：不标不懂、可反复听、整句录音
         const listenPractice = !!(window._listenErrMode && window._listenPracticeMode);
         // 保存当前题目，供 C 选项「重做这道错题」使用
         window._lastPracticeExercise = exerciseData;
         if(!window._dictationRetryMode) window._dictationRetryMode = false;
-        // 听打录音模式：每个新句子重新进入「先标不懂」阶段（听力测试：立即进入标不懂，先听后标）
+        // 听打录音模式：每个新句子重新进入「先标不懂」阶段（听力练习：立即进入标不懂，先听后标）
         if (window._dictationMode) {
             window._dictMarkPhase = true;
             window._dictMarkCursor = 0;
@@ -28843,7 +28848,7 @@ function renderPractice(exerciseData) {
             window._dictChunkIdx = 0;
             window._dictChunksDone = [];
             if (window._dictAdvanceTimer) { clearTimeout(window._dictAdvanceTimer); window._dictAdvanceTimer = null; }
-            // 分语块听用于改错/练习模式（和之前逻辑一样）；听力测试整句
+            // 分语块听用于改错/练习模式（和之前逻辑一样）；听力练习整句
             window._dictChunks = window._listenErrMode ? splitDictationChunks(chineseRaw) : [];
             if (listenTest) {
                 window._testPlayedOnce = false;      // 出答案前必须至少听过一遍（可反复再听）
@@ -28868,7 +28873,7 @@ function renderPractice(exerciseData) {
             }
             if (simpleMode) {
                 if (listenTest) {
-                    // 听力测试：答案显示中文句子 + 母语意思
+                    // 听力练习：答案显示中文句子 + 母语意思
                     revealHtml = '<div class="practice-answer-reveal" id="practiceAnswerReveal"><div class="ans-sent">' + ansSentDisplay + '</div><div class="ans-tr" style="margin-top:6px;font-size:0.9rem;color:#0f766e;">🌐 ' + escapeHtml(english) + '</div></div>';
                 } else {
                     // 听打句子答案只显示中文，不显示翻译
@@ -28885,7 +28890,7 @@ function renderPractice(exerciseData) {
         var dictVoiceHtml = '';
         if (window._dictationMode) {
             if (listenTest) {
-                // 听力测试：点开始播放（听完可再听）→ 标不懂 → 按回车/「出答案」看答案和母语意思（不录音）
+                // 听力练习：点开始播放（听完可再听）→ 标不懂 → 按回车/「出答案」看答案和母语意思（不录音）
                 dictVoiceHtml = '<div class="dict-voice-toolbar">'
                     + '<div class="dict-voice-hint" id="dictVoiceHint">' + t('lt.hint_play_once') + '</div>'
                     + '<div style="margin-top:8px;"><button class="practice-btn" id="dictPlayOnceBtn" style="background:#1e2b5e;">' + t('lt.btn_play_once') + '</button>'
@@ -29158,7 +29163,7 @@ function renderPractice(exerciseData) {
         }catch(e){}
         
         // Test-mode: collocation audio (short gap) + reveal toggle；听打句子界面只播整句
-        // 听力测试模式不自动播放：必须由用户点「▶ 开始播放」（只能听一次）
+        // 听力练习模式不自动播放：必须由用户点「▶ 开始播放」（只能听一次）
         if (listenTest) {
             // 不自动播放，等用户点开始播放
         } else if (window._dictationMode && hasColl && !simpleMode) {
@@ -29207,7 +29212,7 @@ function renderPractice(exerciseData) {
                 else if (user === correct) { inp.classList.add('correct'); inp.classList.remove('incorrect'); }
                 else { inp.classList.add('incorrect'); inp.classList.remove('correct'); allCorrect = false; }
             });
-            // 出答案：显示标准答案（听力测试同时显示母语意思）；听打/改错再逐字对比错误
+            // 出答案：显示标准答案（听力练习同时显示母语意思）；听打/改错再逐字对比错误
             if (window._dictationMode) {
                 try{
                     const _arCmp = document.getElementById('practiceAnswerReveal');
@@ -29337,7 +29342,7 @@ function renderPractice(exerciseData) {
                 let _testBookAdded = false;
                 window._currentDimSentence = chineseRaw;
                 try{
-                    // 听力测试（无录音）：只把「标不懂」的词算错，其余词都算听懂
+                    // 听力练习（无录音）：只把「标不懂」的词算错，其余词都算听懂
                     let _wrongWordsAll;
                     if (listenTest) {
                         const _seenW = new Set();
@@ -29398,7 +29403,7 @@ function renderPractice(exerciseData) {
                             try{ recordFourDim(_targetWord, ['音','形','义'], false); }catch(e){}
                             try{ wsRecord(_targetWord, 'listening', { source: 'listen', correct: false, sentence: chineseRaw }); }catch(e){}
                             try{ layerErrAdd('listening', _targetWord, chineseRaw); _testErrAdded = true; }catch(e){}
-                            // 听力测试：目标词标了「不懂」→ 整个句子记入听力错句本（含母语意思，可点用法解释看翻译）
+                            // 听力练习：目标词标了「不懂」→ 整个句子记入听力错句本（含母语意思，可点用法解释看翻译）
                             if(listenTest){
                                 try{
                                     addListenErrSentence(_targetWord, chineseRaw, english, grammarLevel);
@@ -29415,7 +29420,7 @@ function renderPractice(exerciseData) {
                         try{ recordFourDim(w, ['音','形','义'], false); }catch(e){}
                         try{ wsRecord(w, 'listening', { source: 'listen', correct: false, sentence: chineseRaw }); }catch(e){}
                     }
-                    // 听力测试：标不懂的词（目标词除外），只有【目标等级】的词才记入听力层的词错误（供阅读/听写生成参考）；
+                    // 听力练习：标不懂的词（目标词除外），只有【目标等级】的词才记入听力层的词错误（供阅读/听写生成参考）；
                     // 其他等级的词只记词语状态（上面已记录四维/wsRecord）
                     if(window._dictationTestState){
                         const _testLevel = (window._dictationTestState && window._dictationTestState.level) || listenLevel();
@@ -29435,7 +29440,7 @@ function renderPractice(exerciseData) {
                 if (allCorrect) {
                     if(_fbS){ _fbS.textContent = t('dict_test.correct_enter'); _fbS.style.color = '#27ae60'; }
                 } else {
-                    // 听力测试答错：反馈里追加说明；目标词标了不懂时提示句子已加入听力错题本
+                    // 听力练习答错：反馈里追加说明；目标词标了不懂时提示句子已加入听力错题本
                     if(_fbS){
                         _fbS.textContent = t('dict_test.wrong_enter') + ((window._dictationTestState && _testBookAdded) ? ' ' + t('dict_test.added_err') : '');
                         _fbS.style.color = '#e74c3c';
@@ -29486,7 +29491,7 @@ function renderPractice(exerciseData) {
             window._practiceFinished = false;
             window._dictRecorded = false;
             window._dictRecording = false;
-            // 重来：回到「先听→标不懂」阶段（听力测试不再录音）
+            // 重来：回到「先听→标不懂」阶段（听力练习不再录音）
             window._dictMarkPhase = !!window._dictationMode;
             window._dictMarkCursor = 0;
             window._dictMarked = new Set();
@@ -29514,7 +29519,7 @@ function renderPractice(exerciseData) {
         if (_dictMarkDoneBtn) _dictMarkDoneBtn.onclick = function () {
             stopAllSpeech();
             window._dictMarked = window._dictMarked || new Set();
-            // 听力测试：标完不懂 → 直接出答案（先听过一遍才允许）
+            // 听力练习：标完不懂 → 直接出答案（先听过一遍才允许）
             if (listenTest) {
                 if (!window._testPlayedOnce) { showToast(t('lt.hint_play_once')); return; }
                 window._dictMarkPhase = false;
@@ -29562,7 +29567,7 @@ function renderPractice(exerciseData) {
             if (voiceIsRecording) { try{ stopTencentRecording(); }catch(e){} }
             advanceDictChunk();
         };
-        // 听力测试：点「开始播放」立即播放（无倒数）；播完后按钮变「再听一遍」，可反复重听（retry 恢复）
+        // 听力练习：点「开始播放」立即播放（无倒数）；播完后按钮变「再听一遍」，可反复重听（retry 恢复）
         var _dictPlayOnceBtn = document.getElementById('dictPlayOnceBtn');
         if (_dictPlayOnceBtn) _dictPlayOnceBtn.onclick = function () {
             stopAllSpeech();
@@ -29659,7 +29664,7 @@ function renderPractice(exerciseData) {
         };
         
         // 语法练习/词语练习朗读统一走腾讯云音色：speakChinese 内部先腾讯云合成（跟随聊天所选音色），失败才回退 Edge/浏览器语音
-        // 点一次立即反馈「朗读中」，同一句话重复点击直接忽略（防重复朗读）；听力测试没有这个按钮
+        // 点一次立即反馈「朗读中」，同一句话重复点击直接忽略（防重复朗读）；听力练习没有这个按钮
         const _speakBtnEl = document.getElementById('practiceSpeakBtn');
         if (_speakBtnEl) _speakBtnEl.onclick = function () {
             const pb = document.getElementById('practiceSpeakBtn');
@@ -30558,7 +30563,7 @@ async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=fa
     const _mlb = document.getElementById('modeListenBtn'); if(_mlb) _mlb.onclick = function(){ setPracticeMode('listen'); };
     setPracticeMode('listen');
 
-    // ========== 听打测试：词语、语法分别选择，各自直接开始测试 ==========
+    // ========== 听打测试：词语、语法分别选择，各自直接开始练习 ==========
     const _sdvBtn = document.getElementById('startDictationVocabTestBtn');
     if(_sdvBtn) _sdvBtn.onclick = function(){ startDictationTest('vocab'); };
     const _sdgBtn = document.getElementById('startDictationGrammarTestBtn');
@@ -30566,7 +30571,7 @@ async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=fa
     function startDictationTest(type){
         const rSel = document.getElementById('dictTestRateSlider');
         if(rSel) setSpeechRateValue(rSel.value);
-        // 听力测试使用听力模式统一选择的 HSK 等级（不受全局目标等级影响）
+        // 听力练习使用听力模式统一选择的 HSK 等级（不受全局目标等级影响）
         const vl = listenLevel();
         const gl = listenLevel();
         const q = [];
@@ -32500,7 +32505,7 @@ function saveLearnCustomData(){ if(currentUser) localStorage.setItem('LS_CUSTOM_
         return Object.keys(map).sort(function(a, b){ return String(map[b].last || '') < String(map[a].last || '') ? -1 : 1; }).map(function(w){ return { word: w, entry: map[w] }; });
     }
     function layerErrCount(layer){ return Object.keys(layerErrorData[layer] || {}).length; }
-    // ========== 听力错句本：听力测试里目标词标「不懂」的句子（可看母语翻译；只记录，不练习） ==========
+    // ========== 听力错句本：听力练习里目标词标「不懂」的句子（可看母语翻译；只记录，不练习） ==========
     const LISTEN_ERR_BOOK_KEY_PREFIX = 'HSK_LISTEN_ERR_BOOK_V1_';
     let listenErrBook = [];
     function listenErrBookKey(){ return LISTEN_ERR_BOOK_KEY_PREFIX + currentUser; }
