@@ -28472,7 +28472,7 @@ async function handleEndConversation(){
             runNext();
         }
     }
-    function speakChinese(text, retry, voicePref){
+    function speakChinese(text, retry, voicePref, forceTccVoice){
         const edgeOk = ('WebSocket' in window);
         // 腾讯云语音只需要 fetch；只有 fetch/WebSocket/系统语音全都没有时才提示不支持
         if(typeof fetch !== 'function' && !edgeOk && !('speechSynthesis' in window)){ practiceIsSpeaking=false; currentSpeakingText=''; showToast(t('toast.no_speech_support') + (/MicroMessenger/i.test(navigator.userAgent) ? '｜微信内置浏览器没有语音引擎，请点右上角 ⋯ 用系统浏览器（Chrome/Edge/Safari）打开' : '')); return; }
@@ -28512,7 +28512,7 @@ async function handleEndConversation(){
             });
         };
         // 1) 腾讯云语音（所有模块统一音色）：长文本分片合成、拼接后顺序播放；失败自动回退 Edge/浏览器语音
-        const tccVoice = tencentTtsVoiceFor(voicePref);
+        const tccVoice = forceTccVoice || tencentTtsVoiceFor(voicePref);
         if(!tccVoice){
             fallbackToEdgeOrBrowser();
             return;
@@ -29625,7 +29625,7 @@ function renderPractice(exerciseData) {
         var _dictPlayOnceBtn = document.getElementById('dictPlayOnceBtn');
         if (_dictPlayOnceBtn) _dictPlayOnceBtn.onclick = function () {
             stopAllSpeech();
-            speakChinese(chineseRaw, false, 'female');
+            speakChinese(chineseRaw, false, 'female', 'tcc:101001');
             window._testPlayedOnce = true;
             _dictPlayOnceBtn.textContent = t('lt.btn_relisten');
             try{ updateDictVoiceHint(); }catch(e){}
@@ -29635,8 +29635,8 @@ function renderPractice(exerciseData) {
         if (_dictQuestionBtn) _dictQuestionBtn.onclick = function () {
             stopAllSpeech();
             const q = String(exerciseData.question || '').trim() || '请用「' + (exerciseData.grammarPattern || '').replace('词汇: ', '') + '」回答一个问题。';
-            // 直接说问题本身（不加「问」字），换一个性别（男声）
-            speakChinese(q, false, 'male');
+            // 直接说问题本身（不加「问」字），强制用腾讯云男声（tcc:101004）
+            speakChinese(q, false, 'male', 'tcc:101004');
             window._testHeardQuestion = true;
         };
         // 问答模式：录音回答（整句，不带标不懂流程）
