@@ -21192,6 +21192,20 @@ ${searchRule}
         }
         return { a: av, b: bv };
     }
+    // 皮尔逊相关系数：两组数值序列的相似度（朗读重音/节奏评测用）
+    function raCorr(a, b){
+        if(!a || !b || a.length < 2 || a.length !== b.length) return 0;
+        let sa = 0, sb = 0;
+        for(let i = 0; i < a.length; i++){ sa += a[i]; sb += b[i]; }
+        const n = a.length, ma = sa / n, mb = sb / n;
+        let num = 0, da = 0, db = 0;
+        for(let i = 0; i < n; i++){
+            const x = a[i] - ma, y = b[i] - mb;
+            num += x * y; da += x * x; db += y * y;
+        }
+        if(da === 0 || db === 0) return 0;
+        return num / Math.sqrt(da * db);
+    }
     function raStressScore(refSyls, stuSyls){
         if(!refSyls || !refSyls.length || !stuSyls || !stuSyls.length) return { score: null, corr: null, note: '缺少范读参照' };
         const zOf = function(syls, key){
