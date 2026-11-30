@@ -26020,7 +26020,7 @@ async function analyzeMistakesBatch(userMessages, aiReplyRaw, contextMessages){
         const apiKey = currentApiKey();
         if(!apiKey) return '';
         try{
-            const prompt = '你是HSK中文教师。学生正在练习一个目标词/语法「' + word + '」（意思：' + meaning + '）。请出【一个】简单的中文问题（HSK' + level + '级以内、15个字以内），学生必须用「' + word + '」来回答。参考例句：' + sentence + '。输出JSON：{"question":"问题"}，只输出JSON。';
+            const prompt = '你是HSK中文教师。学生正在练习一个目标词/语法「' + word + '」（意思：' + meaning + '）。请出【一个】简单的中文问题（HSK' + level + '级以内、15个字以内）。【提问焦点必须是目标词】问题必须围绕「' + word + '」的意思或用法来问（针对它提问，让学生回答时自然会想到、用到这个词），不要问和目标词无关的内容。参考例句：' + sentence + '。输出JSON：{"question":"问题"}，只输出JSON。';
             const resp = await fetch(API_BASE, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + apiKey }, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:128, messages:[{ role:'user', content:prompt }], temperature:0.6, response_format:{ type:'json_object' } }), signal: aiFetchSignal(null, 15000) });
             const data = await resp.json();
             if(data.error || !data.choices || !data.choices[0] || !data.choices[0].message) return '';
@@ -29635,7 +29635,8 @@ function renderPractice(exerciseData) {
         if (_dictQuestionBtn) _dictQuestionBtn.onclick = function () {
             stopAllSpeech();
             const q = String(exerciseData.question || '').trim() || '请用「' + (exerciseData.grammarPattern || '').replace('词汇: ', '') + '」回答一个问题。';
-            speakChinese('问：' + q, false, 'male');
+            // 直接说问题本身（不加「问」字），换一个性别（男声）
+            speakChinese(q, false, 'male');
             window._testHeardQuestion = true;
         };
         // 问答模式：录音回答（整句，不带标不懂流程）
@@ -29672,7 +29673,17 @@ function renderPractice(exerciseData) {
             window._practiceCanAdvance = true;
             const _nbJ = document.getElementById('practiceNextBtn');
             if (_nbJ) _nbJ.style.display = '';
-            if (fb) fb.innerHTML = res.correct ? ('✅ ' + escapeHtml(res.note || '用对了！')) : ('❌ ' + escapeHtml(res.note || '用错了') + (res.corrected ? '<div style="margin-top:6px;">✅ 正确示例：' + escapeHtml(res.corrected) + '</div>' : ''));
+            // 判断后显示例句文本，目标词标红
+            const _sentenceHtml = (function(){
+                const s = String(exerciseData.chineseRaw || '');
+                if(!s) return '';
+                const tw = _isV ? String(exerciseData.grammarPattern || '').replace('词汇: ', '') : String(exerciseData.grammarPattern || '');
+                if(!tw || s.indexOf(tw) === -1) return escapeHtml(s);
+                const parts = s.split(tw);
+                const red = '<span style="color:#c0392b;font-weight:700;background:#ffebee;border-radius:4px;padding:0 2px;">' + escapeHtml(tw) + '</span>';
+                return parts.map(function(p){ return escapeHtml(p); }).join(red);
+            })();
+            if (fb) fb.innerHTML = (res.correct ? ('✅ ' + escapeHtml(res.note || '用对了！')) : ('❌ ' + escapeHtml(res.note || '用错了') + (res.corrected ? '<div style="margin-top:6px;">✅ 正确示例：' + escapeHtml(res.corrected) + '</div>' : ''))) + (_sentenceHtml ? '<div style="margin-top:8px;font-size:0.88rem;color:#475569;">📖 例句：' + _sentenceHtml + '</div>' : '');
             _dictJudgeBtn.disabled = false; _dictJudgeBtn.textContent = dictTestQaLabels()[3];
             var _retryJ = document.getElementById('dictRetryBtn');
             if (_retryJ) _retryJ.style.display = res.correct ? 'none' : '';
