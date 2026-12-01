@@ -488,37 +488,6 @@
         .reading-gen-status .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; vertical-align: -2px; margin-right: 8px; animation: rgen-spin .8s linear infinite; }
         @keyframes rgen-spin { to { transform: rotate(360deg); } }
         .reading-image-fail { margin: 6px 0; padding: 6px 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; font-size: 0.78rem; color: #94a3b8; text-align: center; }
-        /* ===== 阅读朗读批改 ===== */
-        .reading-asr-panel { margin: 10px 16px; background: #fff; border: 1.5px solid #c7d2fe; border-radius: 16px; padding: 12px 14px; font-size: 0.9rem; }
-        .reading-asr-panel .ra-title { font-weight: 800; color: #5b2c6f; margin-bottom: 6px; }
-        .reading-asr-panel .ra-target { font-size: 1.15rem; line-height: 2.1; color: #1e2b5e; word-break: break-all; }
-        .reading-asr-panel .ra-target .ok { color: #27ae60; font-weight: 700; }
-        .reading-asr-panel .ra-target .bad { color: #c0392b; background: #ffebee; border-radius: 4px; padding: 1px 3px; font-weight: 700; }
-        .reading-asr-panel .ra-user-line { margin-top: 6px; color: #475569; line-height: 1.9; word-break: break-all; }
-        .reading-asr-panel .ra-user-line .ok { color: #27ae60; }
-        .reading-asr-panel .ra-user-line .extra { color: #c0392b; background: #ffe0e0; border-radius: 4px; padding: 1px 3px; text-decoration: line-through; }
-        .reading-asr-panel .ra-live { color: #e74c3c; min-height: 1.5em; margin-top: 6px; }
-        .reading-asr-panel .ra-score { font-size: 1rem; font-weight: 800; color: #1e2b5e; margin-top: 6px; }
-        .reading-asr-panel .ra-score.good { color: #27ae60; }
-        .reading-asr-panel .ra-score.mid { color: #e67e22; }
-        .reading-asr-panel .ra-score.bad { color: #c0392b; }
-        .reading-asr-panel .ra-hint { color: #64748b; font-size: 0.82rem; margin-top: 6px; }
-        .reading-asr-panel .ra-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-        .reading-asr-panel .ra-actions button { padding: 7px 16px; border-radius: 16px; border: 1.5px solid #d0dae8; background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: #1e2b5e; }
-        .reading-asr-panel .ra-actions button.primary { background: #1e2b5e; color: #fff; border-color: #1e2b5e; }
-        .reading-asr-panel .ra-actions button.rec { background: #e74c3c; color: #fff; border-color: #e74c3c; }
-        .read-sent.asr-target { background: #fef3c7; outline: 2px dashed #8e44ad; }
-        .reading-asr-panel .ra-progress { color: #7b1fa2; font-weight: 800; margin-bottom: 6px; font-size: 0.85rem; }
-        .reading-asr-panel .ra-summary-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.82rem; }
-        .reading-asr-panel .ra-summary-table th, .reading-asr-panel .ra-summary-table td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; vertical-align: top; }
-        .reading-asr-panel .ra-summary-table th { background: #f6f3ff; color: #5b2c6f; white-space: nowrap; }
-        .reading-asr-panel .ra-summary-table td.num { white-space: nowrap; color: #94a3b8; }
-        .reading-asr-panel .ra-summary-table .sent-ref { color: #1e2b5e; line-height: 1.9; word-break: break-all; }
-        .reading-asr-panel .ra-summary-table .sent-user { color: #64748b; line-height: 1.9; word-break: break-all; }
-        .reading-asr-panel .ra-summary-table .pct-good { color: #27ae60; font-weight: 800; }
-        .reading-asr-panel .ra-summary-table .pct-mid { color: #e67e22; font-weight: 800; }
-        .reading-asr-panel .ra-summary-table .pct-bad { color: #c0392b; font-weight: 800; }
-        .reading-asr-panel .ra-wrong-words { margin-top: 10px; padding: 10px 12px; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; font-size: 0.85rem; color: #b91c1c; line-height: 1.7; }
         /* ===== 阅读理解判断题 ===== */
         .reading-judge-area { margin: 14px 16px; }
         .reading-task-area { margin: 14px 16px; }
@@ -589,6 +558,10 @@
         .reading-followups .rf-title { font-size: 0.82rem; font-weight: 700; color: #1e2b5e; margin-bottom: 8px; }
         .reading-followups .rf-chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 14px; border: 1px solid #f0c040; background: #fffde7; color: #9a3412; cursor: pointer; font-size: 0.8rem; }
         .reading-followups .rf-chip:hover { background: #fef3c7; }
+        /* 最新话题候选 chips */
+        .rhot-chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 12px; border-radius: 14px; border: 1.5px solid #fdba74; background: #fff; color: #9a3412; cursor: pointer; font-size: 0.8rem; transition: all .12s; }
+        .rhot-chip:hover { background: #fff7ed; }
+        .rhot-chip.selected { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 700; }
         .reading-followups .rf-ask-row { display: flex; gap: 6px; margin-top: 8px; }
         .reading-followups .rf-ask-row input { flex: 1; padding: 6px 10px; border: 1px solid #d0dae8; border-radius: 12px; font-size: 0.8rem; outline: none; }
         .reading-refnotes { margin: 10px 0 0; background: #fdf6ec; border: 1px solid #f0d9b5; border-radius: 14px; padding: 10px 12px; }
@@ -1168,10 +1141,8 @@
                 <div class="reading-title-row">
                     <span id="readingPanelTitle">📰 短文阅读</span>
                     <button id="readingGenerateBtn" class="reading-generate-btn">✨ 生成短文</button>
-                    <span id="readingGeneratingHint" style="display:none;margin-left:8px;color:#e67e22;font-weight:700;font-size:0.85rem;">⏳ AI 正在写文章，请稍候…</span>
                     <button id="readingFinishBtn" class="reading-generate-btn" style="background:linear-gradient(135deg,#27ae60,#1e8449);">✅ 完成阅读</button>
                     <button id="readingPinyinBtn" class="reading-generate-btn" style="background:linear-gradient(135deg,#7b1fa2,#4a148c);">🔤 拼音</button>
-                    <button id="readingAsrBtn" class="reading-generate-btn" style="background:linear-gradient(135deg,#8e44ad,#5b2c6f);">🎤 朗读批改</button>
                 </div>
                 <div class="reading-level-row">
                     <label id="readingLevelLabel">📖 阅读等级：</label>
@@ -1179,8 +1150,12 @@
                     <span class="ws-follow-badge" id="readingFollowBadge"></span>
                 </div>
                 <div class="reading-level-row">
-                    <button id="readingFreshTopicsBtn" title="从小红书获取最新话题" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🌐 最新话题（小红书）</button>
+                    <button id="readingFreshTopicsBtn" title="从网页热榜获取今天的最新话题" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🌐 最新话题</button>
                     <span id="readingFreshTopicLabel" style="font-size:0.8rem;color:#9a3412;font-weight:700;"></span>
+                </div>
+                <div class="reading-level-row" id="readingHotTopicChipsRow" style="display:none;">
+                    <span id="readingHotTopicChipsHint" style="font-size:0.8rem;color:#9a3412;font-weight:700;">👇 点击选择一个话题：</span>
+                    <div id="readingHotTopicChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
                 </div>
                 <div class="reading-level-row">
                     <label id="readingCustomTopicLabel">✍️ 自定义话题：</label>
@@ -1201,7 +1176,6 @@
             </div>
             <div id="readingFollowups" class="reading-followups" style="display:none;"></div>
             <div id="readingRefNotes" class="reading-refnotes" style="display:none;"></div>
-            <div id="readingAsrPanel" class="reading-asr-panel" style="display:none;"></div>
             <div id="readingTaskArea" class="reading-task-area" style="display:none;">
                 <div class="reading-task-tabs">
                     <button class="reading-task-tab active" id="readingJudgeTabBtn">🎯 判断题练习</button>
@@ -1237,7 +1211,7 @@
                     <span class="listen-error-title">❌ 错题练习（阅读）</span>
                     <button id="readingErrPracticeAllBtn" class="dictation-btn green">▶ 练习全部错词</button>
                 </div>
-                <p class="listen-error-hint">阅读里标了「不懂」的词，以及「朗读批改」里读错的词，都会进这里。点「练」AI 会生成包含这个词的句子来听写；打对后进入艾宾浩斯复习计划，打错继续留在这里。也可以手动删除。</p>
+                <p class="listen-error-hint">阅读里标了「不懂」的词，都会进这里。点「练」AI 会生成包含这个词的句子来听写；打对后进入艾宾浩斯复习计划，打错继续留在这里。也可以手动删除。</p>
                 <div id="readingErrorList" class="layer-err-list"></div>
                 <div id="readingErrorPracticeArea"></div>
             </div>
@@ -14381,13 +14355,12 @@ const HSK2_VOCAB = [
             'dv.chunk_label':'blok {a}/{b}', 'dv.unknown_badge':'neviem'
         }
     };
-    // 所有标签 / 错题练习标签 / 朗读批改按钮的多语种词条（补齐各语言缺失的 ws.sub_* 标签）
+    // 所有标签 / 错题练习标签的多语种词条（补齐各语言缺失的 ws.sub_* 标签）
     const I18N_NEW17 = {
         'Chinese': {
             'tab.error_practice':'❌ 错题练习', 'tab.error_correction':'❌ 改错练习',
             'tab.writing_essay':'✏️ 作文练习', 'tab.writing_sentence':'📝 造句练习',
             'ws.sub_mcq':'🎯 音形义选择题', 'ws.sub_listen':'🎧 听力', 'ws.sub_speaking':'🗣️ 口语',
-            'reading.asr_btn':'🎤 朗读批改', 'reading.asr_progress':'🎤 朗读批改 第{i}/{n}句', 'reading.asr_again':'🎤 朗读批改（重新读一遍）',
             'ext.paste_label':'📋 粘贴文本：', 'ext.paste_ph':'粘贴中文课文或对话，点「AI 生成录音」逐句朗读（文本不显示，只听不读）…', 'ext.paste_btn':'🎙️ AI 生成录音',
             'ext.paste_empty':'⚠️ 请先粘贴中文文本', 'ext.paste_no_sentences':'⚠️ 没有识别到完整句子', 'ext.paste_too_long':'⚠️ 文本太长，只朗读前 {n} 字', 'ext.paste_progress':'📄 粘贴文本 · 共 {n} 句 · 约 {m} 字 · 🔒 文本不显示',
             'panel.report_upload':'⬆️ 一键上传报告到服务器', 'panel.report_uploading':'上传报告中…',
@@ -14397,7 +14370,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Error Practice', 'tab.error_correction':'❌ Error Correction',
             'tab.writing_essay':'✏️ Essay Practice', 'tab.writing_sentence':'📝 Sentence Practice',
             'ws.sub_mcq':'🎯 Sound/Form/Meaning MCQ', 'ws.sub_listen':'🎧 Listening', 'ws.sub_speaking':'🗣️ Speaking',
-            'reading.asr_btn':'🎤 Read-Aloud Check', 'reading.asr_progress':'🎤 Read-Aloud Check {i}/{n}', 'reading.asr_again':'🎤 Read-Aloud Check (read again)',
             'ext.paste_label':'📋 Paste text:', 'ext.paste_ph':'Paste a Chinese text or dialogue; tap "AI Recording" to read it sentence by sentence (text stays hidden, listen only)…', 'ext.paste_btn':'🎙️ AI Recording',
             'ext.paste_empty':'⚠️ Please paste the Chinese text first', 'ext.paste_no_sentences':'⚠️ No complete sentences found', 'ext.paste_too_long':'⚠️ Text too long — only the first {n} characters will be read', 'ext.paste_progress':'📄 Pasted text · {n} sentences · about {m} characters · 🔒 text hidden',
             'panel.report_upload':'⬆️ Upload Report to Server', 'panel.report_uploading':'Uploading report…',
@@ -14407,7 +14379,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ 間違い練習', 'tab.error_correction':'❌ 間違い直し',
             'tab.writing_essay':'✏️ 作文練習', 'tab.writing_sentence':'📝 造句練習',
             'ws.sub_mcq':'🎯 音形義クイズ', 'ws.sub_listen':'🎧 リスニング', 'ws.sub_speaking':'🗣️ スピーキング',
-            'reading.asr_btn':'🎤 音読チェック', 'reading.asr_progress':'🎤 音読チェック {i}/{n}文目', 'reading.asr_again':'🎤 音読チェック（もう一度）',
             'ext.paste_label':'📋 テキスト貼り付け：', 'ext.paste_ph':'中国語の本文や会話を貼り付け、「AI録音生成」で一文ずつ読み上げます（テキストは表示されず、聞くだけ）…', 'ext.paste_btn':'🎙️ AI録音生成',
             'ext.paste_empty':'⚠️ 先に中国語のテキストを貼り付けてください', 'ext.paste_no_sentences':'⚠️ 完全な文が見つかりませんでした', 'ext.paste_too_long':'⚠️ テキストが長すぎます。最初の{n}文字だけ読み上げます', 'ext.paste_progress':'📄 貼り付けテキスト · 全{n}文 · 約{m}字 · 🔒 テキスト非表示',
             'panel.report_upload':'⬆️ レポートをサーバーにアップロード', 'panel.report_uploading':'アップロード中…',
@@ -14417,7 +14388,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ 오답 연습', 'tab.error_correction':'❌ 오답 수정',
             'tab.writing_essay':'✏️ 작문 연습', 'tab.writing_sentence':'📝 문장 만들기',
             'ws.sub_mcq':'🎯 음·형·의 퀴즈', 'ws.sub_listen':'🎧 듣기', 'ws.sub_speaking':'🗣️ 말하기',
-            'reading.asr_btn':'🎤 낭독 첨삭', 'reading.asr_progress':'🎤 낭독 첨삭 {i}/{n}문장', 'reading.asr_again':'🎤 낭독 첨삭（다시 읽기）',
             'ext.paste_label':'📋 텍스트 붙여넣기:', 'ext.paste_ph':'중국어 본문이나 대화를 붙여넣고「AI 녹음 생성」을 누르면 문장별로 읽어줍니다（텍스트는 표시되지 않고 듣기만）…', 'ext.paste_btn':'🎙️ AI 녹음 생성',
             'ext.paste_empty':'⚠️ 먼저 중국어 텍스트를 붙여넣으세요', 'ext.paste_no_sentences':'⚠️ 완전한 문장을 찾지 못했습니다', 'ext.paste_too_long':'⚠️ 텍스트가 너무 깁니다. 처음 {n}자만 읽습니다', 'ext.paste_progress':'📄 붙여넣은 텍스트 · 총 {n}문장 · 약 {m}자 · 🔒 텍스트 숨김',
             'panel.report_upload':'⬆️ 서버에 보고서 업로드', 'panel.report_uploading':'업로드 중…',
@@ -14427,7 +14397,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Exercices sur erreurs', 'tab.error_correction':'❌ Correction des erreurs',
             'tab.writing_essay':'✏️ Rédaction', 'tab.writing_sentence':'📝 Créer des phrases',
             'ws.sub_mcq':'🎯 QCM son/forme/sens', 'ws.sub_listen':'🎧 Écoute', 'ws.sub_speaking':'🗣️ Expression orale',
-            'reading.asr_btn':'🎤 Correction de lecture', 'reading.asr_progress':'🎤 Correction de lecture {i}/{n}', 'reading.asr_again':'🎤 Correction de lecture (relire)',
             'ext.paste_label':'📋 Coller le texte :', 'ext.paste_ph':'Collez un texte ou dialogue chinois ; cliquez sur « Enregistrement IA » pour une lecture phrase par phrase (texte masqué, écoute seule)…', 'ext.paste_btn':'🎙️ Enregistrement IA',
             'ext.paste_empty':'⚠️ Collez d’abord le texte chinois', 'ext.paste_no_sentences':'⚠️ Aucune phrase complète trouvée', 'ext.paste_too_long':'⚠️ Texte trop long — seuls les {n} premiers caractères seront lus', 'ext.paste_progress':'📄 Texte collé · {n} phrases · env. {m} caractères · 🔒 texte masqué',
             'panel.report_upload':'⬆️ Envoyer le rapport au serveur', 'panel.report_uploading':'Envoi en cours…',
@@ -14437,7 +14406,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Fehlerübungen', 'tab.error_correction':'❌ Fehlerkorrektur',
             'tab.writing_essay':'✏️ Aufsatzübung', 'tab.writing_sentence':'📝 Satzbauübung',
             'ws.sub_mcq':'🎯 Laut/Form/Bedeutung-Quiz', 'ws.sub_listen':'🎧 Hören', 'ws.sub_speaking':'🗣️ Sprechen',
-            'reading.asr_btn':'🎤 Vorlese-Check', 'reading.asr_progress':'🎤 Vorlese-Check Satz {i}/{n}', 'reading.asr_again':'🎤 Vorlese-Check (nochmal lesen)',
             'ext.paste_label':'📋 Text einfügen:', 'ext.paste_ph':'Chinesischen Text oder Dialog einfügen; „KI-Aufnahme“ liest Satz für Satz vor (Text bleibt verborgen, nur zuhören)…', 'ext.paste_btn':'🎙️ KI-Aufnahme',
             'ext.paste_empty':'⚠️ Bitte zuerst den chinesischen Text einfügen', 'ext.paste_no_sentences':'⚠️ Keine vollständigen Sätze gefunden', 'ext.paste_too_long':'⚠️ Text zu lang — es werden nur die ersten {n} Zeichen vorgelesen', 'ext.paste_progress':'📄 Eingefügter Text · {n} Sätze · ca. {m} Zeichen · 🔒 Text verborgen',
             'panel.report_upload':'⬆️ Bericht auf Server hochladen', 'panel.report_uploading':'Wird hochgeladen…',
@@ -14447,7 +14415,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Práctica de errores', 'tab.error_correction':'❌ Corrección de errores',
             'tab.writing_essay':'✏️ Redacción', 'tab.writing_sentence':'📝 Crear frases',
             'ws.sub_mcq':'🎯 Test sonido/forma/significado', 'ws.sub_listen':'🎧 Comprensión auditiva', 'ws.sub_speaking':'🗣️ Expresión oral',
-            'reading.asr_btn':'🎤 Corrección de lectura', 'reading.asr_progress':'🎤 Corrección de lectura {i}/{n}', 'reading.asr_again':'🎤 Corrección de lectura (leer de nuevo)',
             'ext.paste_label':'📋 Pegar texto:', 'ext.paste_ph':'Pega un texto o diálogo chino; pulsa «Grabación IA» para escucharlo frase por frase (texto oculto, solo escuchar)…', 'ext.paste_btn':'🎙️ Grabación IA',
             'ext.paste_empty':'⚠️ Pega primero el texto chino', 'ext.paste_no_sentences':'⚠️ No se encontraron frases completas', 'ext.paste_too_long':'⚠️ Texto muy largo — solo se leerán los primeros {n} caracteres', 'ext.paste_progress':'📄 Texto pegado · {n} frases · unos {m} caracteres · 🔒 texto oculto',
             'panel.report_upload':'⬆️ Subir informe al servidor', 'panel.report_uploading':'Subiendo…',
@@ -14457,7 +14424,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Работа над ошибками', 'tab.error_correction':'❌ Исправление ошибок',
             'tab.writing_essay':'✏️ Сочинение', 'tab.writing_sentence':'📝 Составление фраз',
             'ws.sub_mcq':'🎯 Тест звук/форма/значение', 'ws.sub_listen':'🎧 Аудирование', 'ws.sub_speaking':'🗣️ Устная речь',
-            'reading.asr_btn':'🎤 Проверка чтения', 'reading.asr_progress':'🎤 Проверка чтения {i}/{n}', 'reading.asr_again':'🎤 Проверка чтения (прочитать ещё раз)',
             'ext.paste_label':'📋 Вставить текст:', 'ext.paste_ph':'Вставьте китайский текст или диалог; нажмите «ИИ-запись» — озвучит по предложениям（текст скрыт, только слушать）…', 'ext.paste_btn':'🎙️ ИИ-запись',
             'ext.paste_empty':'⚠️ Сначала вставьте китайский текст', 'ext.paste_no_sentences':'⚠️ Полные предложения не найдены', 'ext.paste_too_long':'⚠️ Текст слишком длинный — будут прочитаны только первые {n} знаков', 'ext.paste_progress':'📄 Вставленный текст · {n} предложений · около {m} знаков · 🔒 текст скрыт',
             'panel.report_upload':'⬆️ Загрузить отчёт на сервер', 'panel.report_uploading':'Загрузка…',
@@ -14467,7 +14433,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ ฝึกจากข้อผิดพลาด', 'tab.error_correction':'❌ ฝึกแก้คำผิด',
             'tab.writing_essay':'✏️ ฝึกเขียนเรียงความ', 'tab.writing_sentence':'📝 ฝึกแต่งประโยค',
             'ws.sub_mcq':'🎯 แบบทดสอบเสียง/รูป/ความหมาย', 'ws.sub_listen':'🎧 ฟัง', 'ws.sub_speaking':'🗣️ การพูด',
-            'reading.asr_btn':'🎤 ตรวจการอ่านออกเสียง', 'reading.asr_progress':'🎤 ตรวจการอ่านออกเสียง {i}/{n}', 'reading.asr_again':'🎤 ตรวจการอ่านออกเสียง（อ่านใหม่）',
             'ext.paste_label':'📋 วางข้อความ:', 'ext.paste_ph':'วางข้อความหรือบทสนทนาภาษาจีน แล้วกด「สร้างเสียงด้วย AI」เพื่อฟังทีละประโยค（ไม่แสดงข้อความ ฟังอย่างเดียว）…', 'ext.paste_btn':'🎙️ สร้างเสียงด้วย AI',
             'ext.paste_empty':'⚠️ กรุณาวางข้อความภาษาจีนก่อน', 'ext.paste_no_sentences':'⚠️ ไม่พบประโยคที่สมบูรณ์', 'ext.paste_too_long':'⚠️ ข้อความยาวเกินไป จะอ่านเฉพาะ {n} ตัวอักษรแรก', 'ext.paste_progress':'📄 ข้อความที่วาง · {n} ประโยค · ประมาณ {m} ตัวอักษร · 🔒 ไม่แสดงข้อความ',
             'panel.report_upload':'⬆️ อัปโหลดรายงานไปยังเซิร์ฟเวอร์', 'panel.report_uploading':'กำลังอัปโหลด…',
@@ -14477,7 +14442,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Esercizi sugli errori', 'tab.error_correction':'❌ Correzione errori',
             'tab.writing_essay':'✏️ Scrittura tema', 'tab.writing_sentence':'📝 Creare frasi',
             'ws.sub_mcq':'🎯 Quiz suono/forma/significato', 'ws.sub_listen':'🎧 Ascolto', 'ws.sub_speaking':'🗣️ Parlato',
-            'reading.asr_btn':'🎤 Correzione lettura', 'reading.asr_progress':'🎤 Correzione lettura {i}/{n}', 'reading.asr_again':'🎤 Correzione lettura (rileggi)',
             'ext.paste_label':'📋 Incolla testo:', 'ext.paste_ph':'Incolla un testo o dialogo cinese; premi «Registrazione IA» per ascoltarlo frase per frase (testo nascosto, solo ascolto)…', 'ext.paste_btn':'🎙️ Registrazione IA',
             'ext.paste_empty':'⚠️ Incolla prima il testo cinese', 'ext.paste_no_sentences':'⚠️ Nessuna frase completa trovata', 'ext.paste_too_long':'⚠️ Testo troppo lungo — verranno letti solo i primi {n} caratteri', 'ext.paste_progress':'📄 Testo incollato · {n} frasi · circa {m} caratteri · 🔒 testo nascosto',
             'panel.report_upload':'⬆️ Carica rapporto sul server', 'panel.report_uploading':'Caricamento…',
@@ -14487,7 +14451,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Luyện lỗi sai', 'tab.error_correction':'❌ Sửa lỗi sai',
             'tab.writing_essay':'✏️ Luyện viết bài', 'tab.writing_sentence':'📝 Luyện đặt câu',
             'ws.sub_mcq':'🎯 Trắc nghiệm âm/hình/nghĩa', 'ws.sub_listen':'🎧 Nghe', 'ws.sub_speaking':'🗣️ Nói',
-            'reading.asr_btn':'🎤 Kiểm tra đọc', 'reading.asr_progress':'🎤 Kiểm tra đọc {i}/{n}', 'reading.asr_again':'🎤 Kiểm tra đọc（đọc lại）',
             'ext.paste_label':'📋 Dán văn bản:', 'ext.paste_ph':'Dán đoạn văn hoặc hội thoại tiếng Trung, bấm「Tạo bản ghi âm AI」để nghe từng câu（không hiện văn bản, chỉ nghe）…', 'ext.paste_btn':'🎙️ Tạo bản ghi âm AI',
             'ext.paste_empty':'⚠️ Hãy dán văn bản tiếng Trung trước', 'ext.paste_no_sentences':'⚠️ Không tìm thấy câu hoàn chỉnh', 'ext.paste_too_long':'⚠️ Văn bản quá dài — chỉ đọc {n} ký tự đầu', 'ext.paste_progress':'📄 Văn bản đã dán · {n} câu · khoảng {m} chữ · 🔒 ẩn văn bản',
             'panel.report_upload':'⬆️ Tải báo cáo lên máy chủ', 'panel.report_uploading':'Đang tải lên…',
@@ -14497,7 +14460,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Latihan Kesalahan', 'tab.error_correction':'❌ Koreksi Kesalahan',
             'tab.writing_essay':'✏️ Latihan Mengarang', 'tab.writing_sentence':'📝 Latihan Kalimat',
             'ws.sub_mcq':'🎯 Kuis Bunyi/Bentuk/Makna', 'ws.sub_listen':'🎧 Mendengarkan', 'ws.sub_speaking':'🗣️ Berbicara',
-            'reading.asr_btn':'🎤 Koreksi Membaca', 'reading.asr_progress':'🎤 Koreksi Membaca {i}/{n}', 'reading.asr_again':'🎤 Koreksi Membaca (baca ulang)',
             'ext.paste_label':'📋 Tempel teks:', 'ext.paste_ph':'Tempel teks atau dialog Mandarin; klik「Rekaman AI」untuk membacakan kalimat demi kalimat（teks disembunyikan, hanya mendengar）…', 'ext.paste_btn':'🎙️ Rekaman AI',
             'ext.paste_empty':'⚠️ Tempel teks Mandarin terlebih dahulu', 'ext.paste_no_sentences':'⚠️ Tidak ada kalimat lengkap ditemukan', 'ext.paste_too_long':'⚠️ Teks terlalu panjang — hanya {n} karakter pertama yang akan dibacakan', 'ext.paste_progress':'📄 Teks ditempel · {n} kalimat · sekitar {m} karakter · 🔒 teks disembunyikan',
             'panel.report_upload':'⬆️ Unggah Laporan ke Server', 'panel.report_uploading':'Mengunggah…',
@@ -14507,7 +14469,6 @@ const HSK2_VOCAB = [
             'tab.error_practice':'❌ Cvičenie chýb', 'tab.error_correction':'❌ Oprava chýb',
             'tab.writing_essay':'✏️ Cvičenie písania', 'tab.writing_sentence':'📝 Tvorba viet',
             'ws.sub_mcq':'🎯 Kvíz zvuk/forma/význam', 'ws.sub_listen':'🎧 Počúvanie', 'ws.sub_speaking':'🗣️ Hovorenie',
-            'reading.asr_btn':'🎤 Kontrola čítania', 'reading.asr_progress':'🎤 Kontrola čítania {i}/{n}', 'reading.asr_again':'🎤 Kontrola čítania (prečítať znova)',
             'ext.paste_label':'📋 Vložiť text:', 'ext.paste_ph':'Vlož čínsky text alebo dialóg; klikni na「AI nahrávka」a bude sa čítať veta po vete（text skrytý, len počúvaj）…', 'ext.paste_btn':'🎙️ AI nahrávka',
             'ext.paste_empty':'⚠️ Najprv vlož čínsky text', 'ext.paste_no_sentences':'⚠️ Nenašli sa žiadne celé vety', 'ext.paste_too_long':'⚠️ Text je príliš dlhý — prečítajú sa len prvé {n} znaky', 'ext.paste_progress':'📄 Vložený text · {n} viet · asi {m} znakov · 🔒 text skrytý',
             'panel.report_upload':'⬆️ Nahrať správu na server', 'panel.report_uploading':'Nahráva sa…',
@@ -15213,7 +15174,7 @@ const HSK2_VOCAB = [
             const _wcm = document.getElementById('wordCardModal');
             if(_wcm && _wcm.style.display === 'block' && window._wsCurrentWord && typeof renderWordCard === 'function') renderWordCard(window._wsCurrentWord);
         }catch(e){}
-        // 所有标签多语种：知识错题 / 写作（作文·造句·改错）/ 阅读（主·错题）/ 翻译错题 / 口语（主·错题）/ 朗读批改按钮
+        // 所有标签多语种：知识错题 / 写作（作文·造句·改错）/ 阅读（主·错题）/ 翻译错题 / 口语（主·错题）
         setTabLabel(document.getElementById('modeTabKnowledgeErr'), t('tab.error_practice'));
         setTabLabel(document.getElementById('readingErrorTabBtn'), t('tab.error_practice'));
         setTabLabel(document.getElementById('translateErrorTabBtn'), t('tab.error_practice'));
@@ -15223,7 +15184,6 @@ const HSK2_VOCAB = [
         setTabLabel(document.getElementById('readingMainTabBtn'), t('ws.sub_reading'));
         setTabLabel(document.getElementById('speakingMainTabBtn'), t('ws.sub_speaking'));
         setTabLabel(document.getElementById('speakingErrorTabBtn'), t('tab.error_practice'));
-        if (typeof updateReadingAsrBtn === 'function') updateReadingAsrBtn();
         try{ if(typeof trApplyLanguage === 'function') trApplyLanguage(); }catch(e){}
     }
 
@@ -15232,6 +15192,7 @@ const HSK2_VOCAB = [
     let lastKnowledgeMode = 'mcq';
     let lastSkillsMode = 'listen';
     function switchMode(mode) {
+        const prevMode = currentMode;
         currentMode = mode;
         if(mode === 'knowledge'){ mode = lastKnowledgeMode || 'mcq'; }
         if(mode === 'skills'){ mode = lastSkillsMode || 'listen'; }
@@ -15279,8 +15240,6 @@ const HSK2_VOCAB = [
         if (inputArea) inputArea.classList.add('hidden');
         writingPanel.classList.remove('active');
         if (readingPanel) readingPanel.classList.remove('active');
-        // 离开阅读模式时停止正在进行的朗读批改（自动逐句模式必须整体结束，避免后台继续录下一句）
-        try{ setReadingAsrOn(false); }catch(e){ try{ if(window._readingAsrStop) window._readingAsrStop(); }catch(e2){} }
         // 离开口语模式时停止正在进行的口语录音
         try{ if(voiceIsRecording && tencentAsrMode === 'speaking') stopTencentRecording(); }catch(e){}
         // 离开口语·朗读练习时停止跟读录音
@@ -15295,6 +15254,20 @@ const HSK2_VOCAB = [
             chatTab.classList.add('active');
             wrapper.classList.remove('hidden');
             if (inputArea) inputArea.classList.remove('hidden');
+            // 从阅读模式直接切到聊天：让 AI 记住当前这篇文章，继续围绕文章讨论
+            if (prevMode === 'reading' && currentReading) {
+                try{ ensureReadingChatContext(); }catch(e){}
+            }
+            // 从阅读直接跳过来：把页面滚到聊天窗口位置，并让消息区停在最新一条
+            if (prevMode === 'reading') {
+                setTimeout(function(){
+                    try{
+                        if (wrapper) wrapper.scrollIntoView({ behavior: 'auto', block: 'start' });
+                        const _msgBox = document.getElementById('chatMessages');
+                        if(_msgBox) _msgBox.scrollTop = _msgBox.scrollHeight;
+                    }catch(e){}
+                }, 60);
+            }
         } else if (mode === 'writing') {
             writingTab.classList.add('active');
             writingPanel.classList.add('active');
@@ -16399,7 +16372,12 @@ const HSK2_VOCAB = [
         if(!topicForReading){
             try{
                 const tp = getExtListenTopic();
-                topicForReading = tp && tp.label ? tp.label : '';
+                if (tp && String(tp.v || '').startsWith('fresh_')) {
+                    // 最新话题：不写进自定义话题框，让阅读生成器直接使用 readingFreshTopic（保留中文话题名、小红书提示词和扣题校验）
+                    topicForReading = '';
+                } else {
+                    topicForReading = tp && tp.label ? tp.label : '';
+                }
             }catch(e){ topicForReading = ''; }
         }
         if(rTopicInput) rTopicInput.value = topicForReading;
@@ -16899,6 +16877,110 @@ const HSK2_VOCAB = [
         const saved = (currentUser && localStorage.getItem(readingTopicKey())) || 'football';
         return READING_TOPICS.find(x => x.v === saved) || READING_TOPICS[0];
     }
+    // 热点过滤：政治/军事/国际/案件/灾难/死亡事故/宏观财经等不适合学生的话题跳过
+    function isSuitableHotTopicTitle(t){
+        const s = String(t || '').trim();
+        if(s.length < 2 || s.length > 30) return false;
+        return !/(习近平|金正恩|普京|特朗普|拜登|总统|总理|主席|政府|国务院|官员|政治|政党|外交|制裁|关税|贸易战|战争|冲突|军队|军事|航母|导弹|战机|航展|军演|国防|判刑|死缓|死刑|死|贪腐|反腐|被捕|身亡|逝世|去世|死亡|丧生|遇难|凶杀|杀人|自杀|尸体|车祸|坠机|坠毁|空难|沉船|火灾|爆炸|地震|洪灾|泥石流|海啸|雪崩|山火|事故|坍塌|溺水|中毒|失踪|袭击|枪击|丑闻|出轨|离婚|疫情|病毒|疫苗|裁员|失业|楼市|房价|股市|股票|基金|美联储|央行|汇率|铜运|石油|矿产|峰会|谈判|选举|国会|国际|塞尔维亚|俄罗斯|乌克兰|以色列|巴勒斯坦|朝鲜|韩国|日本|美国|印度|菲律宾|越南)/.test(s);
+    }
+    // 介绍中国的热点最优先：中国文化/美食/地方/非遗/节日/成就等
+    function isChinaIntroHotTopicTitle(t){
+        return /(中国|中华|中餐|国风|国潮|汉服|京剧|戏曲|故宫|长城|春节|中秋|端午|元宵|清明|月饼|饺子|汤圆|粽子|熊猫|功夫|太极|书法|国画|茶|瓷器|丝绸|高铁|航天|火箭|卫星|非遗|申遗|西安|北京|上海|成都|杭州|苏州|桂林|洛阳|南京|重庆|古镇|博物馆|文物|考古|诗词|成语|龙舟|灯笼|剪纸|皮影|刺绣|中医|养生|节气|春晚|李子柒|旅游|景点|美食|小吃|火锅)/.test(String(t || ''));
+    }
+    // 日常生活类热点优先：美食/旅行/健康/宠物/影视/音乐/校园/家庭等
+    function isDailyLifeHotTopicTitle(t){
+        return /(美食|好吃|菜|做饭|做法|奶茶|咖啡|火锅|小吃|零食|旅行|旅游|打卡|景点|穿搭|衣服|护肤|美妆|发型|宠物|猫|狗|减肥|健身|运动|跑步|瑜伽|睡眠|健康|养生|天气|降温|下雨|下雪|节日|春节|中秋|圣诞|跨年|电影|电视剧|综艺|明星|歌手|演唱会|音乐|游戏|手机|数码|摄影|家居|收纳|省钱|学习|考试|学校|大学|学生|老师|工作|上班|通勤|外卖|快递|共享|露营|野餐|烘焙|手作|手工|画画|读书|书店|公园|春天|夏天|秋天|冬天|花|水果|西瓜|草莓|烧烤|火锅)/.test(String(t || ''));
+    }
+    // 从热榜里挑话题：固定从上往下筛选，第一遍只挑「介绍中国」，第二遍日常生活类，第三遍放宽到非敏感话题；
+    // skipTitle 用于跳过当前正在显示的话题，保证连续两次不一样
+    function pickSuitableHotItem(hots, skipTitle){
+        if(!Array.isArray(hots) || !hots.length) return null;
+        const _skip = String(skipTitle || '').trim();
+        for(let pass = 0; pass < 3; pass++){
+            for(let i = 0; i < hots.length; i++){
+                const c = hots[i];
+                if(!c || !isSuitableHotTopicTitle(c.title)) continue;
+                if(pass === 0 && !isChinaIntroHotTopicTitle(c.title)) continue;
+                if(pass === 1 && !isDailyLifeHotTopicTitle(c.title)) continue;
+                if(_skip && String(c.title || '').trim() === _skip) continue;
+                return { item: c };
+            }
+        }
+        return null;
+    }
+    // 把当前话题显示在「最新话题」按钮旁边（🔥 + 来源）
+    function applyFreshTopicLabel(tp){
+        const _lbl = document.getElementById('readingFreshTopicLabel');
+        if(!_lbl || !tp) return;
+        const _cnName = tp.labelCn || tp.label || tp.v || '';
+        const _nativeName = tp.label;
+        const _srcName = tp.sourceName || '热榜';
+        _lbl.textContent = '🔥 ' + _cnName + ' · ' + _srcName + (_nativeName && _nativeName !== _cnName ? ' · ' + _nativeName : '');
+    }
+    // 最新话题候选：介绍中国优先 → 日常生活 → 非敏感，从上往下取；用户点选后作为本次生成的话题
+    let hotTopicCandidates = [];
+    let hotTopicChipOffset = 0;
+    function buildHotTopicCandidates(){
+        const _hots = (window._newsHotCache && window._newsHotCache.items) || [];
+        const out = [];
+        const seen = new Set();
+        for(let pass = 0; pass < 3; pass++){
+            for(let i = 0; i < _hots.length; i++){
+                const c = _hots[i];
+                if(!c || !isSuitableHotTopicTitle(c.title)) continue;
+                if(pass === 0 && !isChinaIntroHotTopicTitle(c.title)) continue;
+                if(pass === 1 && !isDailyLifeHotTopicTitle(c.title)) continue;
+                const k = String(c.title).slice(0, 24);
+                if(seen.has(k)) continue;
+                seen.add(k);
+                out.push(c);
+                if(out.length >= 28) return out;
+            }
+        }
+        return out;
+    }
+    function updateHotChipSelected(){
+        const box = document.getElementById('readingHotTopicChips');
+        if(!box) return;
+        const cur = readingFreshTopic ? (readingFreshTopic.labelCn || '') : '';
+        box.querySelectorAll('.rhot-chip').forEach(function(b){ b.classList.toggle('selected', b.dataset.title === cur); });
+    }
+    function selectHotTopicCandidate(cand){
+        if(!cand) return;
+        const _t = String(cand.title || '').slice(0, 20);
+        readingFreshTopic = { v: 'fresh_hot_' + Date.now(), labelCn: _t, label: _t, sourceUrl: String(cand.url || ''), sourceName: String(cand.source || '热榜'), prompt: '文章必须围绕今天的热门生活话题「' + _t + '」来写：尽量从介绍中国的角度展开（中国文化、美食、地方、生活、成就），像真实的新闻/热帖一样，先交代最近发生的具体时间和真实内容（真实地点、人物、事件），禁止编造细节；禁止涉及其他国家、政治、军事、国际关系、案件、灾难、死亡等负面内容，如果该热点不合适就改写为一个安全、积极的介绍中国的话题。' };
+        applyFreshTopicLabel(readingFreshTopic);
+        // 选了热榜话题后清空自定义话题框，避免自定义话题把所选话题覆盖掉
+        const _customInput = document.getElementById('readingTopicInput');
+        if(_customInput) _customInput.value = '';
+        const _extCustomInput = document.getElementById('listenExtTopicInput');
+        if(_extCustomInput) _extCustomInput.value = '';
+        try{ renderReadingTopicSelect(); const _sel = document.getElementById('readingTopicSelect'); if(_sel) _sel.value = 'fresh_0'; }catch(e){}
+        try{ renderExtTopicSelect(); const _esel = document.getElementById('listenExtTopicSelect'); if(_esel) _esel.value = 'fresh_0'; }catch(e){}
+        updateHotChipSelected();
+        showToast('✅ 已选择话题：' + _t);
+    }
+    function renderHotTopicChips(){
+        const row = document.getElementById('readingHotTopicChipsRow');
+        const box = document.getElementById('readingHotTopicChips');
+        if(!row || !box) return;
+        hotTopicCandidates = buildHotTopicCandidates();
+        if(!hotTopicCandidates.length){ row.style.display = 'none'; return; }
+        // 每次点「最新话题」展示下一组 7 个候选，保证反复点也能换一批
+        const page = hotTopicCandidates.slice(hotTopicChipOffset, hotTopicChipOffset + 7);
+        hotTopicChipOffset = (hotTopicChipOffset + 7) % hotTopicCandidates.length;
+        row.style.display = '';
+        box.innerHTML = page.map(function(c){
+            return '<button class="rhot-chip" data-title="' + escapeHtml(c.title) + '">' + escapeHtml(String(c.title || '').slice(0, 16)) + '</button>';
+        }).join('');
+        box.querySelectorAll('.rhot-chip').forEach(function(b){
+            b.onclick = function(){
+                const cand = hotTopicCandidates.find(function(x){ return x.title === b.dataset.title; }) || { title: b.dataset.title, url: '', source: '热榜' };
+                selectHotTopicCandidate(cand);
+            };
+        });
+        updateHotChipSelected();
+    }
     function readingTopicSearchQuery(v){
         const map = {
             football:'足球 新闻', photography:'摄影 新闻',
@@ -16912,77 +16994,25 @@ const HSK2_VOCAB = [
     async function fetchFreshReadingTopics(){
         const btn = document.getElementById('readingFreshTopicsBtn');
         if(btn){ btn.disabled = true; btn.textContent = '⏳...'; }
-        const _lbl = document.getElementById('readingFreshTopicLabel');
-        if(_lbl) _lbl.textContent = '';
-        const todayCn = getTodayCnDate(0);
-        let newTopic = null;
         try{
-            // 最新话题从小红书找：取最近发布的真实笔记作为话题
-            try{ if(window._xhsAvailable === undefined){ await ensureXhsAvailable(); } }catch(e){}
-            if(window._xhsAvailable){
-                // 热榜结果缓存 5 分钟：短时间内重复点「最新话题」只计 1 次第三方调用
-                window._xhsCache = window._xhsCache || {};
-                let items = [];
-                const _hotCached = window._xhsCache['hot'];
-                if (_hotCached && (Date.now() - _hotCached.t) < 300000) {
-                    items = _hotCached.items || [];
-                } else {
-                    const xhsResp = await fetch('/xhs/hot', { signal: aiFetchSignal(null, 15000) });
-                    if(xhsResp.ok){
-                        const xhsData = await xhsResp.json();
-                        items = (xhsData && xhsData.items) || [];
-                        window._xhsCache['hot'] = { t: Date.now(), items: items };
-                    }
-                }
-                {
-                    const cand = items.find(function(it){ return it && (it.title || it.text); });
-                    if(cand){
-                        const rawTitle = String(cand.title || cand.text || '').replace(/[#@].*$/, '').trim();
-                        const title = rawTitle.slice(0, 14);
-                        if(title){
-                            newTopic = { v: 'fresh_xhs_' + Date.now(), labelCn: title, label: title, prompt: '文章必须围绕小红书最新话题「' + title + '」来写：基于搜索到的小红书真实笔记内容，先交代最近的真实时间，再写真实内容（地点、人物、事件、做法等都要来自笔记），禁止编造细节。' };
-                            if(_lbl) _lbl.textContent = '📕 ' + title;
-                        }
-                    }
+            // 最新话题：从免费网页热榜（抖音/微博/B站/百度）取一批候选题目，用户点击下方话题选择一个
+            window._newsHotCache = window._newsHotCache || { t: 0, items: [], idx: 0 };
+            if(Date.now() - window._newsHotCache.t > 600000 || !(window._newsHotCache.items || []).length){
+                const _nr = await fetch('/news-hot', { signal: aiFetchSignal(null, 20000) });
+                if(_nr.ok){
+                    const _nd = await _nr.json();
+                    window._newsHotCache = { t: Date.now(), items: (_nd && _nd.items) || [], idx: 0 };
                 }
             }
-            // 小红书不可用/失败 → 回退：让 AI 给一个真实热点话题
-            if(!newTopic){
-                const apiKey = currentApiKey();
-                if(!apiKey){ alert(t('api_key_required')); if(btn){ btn.disabled = false; btn.textContent = t('reading.fresh_topics_btn') || '🌐 最新话题'; } return; }
-                const prompt = '今天是' + todayCn + '。请给我【一个】最近中国社交媒体（抖音、微博、小红书、B站等）上真实流行的最新热点话题，适合HSK学生做阅读练习。话题要真实存在、可查证、积极健康、不过时；必须能说出真实发生的时间和真实的地点/人物/事件，不能是编造的热点。输出JSON：{"v":"话题英文标识","label":"话题中文名（10字以内）","prompt":"文章必须围绕这个最新热点来写，先交代最近发生的具体真实时间，再讲述真实内容（真实地点、真实人名、真实事件），像真实的近期网络热帖，禁止编造细节"}';
-                const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-pro', thinking:{ type:'disabled' }, max_tokens:1024, messages:[{ role:'user', content:prompt }], temperature:0.9, response_format:{ type:'json_object' } }) });
-                const data = await resp.json();
-                if(data.error) throw new Error(data.error.message || 'API error');
-                let c = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
-                c = c.replace(/```json/g,'').replace(/```/g,'').trim();
-                const r = safeJsonParse(c);
-                const t = (r && r.topic) || r;
-                if(!t || !t.label) throw new Error('empty');
-                newTopic = { v: t.v || 'fresh', labelCn: t.label, label: t.label, prompt: t.prompt || ('文章必须围绕最新热点「' + t.label + '」来写，内容要像最近的真实网络内容，交代最近的时间。') };
+            renderHotTopicChips();
+            if(hotTopicCandidates.length){
+                showToast('✅ 已获取 ' + hotTopicCandidates.length + ' 个最新话题，请点击下方话题选择一个');
+            } else {
+                showToast('⚠️ 今天热榜里没有适合学习的话题，请稍后再试');
             }
         }catch(e){
-            if(btn){ btn.disabled = false; btn.textContent = t('reading.fresh_topics_btn') || '🌐 最新话题'; }
-            showToast((t('reading.fresh_topics_fail') || '获取失败，请检查网络或API') + (e && e.message ? '（' + e.message + '）' : ''));
-            return;
+            showToast('⚠️ 热榜获取失败，请检查网络后重试');
         }
-        // 话题名翻译成学生母语再显示（翻译失败就保留中文）
-        try{
-            const targetLang = targetLangSelect.value;
-            if(targetLang !== 'Chinese'){
-                const tr = await translateZhToNative(newTopic.labelCn);
-                if(tr) newTopic.label = tr;
-            }
-        }catch(e){}
-        readingFreshTopic = newTopic;
-        try{
-            renderReadingTopicSelect();
-            const sel = document.getElementById('readingTopicSelect');
-            if(sel) sel.value = 'fresh_0';
-            try{ renderExtTopicSelect(); const _esel = document.getElementById('listenExtTopicSelect'); if(_esel) _esel.value = 'fresh_0'; }catch(e){}
-            saveReadingTopic();
-            showToast(t('reading.fresh_topics_done') || '✅ 已获取最新话题');
-        }catch(e){}
         if(btn){ btn.disabled = false; btn.textContent = t('reading.fresh_topics_btn') || '🌐 最新话题'; }
     }
     function newsSearchBase(){
@@ -17130,70 +17160,131 @@ const HSK2_VOCAB = [
         const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 12000) : null;
         return fetch(url, ctrl ? { signal: ctrl.signal } : {}).finally(() => { if(timer) clearTimeout(timer); });
     }
+    // 图片相关性检查：服务器下载图片并交给豆包视觉判断是否与关键词直接相关（检查不可用时返回 null）
+    async function checkImageRelevance(url, kw){
+        try{
+            const resp = await fetchWithTimeout('/check-image-relevance?u=' + encodeURIComponent(url) + '&kw=' + encodeURIComponent(kw), 30000);
+            if(!resp.ok) return null;
+            const d = await resp.json();
+            return (typeof d.relevant === 'boolean') ? d.relevant : null;
+        }catch(e){ return null; }
+    }
     // 返回 { url, viaProxy }：viaProxy=true 表示 URL 来自本站 /search-image 代理，展示时再走 /reading-image 字节代理绕开防盗链
     async function fetchReadingImage(keyword){
         // 只保留英文/数字/空格关键词，避免中文关键词搜出带汉字的图片（显示出来像乱码）
         const kw = String(keyword || '').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
         if(!kw) return { url: '', viaProxy: false };
-        // ① 服务器代理：Bing 图片搜索（国内可访问，最稳），优先横向大图、英文市场结果
         const base = readingImageSearchBase();
-        if(base){
+        const collectCandidates = async function(k){
+            const list = [];
+            // ① 服务器代理：Bing 图片搜索（国内可访问，最稳），优先横向大图、英文市场结果
+            if(base){
+                try{
+                    const resp = await fetchWithTimeout(base + '?q=' + encodeURIComponent(k) + '&aspect=wide&mkt=en-US', 15000);
+                    if(resp.ok){
+                        const data = await resp.json();
+                        const urls = (data && Array.isArray(data.urls)) ? data.urls : ((data && data.url) ? [data.url] : []);
+                        for(const u of urls.slice(0, 6)){ if(u) list.push({ url: u, viaProxy: !isBingCdnUrl(u) }); }
+                    }
+                }catch(e){}
+            }
+            // ② Wikimedia Commons 直连
             try{
-                const resp = await fetchWithTimeout(base + '?q=' + encodeURIComponent(kw) + '&aspect=wide&mkt=en-US', 15000);
+                const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(k) + '&gsrlimit=6&gsrnamespace=6&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';
+                const resp = await fetchWithTimeout(url, 12000);
                 if(resp.ok){
                     const data = await resp.json();
-                    if(data && data.url) return { url: data.url, viaProxy: !isBingCdnUrl(data.url) };
+                    const pages = data && data.query && data.query.pages;
+                    if(pages){
+                        for(const pid of Object.keys(pages)){
+                            const p = pages[pid];
+                            if(p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl){ list.push({ url: p.imageinfo[0].thumburl, viaProxy: false }); if(list.length >= 9) break; }
+                        }
+                    }
                 }
             }catch(e){}
+            // ③ Openverse（无 Key 也可匿名访问，CORS 允许）
+            try{
+                const ovUrl = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(k) + '&page_size=5';
+                const resp = await fetchWithTimeout(ovUrl, 12000);
+                if(resp.ok){
+                    const data = await resp.json();
+                    const results = data && data.results;
+                    if(Array.isArray(results)){
+                        for(const r of results){
+                            const u = r && (r.thumbnail || r.url);
+                            if(u){ list.push({ url: String(u), viaProxy: false }); if(list.length >= 11) break; }
+                        }
+                    }
+                }
+            }catch(e){}
+            return list;
+        };
+        // 关键词逐轮放宽：mid autumn mooncake → autumn mooncake → mooncake，累积更多候选
+        let all = [];
+        let kwVariant = kw;
+        for(let round = 0; round < 3; round++){
+            const list = await collectCandidates(kwVariant);
+            all = all.concat(list);
+            const words = kwVariant.split(/\s+/);
+            if(words.length <= 1) break;
+            words.shift();
+            kwVariant = words.join(' ');
         }
-        // ② Wikimedia Commons 直连
-        try{
-            const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(kw) + '&gsrlimit=6&gsrnamespace=6&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';
-            const resp = await fetchWithTimeout(url, 12000);
-            if(resp.ok){
-                const data = await resp.json();
-                const pages = data && data.query && data.query.pages;
-                if(pages){
-                    for(const pid of Object.keys(pages)){
-                        const p = pages[pid];
-                        if(p && p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl) return { url: p.imageinfo[0].thumburl, viaProxy: false };
-                    }
-                }
-            }
-        }catch(e){}
-        // ③ Openverse（无 Key 也可匿名访问，CORS 允许）
-        try{
-            const ovUrl = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(kw) + '&page_size=5';
-            const resp = await fetchWithTimeout(ovUrl, 12000);
-            if(resp.ok){
-                const data = await resp.json();
-                const results = data && data.results;
-                if(Array.isArray(results)){
-                    for(const r of results){
-                        const u = r && (r.thumbnail || r.url);
-                        if(u) return { url: String(u), viaProxy: false };
-                    }
-                }
-            }
-        }catch(e){}
+        const seen = new Set();
+        const cands = [];
+        for(const c of all){ if(c && c.url && !seen.has(c.url)){ seen.add(c.url); cands.push(c); } }
+        if(!cands.length) return { url: '', viaProxy: false };
+        // 用豆包视觉逐个检查相关性（最多查 6 个），选第一张真正相关的图；检查服务不可用时退回第一个候选
+        let checkerUnavailable = false;
+        for(let i = 0; i < Math.min(cands.length, 6); i++){
+            const c = cands[i];
+            const rel = await checkImageRelevance(c.url, kw);
+            if(rel === null){ checkerUnavailable = true; continue; }
+            if(rel === true) return { url: c.url, viaProxy: c.viaProxy };
+        }
+        if(checkerUnavailable) return { url: cands[0].url, viaProxy: cands[0].viaProxy };
+        // 所有候选都检查过且不相关：宁可不配图，也不要无关图
         return { url: '', viaProxy: false };
     }
-    // 根据刚生成的文章，让 flash 模型给一个与文章内容直接相关的英文图片搜索关键词（避免中文关键词/无关图）
+    // 根据文章的标题+主题，让 flash 模型给一个与文章中心大意对应的英文图片搜索关键词（不用内容细节，避免细节图）
     async function makeEnglishImageKeyword(reading, forceTitle){
         const apiKey = currentApiKey();
         if(!apiKey || !reading) return '';
-        const base = forceTitle
-            ? ('标题：' + String(reading.title || '').slice(0, 60))
-            : ('标题：' + String(reading.title || '').slice(0, 60) + '\n主题：' + String(reading.topic || '').slice(0, 80) + '\n内容开头：' + String(reading.content || '').slice(0, 120));
+        const base = '标题：' + String(reading.title || '').slice(0, 60) + '\n主题：' + String(reading.topic || '').slice(0, 80);
         if(!base.replace(/[^0-9A-Za-z\u4e00-\u9fff]/g, '')) return '';
         try{
-            const resp = await fetch(API_BASE, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey }, body: JSON.stringify({ model: 'deepseek-v4-flash', thinking: { type: 'disabled' }, max_tokens: 128, messages: [{ role: 'user', content: '根据这篇中文短文，给出一个适合图片搜索的英文关键词（2-4个英文单词，只描述文章主角/场景/物品，不要输出中文、标点、引号或任何解释）：\n' + base }], temperature: 0 }) });
+            const resp = await fetch(API_BASE, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey }, body: JSON.stringify({ model: 'deepseek-v4-flash', thinking: { type: 'disabled' }, max_tokens: 128, messages: [{ role: 'user', content: '根据这篇中文短文的标题和主题，给出一个适合图片搜索的英文关键词（2-4个英文单词）。关键词必须是文章的中心主题/主角/场景（符合文章大意），不要选文章里某个细节或次要内容（如写中秋月饼就写 mid autumn festival mooncake，写大熊猫就写 giant panda）；禁止输出 nature、food、people、city、life 这类空泛词，禁止中文、标点、引号或任何解释：\n' + base }], temperature: 0 }) });
             const data = await resp.json();
             if(data.error) return '';
             const raw = String(data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '');
             const kw = raw.replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-            return /[\u4e00-\u9fff]/.test(kw) ? '' : kw;
+            if(/[\u4e00-\u9fff]/.test(kw)) return '';
+            const _generic = ['nature','food','people','city','life','china','travel','culture','art','music','sports','animal','health','study','happy','beautiful','photo','image','picture'];
+            if(_generic.indexOf(kw.toLowerCase()) !== -1) return '';
+            return kw;
         }catch(e){ return ''; }
+    }
+    // 生成后第二遍检查：常识/事实/逻辑复核（时间矛盾、因果颠倒、不真实细节等），发现问题直接改正
+    async function reviewReadingFactsAndLogic(title, content, mustWords){
+        const apiKey = currentApiKey();
+        const clean = String(content || '').trim();
+        if(!apiKey || !clean) return null;
+        try{
+            const keepList = (mustWords || []).map(function(w){ return String(w || '').trim(); }).filter(Boolean).slice(0, 10);
+            const keepRule = keepList.length ? ('\n4. 修改时尽量原样保留这些词（如果为了保留会让句子不自然、不通顺，就先保证句子自然通顺，宁可少保留）：' + keepList.join('、') + '。') : '';
+            const prompt = '你是事实核查编辑。一位中文老师刚为外国学生（HSK）写了一篇短文，请再检查一遍常识、事实和逻辑。\n【检查标准】\n1. 常识错误：季节/节日与日期矛盾、一天中的时间与活动矛盾（如中午十二点吃早饭）、动植物/食物/物品的基本属性错误、因果关系颠倒、数量明显不合理等。\n2. 事实错误：文章里出现的日期、年份、星期、节日、季节必须与现实世界一致（今天是真实日期）；地名、机构、作品、品牌、人物是否真实存在；普通人只用泛指（小明、一位老师），不能给普通人编造全名。\n3. 逻辑错误：前后句因果/时间顺序混乱、突然出现没有交代的人事物、同一事物前后说法矛盾。\n4. 如果完全没有问题：原样返回，ok=true，note 为空。\n5. 如果有问题：改成符合常识和事实的说法（最小改动、保持原意、保持简单中文难度、不改变主题）' + keepRule + '，ok=false，note 用一句话说明改了什么。\n输出JSON：{"ok":true或false,"title":"最终标题","content":"最终正文（段落用\\n分隔）","note":"简短说明"}\n只输出 JSON。\n\n【待检查短文】\n标题：' + String(title || '') + '\n正文：\n' + clean;
+            const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:4096, messages:[{ role:'user', content:prompt }], temperature:0 }) });
+            const data = await resp.json();
+            if(data.error) return null;
+            let c = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+            c = String(c).replace(/```json/g,'').replace(/```/g,'').trim();
+            const r = safeJsonParse(c);
+            if(!r || typeof r !== 'object') return null;
+            const newContent = String(r.content || '').trim();
+            if(!newContent) return null;
+            return { ok: r.ok !== false, title: String(r.title || title || '').trim(), content: newContent, note: String(r.note || '') };
+        }catch(e){ return null; }
     }
     // 用 flash 模型快速翻译阅读字段（标题/背景/主题/文化注释），失败返回原文
     async function translateReadingFieldFast(text){
@@ -17220,7 +17311,6 @@ const HSK2_VOCAB = [
         readingGenerating = false;
         const btn = document.getElementById('readingGenerateBtn');
         if (btn) { btn.disabled = false; btn.textContent = readingHistory.length > 0 ? t('reading.regenerate') : t('reading.generate'); }
-        const genHintEnd = document.getElementById('readingGeneratingHint'); if(genHintEnd) genHintEnd.style.display = 'none';
         const _genContentEnd = document.getElementById('readingContent'); if(_genContentEnd) _genContentEnd.classList.remove('reading-generating');
     }
     async function generateReading(retryCount = 0) {
@@ -17231,15 +17321,11 @@ const HSK2_VOCAB = [
         if (readingGenerating && retryCount === 0) return;
         if (retryCount === 0) {
             readingGenerating = true;
-            // 生成新文章时先结束正在进行的朗读批改，避免旧文章的句子序列继续录音
-            try{ setReadingAsrOn(false); }catch(e){}
             if (btn) { btn.disabled = true; btn.textContent = t('reading.generating'); }
-            const _genHintStart = document.getElementById('readingGeneratingHint');
-            if (_genHintStart) { _genHintStart.textContent = '⏳ 正在搜索小红书和新闻素材，请稍候…'; _genHintStart.style.display = 'inline'; }
             // 生成期间不显示图片：AI 正在写文章时，隐藏当前文章里的配图
             const _genContent = document.getElementById('readingContent');
             if (_genContent) _genContent.classList.add('reading-generating');
-            setReadingGenStatus('<span class="spinner"></span>' + escapeHtml('正在搜索小红书和新闻素材…（一般几秒，请稍候）'), 'loading');
+            setReadingGenStatus('<span class="spinner"></span>' + escapeHtml('正在搜索热点素材…（一般几秒，请稍候）'), 'loading');
         }
         try {
         const targetLang = targetLangSelect.value;
@@ -17250,8 +17336,14 @@ const HSK2_VOCAB = [
         const topicIsRequirement = isReadingTopicRequirement(customTopic);
         const customWordsRaw = (document.getElementById('readingWordsInput') ? document.getElementById('readingWordsInput').value : '').trim();
         const mustWords = customWordsRaw ? customWordsRaw.split(/[\s,，、;；]+/).map(w => w.trim()).filter(w => w && !isIllegalReadingTopic(w)).slice(0, 10) : [];
-        const topicObj = customTopic ? null : getReadingTopic();
-        const freshCtx = readingFreshTopic ? ('最新热点「' + (readingFreshTopic.label || '') + '」：' + (readingFreshTopic.prompt || '')) : '';
+        // 必须二选一：填写了自定义话题，或已经点选了「最新话题」；都没有就提示用户先选话题
+        const topicObj = customTopic ? null : (readingFreshTopic || null);
+        if(!topicObj){
+            resetReadingGenerateUI();
+            showToast('⚠️ 请先点「🌐 最新话题」选择一个话题，或填写「✍️ 自定义话题」，再生成文章');
+            return;
+        }
+        let freshCtx = '';
         let topicInstr;
         if (customTopic) {
             if (isIllegalReadingTopic(customTopic)) {
@@ -17265,17 +17357,19 @@ const HSK2_VOCAB = [
                 : '【唯一主题+必须回答问题 - 最高优先级】文章只能围绕这一个主题：' + customTopic + '。如果学生输入的是一个问题（如“怎么做…”“为什么…”“什么是…”“怎么样…”），文章必须正面、直接回答这个问题：开头第一段直接给出答案，再展开原因/方法/步骤/例子；写完自检：如果学生读完文章仍然不知道问题的答案，就必须重写。全文从头到尾只写这个主题，不要加入任何其他话题、热点、新闻、节日、人物或事件；不要写着写着转到别的主题；搜索素材只能作为这个主题的事实参考。话题必须合法合规、积极健康；如果话题涉及违法、暴力、色情、政治敏感等内容，请拒绝该话题并改写为一个安全、积极、适合语言学习的话题。';
         } else {
             const topic = topicObj;
-            topicInstr = String(topic.v).startsWith('fresh_')
-                ? topic.prompt
-                : topic.prompt;
+            topicInstr = topic.prompt;
+            if (topic && String(topic.v || '').startsWith('fresh_')) {
+                freshCtx = '【强制扣题 - 一票否决】本次文章的主题是「' + (topic.labelCn || topic.label || '') + '」：标题必须点这个题，正文每一段都要围绕这个主题；如果搜索到的小红书笔记与这个主题无关，必须忽略这些素材，只围绕主题写你自己知道的真实内容（拿不准的细节就不要写，严禁换成别的主题）。';
+            }
         }
         const todayCnFresh = getTodayCnDate(0);
         const nowYear = new Date().getFullYear();
         const recentRange = getRecentMonthsRangeCn();
         const freshRule = customTopic
             ? '【时效性】如果这个自定义话题与新闻/热点无关（如「我的周末」「介绍一种运动」），按主题正常写即可，不要为了新鲜而硬塞新闻素材或具体日期；如果话题本身要求近期内容，才写近期。文章中出现的任何具体日期、星期、年份、季节、节日都必须与“今天”' + todayCnFresh + '一致，不能把还没发生的日期写成已经发生的事实。'
-            : '【时效性要求 - 必须遵守】现在是' + todayCnFresh + '。文章素材必须来自小红书上的真实笔记（生活经验、做法、攻略、当季话题、最近大家关心的事等），优先写最近几个月（' + recentRange + '）的内容；正文里提到具体时间时，必须是' + nowYear + '年真实存在的时间。严禁写' + (nowYear - 1) + '年及更早的旧内容，严禁出现“去年”“前年”“' + (nowYear - 2) + '年”“' + (nowYear - 1) + '年”这类旧时间表述；如果无法确认素材最近是否真实，就改写一个时间上明确属于' + nowYear + '近期的话题（如最近的节日、当季活动），不要编造具体可查证的假细节。';
+            : '【时效性要求 - 必须遵守】现在是' + todayCnFresh + '。文章写的是今天的热门生活话题，优先写最近几个月（' + recentRange + '）的真实内容；能搜到小红书真实笔记就参考笔记，搜不到就基于话题本身写你知道的真实内容。正文里提到具体时间时，必须是' + nowYear + '年真实存在的时间。严禁写' + (nowYear - 1) + '年及更早的旧内容，严禁出现“去年”“前年”“' + (nowYear - 2) + '年”“' + (nowYear - 1) + '年”这类旧时间表述；拿不准的细节就不写，不要编造具体可查证的假细节。';
         const factRule = '【真实信息 - 一票否决】文章中出现的所有地点、时间、人名、机构名、事件、数字、作品名必须是真实、可查证的，严禁编造：\n1. 地名只能用真实存在的国家、城市、景点、学校、公司等；不确定的中文译名宁可写通用说法（如“一家科技公司”），不要生造具体名称。\n2. 时间必须真实且与现实世界一致：今天是' + todayCnFresh + '。文章里出现的日期、年份、星期、节日、季节必须和这个“今天”相符（例如不能把还没到的日期写成已经发生的事实，不能出现“去年/前年”等与今天矛盾的表述）；新闻类内容必须有真实发生的时间，不能写“上个月”“前几天”这种模糊且无法核实的表述。\n3. 人名只能用真实公众人物（运动员、演员、科学家等），普通人用“小明”“一位老师”等泛指，不要给普通人编造全名。\n4. 事情必须真实发生过或真实存在（真实比赛、真实电影、真实产品、真实习俗）；搜索结果里没有的事不要写。\n5. 如果搜索结果不足或无法确认某个细节真实，就改写为不依赖具体可查证细节的通用内容（如“最近上映了一部动画电影”），禁止编造具体名称、数字、时间、地点。';
+        const dailyLifeRule = '【日常生活话题 - 必须遵守】全文必须是积极健康的日常生活内容（美食、旅行、健康、宠物、影视、音乐、游戏、校园、家庭、生活技巧、天气季节等），最好介绍中国（中国文化、美食、地方、生活、成就）；禁止出现政治、政府、军事、战争、国际关系、其他国家争议、社会案件、灾难、死亡、暴力、色情内容。';
         // 素材来源：只用小红书真实笔记，不再搜索新闻
         const searchQuery = customTopic || readingTopicSearchQuery(topicObj ? topicObj.v : 'football');
         const newsContext = '';
@@ -17307,7 +17401,7 @@ const HSK2_VOCAB = [
                 xhsRefVideos = xhsVideos.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), url: String(it.url || '') })).filter(v => v.title && v.url);
                 if (xhsItems.length) {
                         xhsRefNotes = xhsItems.slice(0, 6).map(it => ({ title: String(it.title || '').slice(0, 60), text: String(it.text || '').slice(0, 160), url: String(it.url || '') })).filter(n => n.title || n.text);
-                        xhsContext = '【小红书真实笔记素材 - 参考真实经验和说法】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+文字内容）。写生活经验、做法、体验、攻略类主题时，优先参考这些真实内容里的说法和细节（注意：小红书笔记里常有错别字和夸张说法，只取可靠事实）。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、品牌、效果等事实，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，而不是删掉；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。【专有名词不限等级】人名、地名、品牌名、菜名、产品名、平台名等专有名词（如瑞幸、番茄炒蛋、上海）不受目标等级限制，必须按原文原样写进文章，不计数到超纲词；普通动词、形容词再用简单说法。\n' +
+                        xhsContext = '【小红书真实笔记素材 - 文章必须基于这些真实笔记来写】以下是搜索“' + searchQuery + '”找到的小红书用户真实笔记（标题+文字内容）。正文的主要事实（时间、地点、人物、数字、方法步骤、价格、品牌、效果等）必须来自这些笔记，用' + vocabLevelLabel(mix.level) + '水平的简单中文改写表达，不要把素材丢在一边另写一篇文章，更不要写笔记里没有的另一件事、另一个人物或另一个故事；只有笔记里确实没有的信息，才可以用和主题相关的常识补充。注意：小红书笔记里常有错别字和夸张说法，只取可靠事实。【关键信息不能丢】要把原文里的关键信息尽量保留下来：时间、地点、数字、方法步骤、价格、品牌、效果等事实；实在写不进正文的，补到 background 字段里；sourceUrl 必须填最相关一篇笔记的链接。不要直接照抄长句。【专有名词不限等级】人名、地名、品牌名、菜名、产品名、平台名等专有名词（如瑞幸、番茄炒蛋、上海）不受目标等级限制，必须按原文原样写进文章，不计数到超纲词；普通动词、形容词再用简单说法。\n' +
                             xhsItems.slice(0, 6).map((it, i) => (i + 1) + '. ' + (it.title || '') + (it.text ? '：' + String(it.text).slice(0, 200) : '') + (it.url ? '\n   链接：' + it.url : '')).join('\n');
                     }
             } catch (e) { /* 小红书搜索失败不影响生成 */ }
@@ -17320,37 +17414,40 @@ const HSK2_VOCAB = [
             try{ return wsPickUnlit('reading', 8, mix.level); }catch(e){ return []; }
         })();
         const _effMustWords = Array.from(new Set(mustWords.concat(_wsReadingWords))).slice(0, 18);
-        const mustWordsRule = _effMustWords.length ? '【必用词语 - 最高优先级】以下词语必须全部自然地出现在正文 content 中（每个词至少出现一次，顺序不限，不要改动这些词；其中部分是学生阅读理解还没点亮的词，尽量让它们在文章里有清楚、可推断的语境）：' + _effMustWords.join('、') + '。写完后逐词自检：如果缺少任何一个，就必须重写正文，直到全部包含为止。' : '';
+        const mustWordsRule = _effMustWords.length ? '【必用词语 - 重要，但低于「句子通顺」】以下词语请尽量自然地出现在正文 content 中（每个词尽量出现一次，顺序不限，不要改动这些词；其中部分是学生阅读理解还没点亮的词，尽量让它们在文章里有清楚、可推断的语境）：' + _effMustWords.join('、') + '。写完后逐词自检；但【绝对优先级】如果为了塞进某个词会写出不通顺、不自然、前后语义不搭的句子，就放弃这个词——句子通顺永远比用词数量重要。' : '';
         const LEN = {1:'全文100-150字，每句4-9字，分2-3段', 2:'全文150-200字，每句5-10字，分2-3段', 3:'全文200-300字，每句6-14字，分3-4段', 4:'全文300-400字，每句8-18字，分3-5段', 5:'全文350-450字，每句10-20字，分3-5段', 6:'全文400-500字，每句10-22字，分4-5段'};
         const levelGuide = LEN[mix.level] || LEN[3];
         const levelName = vocabLevelLabel(mix.level);
         const nextLevelName = vocabLevelLabel(mix.nextLevel);
         const levelCoverageRule = '【等级词汇/语法尽量覆盖 - 不牺牲意思】在句子正确自然的前提下，尽量把目标等级（' + levelName + '）的常用词汇和语法在正文中自然出现一次（能自然用上的就都用上，不要硬塞，也不要为了覆盖写怪句）。低于目标等级的基础词可以大量使用，它们是让文章简单好懂的底子。';
         btn.disabled = true; btn.textContent = t('reading.generating');
-        const genHint = document.getElementById('readingGeneratingHint'); if(genHint) genHint.style.display = 'inline';
         const shortWarn = retryCount > 0 ? '【上次问题】上次生成的短文未达到要求（可能字数不够、可用词太少、主题不够贴合或句子逻辑不通）。这次必须严格围绕主题，优先保证每句话意思正确、自然、符合常识；宁可少用指定词汇，也严禁为了用词写意思不对的句子，严禁为了“有趣”写怪诞情节。' : '';
         const baseList = (mix.baseWords || []).join('、');
         const knownList = mix.knownWords.join('、');
         const newList = mix.suggestedNew.join('、');
         const recentTopics = readingHistory.slice(0, 10).map(r => ((r.topic || '') + '｜' + (r.title || '')).trim()).filter(s => s && s !== '｜');
         const topicRule = recentTopics.length ? '【话题/标题/内容避重】最近已经写过这些主题和标题：' + recentTopics.join('；') + '。这次必须换一个完全不同的新话题；新标题不能与这些标题相同或意思相近；新内容也不能与这些文章相似（不要只改个名字就重新讲同一件事）。' : '';
-        const STYLES = ['科普小知识', '地方或文化介绍', '网络帖子', '说明文', '问答攻略'];
-        const _topicForStyle = stripForCompare(customTopic || '');
+        // 文章体裁跟随话题类型：问法/攻略/科普类写说明文，只有明确要经历/故事才写记叙文，其他话题客观文体轮换，禁止动不动用「我」开头
+        const STYLES = ['科普小知识', '地方或文化介绍', '说明文', '问答攻略'];
+        const _topicForStyle = stripForCompare(customTopic || readingTopicSearchQuery(topicObj ? topicObj.v : 'football') || '');
         const _explainStyle = /介绍|说明|什么是|怎么|如何|为什么|规则|方法|步骤|特点|种类|历史|由来|指南|攻略|科普|原理|区别|好处|作用|运动|健康|制作|做法/.test(_topicForStyle);
         const _storyStyle = /故事|经历|难忘|第一次|我的|我爸爸|我妈妈|一个人|游记|见闻/.test(_topicForStyle);
         const _topicStyle = _explainStyle ? '说明文/介绍文' : (_storyStyle ? '记叙文' : '');
         const styleRule = _topicStyle
             ? '【文体要求 - 必须遵守】本次文体必须是：' + _topicStyle + '。如果主题是「介绍/说明/什么是/怎么/如何/为什么/规则/方法/步骤/攻略/科普/做法」这类（例如「介绍打篮球这项运动」「西红柿炒鸡蛋怎么做」），必须写成客观的说明文、介绍文或攻略文：直接介绍定义、特点、分类、步骤、方法、原因、注意事项，像百科或种草笔记那样写。【禁止人物叙事】全文禁止出现“我/我们/你”的个人经历叙述，禁止编造人物故事（如“小明……”“我朋友……”“有一个人……”），禁止“有一天/有一次”式的故事开头；只有主题明确要求写经历、故事时才写记叙文。开头方式与最近文章不同，情节组织符合常识。'
-            : '【文体与开头变化 - 必须遵守】本次文体必须是：' + STYLES[readingHistory.length % STYLES.length] + '。开头方式必须与最近的文章不同（可选用：时间开头、地点开头、人物开头、问题开头、对话开头、场景描写开头），不要每次都用同一种开头。情节组织可以多样（对比、趣闻、见闻、说明、采访等），但所有情节必须符合常识和逻辑，不能为了换套路而写怪诞内容。';
+            : '【文体与开头变化 - 必须遵守】本次文体必须是：' + STYLES[readingHistory.length % STYLES.length] + '。【禁止第一人称叙事 - 一票否决】全文不要以“我”的个人经历展开，禁止“我最近/我昨天/有一天/有一次”这类第一人称故事式开头，用客观的第三人称介绍、说明或问答来写。开头方式必须与最近的文章不同（可选用：时间开头、地点开头、问题开头、场景描写开头、事物开头），不要每次都用同一种开头。情节组织可以多样（对比、趣闻、见闻、说明、采访等），但所有情节必须符合常识和逻辑，不能为了换套路而写怪诞内容。';
         const recentArticles = readingHistory.slice(0, 8).map(r => String(r.content || '').replace(/\s+/g, ' ').slice(0, 120)).filter(s => s);
         const recentContentRule = recentArticles.length ? '【用词/情节避重】以下是最近文章的内容片段：' + recentArticles.map(s => '“' + s + '”').join('；') + '。这次的文章不要与这些内容情节相似，不要重复使用其中反复出现的词和固定表达（如“有一天”“很多人”“越来越”“非常有意思”等，除非该词是必用的指定词汇）；同样的情节不要换个名字再讲一遍。' : '';
         const prompt = `你是一位专业的对外汉语阅读材料编写老师。请编写一篇短文。用简单自然的中文讲述，像学生刷手机时看到的真实内容一样。
 
 【主题要求 - 一票否决】
 ${topicInstr}
+${freshCtx}
 全文必须紧扣上面的主题：标题要点题，每一段都要围绕主题展开，不能跑题，不能写着写着变成另一个话题。如果主题是节日（如中秋节、春节等），必须写该节日的真实习俗、食物、活动或相关故事，不能只借节日名字写无关的事。写完自检：把标题和每段第一句连起来读，如果看不出文章在讲这个主题，就重写。
 
 ${freshRule}
+
+${dailyLifeRule}
 
 ${factRule}
 
@@ -17389,8 +17486,11 @@ ${infoRule}
 - 中文水平：${levelName}
 - 学生母语：${targetLang}（新词解释必须用${targetLang}）
 
-【意思优先 - 最高原则】
-任何情况下，语义正确、逻辑通顺、符合常识优先于使用指定词汇。如果某个词只能用「为了用词而用词」的方式塞进文章，导致句子意思不对、别扭或不合逻辑，就绝对不要用这个词。宁可少用词，不可写错意思。
+【意思优先 - 最高原则（高于必用词、高于等级词汇覆盖、高于篇幅凑数）】
+句子前后语义搭配通顺、每句话本身通顺自然、逻辑连贯、符合常识，永远是第一位的，比用目标词/必用词更重要。具体要求：
+1. 先保证全文每一句读起来通顺、前后句衔接自然（因果、时间顺序、指代清楚），再考虑往里放哪些目标词/必用词。
+2. 如果某个目标词/必用词只能用「为了用词而用词」的方式塞进文章，导致句子意思不对、搭配别扭、前后不连贯或不合逻辑，就绝对不要用这个词——哪怕因此少用一个目标词。
+3. 宁可少用词，不可写错意思、不可写出前后语义不搭的句子。
 
 【词汇要求 - 尽量遵守，但不允许牺牲意思】
 - 目标比例：低于目标等级的已学基础词约占70%（基础词较多，文章靠它们保持简单好懂）；目标等级（${levelName}）词约占25%；超纲词（高于${levelName}）全文不超过3个。比例是参考值，不是硬性数字——可读性永远优先，如果为了凑比例把句子写别扭，就放弃比例，改写自然的句子。
@@ -17418,21 +17518,19 @@ ${infoRule}
   "content": "短文正文（总字数必须达到【篇幅要求】的范围）。用\\n分隔段落，不要用序号。",
   "contentPinyin": "正文拼音。每个汉字的拼音用空格分开（如：wǒ shì xué shēng），段落之间用\\n分隔，与 content 的段落一一对应。不能缺少任何段落。",
   "background": "可选，1-2句中文背景介绍，帮助理解话题；没有就填空字符串",
-  "sourceUrl": "必须填写。如果短文基于真实新闻/帖子，填该新闻或帖子的真实可访问链接；如果找不到原文，填一个相关话题的搜索链接（例如 https://www.bing.com/search?q=关键词）。必须是 http/https 开头的完整链接。",
+  "sourceUrl": "必须填写。如果短文基于小红书真实笔记，必须填最相关一篇笔记素材里给出的真实链接（禁止自己编链接）；如果确实没有素材链接，才填一个相关话题的搜索链接（例如 https://www.bing.com/search?q=关键词）。必须是 http/https 开头的完整链接。",
   "newWords": [{"word":"新词","pinyin":"拼音","meaning":"用${targetLang}解释意思","example":"用这个新词造的简单中文例句"}],
   "usedWords": ["短文中实际用到的本等级词汇"],
   "properNouns": ["正文中出现的所有人名、地名、机构名、作品名等专有名词（按原文原样列出；没有就填空数组）"],
   "cultureNotes": [{"term":"文章中的中文词","note":"用${targetLang}简单解释"}],
   "followups": ["3个学生读完这篇文章后可能想进一步了解的问题（简单中文，每个不超过15个字，紧扣文章内容）"],
-  "imageKeyword": "必须与本文内容直接相关的英文图片搜索关键词（2-4个英文单词，只描述文章主角/场景/物品，如写中秋节月饼就写 mid autumn festival mooncake，写熊猫就写 giant panda；严禁输出中文或其他语言；不要选需要文字、海报、图表、截图才能表达的词）",
+  "imageKeyword": "必须与本文核心主题直接对应的英文图片搜索关键词（2-4个英文单词，只能描述文章的核心主角/场景/物品，与标题和主题一致，如写中秋节月饼就写 mid autumn festival mooncake，写熊猫就写 giant panda；严禁输出中文或其他语言；禁止 nature、food、people、city 这类空泛词；不要选需要文字、海报、图表、截图才能表达的词）",
   "topic": "这篇短文的新闻主题（用${targetLang}一句话说明）"
 }
 注意：topic 和 background 字段只写内容本身，不要加 "topic"、"new topic"、"background" 等字样或冒号前缀。`;
         try {
             // 素材搜索完成，进入 AI 写作阶段：更新等待提示，让用户知道当前进度
             try{ setReadingGenStatus('<span class="spinner"></span>' + escapeHtml('素材已就绪，AI 正在写文章…（一般 10~40 秒）'), 'loading'); }catch(e){}
-            const _genHintWriting = document.getElementById('readingGeneratingHint');
-            if (_genHintWriting) _genHintWriting.textContent = '⏳ 素材已就绪，AI 正在写文章，请稍候…';
             const resp = await fetch(API_BASE, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
@@ -17469,10 +17567,12 @@ ${infoRule}
             let usedWords = Object.keys(contentCounts).filter(w => levelVocabSet.has(w)).slice(0, 30);
             // 词汇数量不足、或本等级词+高一级词覆盖比例过低、或话题没扣住时自动重试（最多2次）
             const coverage = measureReadingCoverage(result.content || '', mix.level, mix.nextLevel);
-            // 一句话写作要求不做“逐字出现”校验（由 AI 按提示词自检），普通话题仍要求扣题
-            const topicCheckSource = (!customTopic || topicIsRequirement) ? (customTopic ? '' : (topicObj && String(topicObj.v || '').startsWith('fresh_') ? '' : ((topicObj && (topicObj.check || topicObj.labelCn)) || ''))) : customTopic;
+            // 一句话写作要求不做“逐字出现”校验（由 AI 按提示词自检），普通话题和最新话题都要求扣题
+            const topicCheckSource = (!customTopic || topicIsRequirement) ? (customTopic ? '' : ((topicObj && (topicObj.check || topicObj.labelCn)) || '')) : customTopic;
             const topicOk = topicCheckSource ? readingTopicHit(topicCheckSource, (result.title || '') + '\n' + (result.content || '')) : true;
-            const wordsOk = mustWords.length === 0 || mustWords.every(w => String(result.content || '').indexOf(w) !== -1);
+            // 必用词只要求大部分自然出现：句子通顺优先于用词数量，少量缺词不再强制重写
+            const _mustPresent = mustWords.filter(w => String(result.content || '').indexOf(w) !== -1).length;
+            const wordsOk = mustWords.length === 0 || _mustPresent >= Math.ceil(mustWords.length * 0.6);
             let maxRetry = 2;
             if (!topicOk) maxRetry = Math.max(maxRetry, 3); // 主题跑题是严重问题，多给一次重写机会
             if (retryCount < maxRetry && (newWords.length < 1 || usedWords.length < 2 || (coverage.total >= (MIN_CHARS[mix.level] || 180) && coverage.ratio < 0.75) || !topicOk || !wordsOk)) {
@@ -17506,6 +17606,20 @@ ${infoRule}
                     }
                 }
             }catch(e){}
+            // 生成后第二遍检查：常识/事实/逻辑复核，发现问题直接改正（失败不阻断生成）
+            try{
+                const _factRev = await reviewReadingFactsAndLogic(result.title, finalContent, _effMustWords.slice(0, 10));
+                if(_factRev && !_factRev.ok && _factRev.content){
+                    const _wordsOk3 = mustWords.every(function(w){ return _factRev.content.indexOf(w) !== -1; });
+                    if(_wordsOk3){
+                        finalContent = _factRev.content;
+                        if(_factRev.title) result.title = _factRev.title;
+                        finalContentPinyin = ''; // 拼音在用户点「拼音」按钮时按需重新生成
+                        const _counts3 = matchVocabInText(finalContent);
+                        usedWords = Object.keys(_counts3).filter(function(w){ return levelVocabSet.has(w); }).slice(0, 30);
+                    }
+                }
+            }catch(e){}
             const rawSourceUrl = String(result.sourceUrl || '').trim();
             const sourceUrl = /^https?:\/\//i.test(rawSourceUrl) ? rawSourceUrl : '';
             const reading = {
@@ -17525,6 +17639,18 @@ ${infoRule}
                 level: mix.level,
                 date: getLocalDateTime()
             };
+            // 「参考原文」优先链接到真实来源（小红书笔记 / 热榜原文）；AI 给的搜索链接只作兜底
+            const _xhsNote = (xhsRefNotes || []).find(function(n){ return n && n.url && String(n.url).indexOf('http') === 0; });
+            if (_xhsNote) {
+                reading.sourceUrl = _xhsNote.url; reading.sourceIsXhs = true; reading.sourceNoteName = '小红书';
+            } else if (readingFreshTopic && String(readingFreshTopic.sourceUrl || '').indexOf('http') === 0) {
+                reading.sourceUrl = readingFreshTopic.sourceUrl; reading.sourceIsXhs = true;
+                reading.sourceNoteName = readingFreshTopic.sourceName || '小红书';
+            }
+            // 最新话题/热榜的文章：主题字段直接显示所选话题名，避免 AI 总结出另一个话题
+            if (topicObj && String(topicObj.v || '').startsWith('fresh_') && readingFreshTopic) {
+                reading.topic = readingFreshTopic.labelCn || readingFreshTopic.label || reading.topic;
+            }
             // 题目、背景、主题翻译成学生母语（失败则保留中文；用 flash 并行翻译，更快）
             try{
                 const [titleTr, topicTr, bgTr] = await Promise.all([
@@ -17542,11 +17668,8 @@ ${infoRule}
             // 免费图源自动配图（记录成功/失败，失败会提示学生）；泛听入口跳过配图以加快生成
             if (!window._extListenRequest) {
             try{
-                // 优先用 AI 给的文章相关英文关键词；含中文或为空时，让 flash 模型按文章内容重新生成英文关键词
-                let imgKeyword = String(result.imageKeyword || '').trim();
-                if (!imgKeyword || /[\u4e00-\u9fff]/.test(imgKeyword)) {
-                    imgKeyword = await makeEnglishImageKeyword(reading);
-                }
+                // 图片关键词只看文章标题+主题（中心词/文章大意），不用 AI 可能选中的细节词，避免配图变成某个细节
+                let imgKeyword = await makeEnglishImageKeyword(reading);
                 if (!imgKeyword) imgKeyword = await makeEnglishImageKeyword(reading, true);
                 if (imgKeyword) {
                     const _img = await fetchReadingImage(imgKeyword);
@@ -17582,7 +17705,6 @@ ${infoRule}
             try{ setReadingGenStatus('⚠️ ' + escapeHtml(t('reading.fail') + (e && e.message ? '（' + e.message + '）' : '')), 'error'); }catch(_){}
         } finally {
             readingGenerating = false;
-            const genHintEnd = document.getElementById('readingGeneratingHint'); if(genHintEnd) genHintEnd.style.display = 'none';
             const _genContentEnd = document.getElementById('readingContent'); if(_genContentEnd) _genContentEnd.classList.remove('reading-generating');
             if(btn){ btn.disabled = false; btn.textContent = readingHistory.length > 0 ? t('reading.regenerate') : t('reading.generate'); }
         }
@@ -17861,14 +17983,15 @@ ${infoRule}
             if (tk.cls === 'punct') {
                 // 数字/字母（如 2026、11、AI）可以像词一样点选/取消并翻译；纯标点不可点选
                 if (/[0-9A-Za-z]/.test(tk.word || '')) {
-                    html += '<span class="read-word plain" data-word="' + escapeHtml(tk.word) + '" data-level="0" title="' + escapeHtml(tk.word) + '">' + content + '</span>';
+                    html += '<span class="read-word plain" data-word="' + escapeHtml(tk.word) + '" data-level="0">' + content + '</span>';
                 } else {
                     html += '<span class="read-punct">' + content + '</span>';
                 }
             } else if (tk.cls === 'proper') {
-                html += '<span class="read-word proper" data-word="' + escapeHtml(tk.word) + '" data-level="0" title="' + escapeHtml(tk.word + ' · 专有名词') + '">' + content + '</span>';
+                html += '<span class="read-word proper" data-word="' + escapeHtml(tk.word) + '" data-level="0" title="' + escapeHtml('专有名词') + '">' + content + '</span>';
             } else {
-                const title = tk.word;
+                // 光标悬停时只显示 HSK 等级（词本身就在鼠标下面，不用重复显示）；不在 HSK1-6 词库的标为「词库外」
+                const title = tk.level > 0 ? ('HSK ' + tk.level) : '词库外';
                 html += '<span class="read-word ' + tk.cls + '" data-word="' + escapeHtml(tk.word) + '" data-level="' + tk.level + '" title="' + escapeHtml(title) + '">' + content + '</span>';
             }
             pos = tk.end;
@@ -17945,7 +18068,8 @@ ${infoRule}
         if (topicText) html += '<span class="reading-topic">' + t('reading.topic_label') + escapeHtml(topicText) + '</span>';
         if (backgroundText) html += '<div class="reading-background">' + t('reading.background_label') + escapeHtml(backgroundText) + '</div>';
         if (reading.sourceUrl) {
-            html += '<div class="reading-background">' + t('reading.source_label') + '<a href="' + escapeHtml(reading.sourceUrl).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">' + t('reading.source_open') + ' ↗</a></div>';
+            const _srcLinkText = (reading.sourceIsXhs ? (reading.sourceNoteName || '小红书笔记') : t('reading.source_open')) + ' ↗';
+            html += '<div class="reading-background">' + t('reading.source_label') + '<a href="' + escapeHtml(reading.sourceUrl).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">' + _srcLinkText + '</a></div>';
         } else if (reading.title) {
             const searchUrl = 'https://www.bing.com/search?q=' + encodeURIComponent(reading.title);
             html += '<div class="reading-background">' + t('reading.source_label') + '<a href="' + searchUrl + '" target="_blank" rel="noopener noreferrer">' + t('reading.source_search') + ' ↗</a></div>';
@@ -18020,6 +18144,17 @@ ${infoRule}
         const lang = (targetLangSelect && targetLangSelect.value) || 'Chinese';
         return m[lang] || m.Chinese;
     }
+    // 阅读转聊天：让 AI 一直记住当前这篇文章（含「想进一步了解」的追问列表）
+    function ensureReadingChatContext(){
+        if(!currentReading) return;
+        // 讨论期间聊天难度跟随文章的 HSK 等级（同时同步「AI 聊天等级」选择器）
+        try{
+            const _rdLv = parseInt(currentReading.level) || getReadingLevel() || 3;
+            const _lvSel = document.getElementById('aiLevelSelect');
+            if(_lvSel && String(_lvSel.value) !== String(_rdLv)) _lvSel.value = String(_rdLv);
+        }catch(e){}
+        window._chatTopicContext = '现在进行「文章问答」。规则：\n1. 你是这篇文章的讲解老师：学生问什么，你就解答什么，以回答问题为主；不要连续提问，把提问的机会留给学生。\n2. 回答用简单中文，可以自然联系文章内容举例；一轮最多问 1 个问题，最好不问。\n3. 【学生说不喜欢/讨厌文章里的东西时 - 必须遵守】先简短表示理解（一两句），不要反驳、不要硬劝，然后可以简单说明，或继续解答学生的其他问题，不要追问。\n4. 【表达自然 - 禁止刻意引用】不要每句话都说「文章里说/文章提到/文章讲了」，像老师讲解一样自然。\n5. 讨论对象是这篇文章：\n标题：' + (currentReading.title || '') + '\n内容：' + String(currentReading.content || '').slice(0, 1000) + '\n6. 【语言难度 - 必须遵守】这篇文章是 HSK' + (parseInt(currentReading.level) || 3) + ' 级，请用 HSK' + (parseInt(currentReading.level) || 3) + ' 级及以下的词汇和语法和学生交流。';
+    }
     // 点一个问题 / 自己输入问题 → 跳转聊天模式，AI 直接回答这句话；
     // 这一轮不进入词语/语法改错分析，也不自动朗读
     function askReadingFollowup(q){
@@ -18027,7 +18162,7 @@ ${infoRule}
         if(!qq) return;
         if(!currentReading){ showToast(t('reading.no_article')); return; }
         
-        window._chatTopicContext = '现在进行「文章讨论」。规则：\\n1. 你是讨论主持人，先回答学生的这个问题，再评价学生回答里说得好的地方，并结合文章内容问下一个问题。\\n2. 问题要引导学生谈和自己有关的真实情况（你的生活、你的国家、你的想法），并与文章内容对比；一次只问一个问题。\\n3. 【必须拉回话题 - 最高优先级】无论学生说什么，哪怕他说了和文章完全无关的话，你只花一两句话简短回应，然后必须马上把话题拉回这篇文章：联系文章内容再问一个相关问题。禁止顺着学生的话一直聊无关内容；你的每一个问题都要和这篇文章直接有关。\\n4. 讨论对象是这篇文章：\\n标题：' + (currentReading.title || '') + '\\n内容：' + String(currentReading.content || '').slice(0, 1000);
+        try{ ensureReadingChatContext(); }catch(e){}
         switchMode('chat');
         window._readingDiscussOnce = true;      // 这一轮不做纠错/语法词汇分析
         window._suppressAutoReadOnce = true;    // 不自动朗读
@@ -18170,245 +18305,6 @@ ${infoRule}
             '<button onclick="window._readingFavSel()">' + t('reading.fav') + '</button>' +
             '<button onclick="window._readingClearSel()">' + t('reading.clear') + '</button>' +
             '<span class="sel-translation" id="readingSelTranslation"></span>';
-    }
-    // ===== 阅读朗读批改（腾讯云实时识别 → 逐字对齐 → 从第一句自动读到最后一句 → 统一批改） =====
-    let readingAsrOn = false;
-    let readingAsrTarget = '';
-    let readingAsrRecording = false;
-    let readingAsrResult = null;   // { target, user, refHtml, userHtml, correct, total, pct }
-    let readingAsrLiveText = '';
-    let readingAsrSeq = null;      // { sents:[], idx, results:[], wrongWords:Set } 自动逐句朗读会话
-    let readingAsrSummary = null;  // 全部读完后的统一批改结果 { sents, results, avg, wrongWords }
-    function readingAsrPanelEl(){ return document.getElementById('readingAsrPanel'); }
-    function readingAsrBtnEl(){ return document.getElementById('readingAsrBtn'); }
-    function setReadingAsrTargetMark(){
-        document.querySelectorAll('.read-sent.asr-target').forEach(function(el){ el.classList.remove('asr-target'); });
-        if(!readingAsrTarget) return;
-        document.querySelectorAll('.read-sent').forEach(function(el){ if(el.dataset.sent === readingAsrTarget) el.classList.add('asr-target'); });
-    }
-    function updateReadingAsrBtn(){
-        const btn = readingAsrBtnEl();
-        if(!btn) return;
-        let label = t('reading.asr_btn');
-        if(readingAsrOn && readingAsrSeq){
-            label = t('reading.asr_progress').replace('{i}', readingAsrSeq.idx + 1).replace('{n}', readingAsrSeq.sents.length) + (readingAsrRecording ? '…' : '');
-        } else if(readingAsrOn && readingAsrSummary){
-            label = t('reading.asr_again');
-        }
-        btn.textContent = label;
-        btn.style.boxShadow = readingAsrOn ? '0 0 0 3px rgba(142,68,173,0.35)' : '';
-    }
-    function cancelReadingAsrAdvance(){
-        if(window._readingAsrAdvanceTimer){ clearTimeout(window._readingAsrAdvanceTimer); window._readingAsrAdvanceTimer = null; }
-    }
-    function renderReadingAsrPanel(){
-        const panel = readingAsrPanelEl();
-        if(!panel) return;
-        if(!readingAsrOn){ panel.style.display = 'none'; return; }
-        panel.style.display = 'block';
-        let h = '<div class="ra-title">🎤 朗读批改</div>';
-        if(readingAsrSummary){
-            const s = readingAsrSummary;
-            h += '<div class="ra-hint">🎉 全部句子都读完了，统一批改结果如下：</div>';
-            const avgCls = s.avg >= 90 ? 'good' : (s.avg >= 60 ? 'mid' : 'bad');
-            h += '<div class="ra-score ' + avgCls + '">平均正确率：' + s.avg + '%</div>';
-            let rows = '';
-            (s.results || []).forEach(function(r, i){
-                const cls = r.error ? 'pct-bad' : (r.pct >= 90 ? 'pct-good' : (r.pct >= 60 ? 'pct-mid' : 'pct-bad'));
-                const scoreTxt = r.error ? '⚠️' : (r.pct + '%');
-                const userCell = r.error ? '<span style="color:#c0392b;">' + escapeHtml(r.error) + '</span>' : r.userHtml;
-                rows += '<tr><td class="num">' + (i + 1) + '</td><td class="sent-ref">' + (r.error ? escapeHtml(r.target || '') : r.refHtml) + '</td><td class="sent-user">' + userCell + '</td><td class="' + cls + '">' + scoreTxt + '</td></tr>';
-            });
-            h += '<table class="ra-summary-table"><thead><tr><th>句</th><th>原文</th><th>你读成了</th><th>正确率</th></tr></thead><tbody>' + rows + '</tbody></table>';
-            if((s.wrongWords || []).length){
-                h += '<div class="ra-wrong-words">📕 读错的词已进「阅读错题练习」：' + s.wrongWords.map(function(w){ return escapeHtml(w); }).join('、') + '</div>';
-            } else {
-                h += '<div class="ra-hint">✅ 没有读错的词，太棒了！</div>';
-            }
-            h += '<div class="ra-actions"><button class="primary" onclick="window._readingAsrRestart()">🔄 重新朗读全部</button><button onclick="window._readingAsrClose()">✕ 关闭</button></div>';
-        } else if(readingAsrRecording){
-            if(readingAsrSeq){
-                h += '<div class="ra-progress">📖 第 ' + (readingAsrSeq.idx + 1) + ' / ' + readingAsrSeq.sents.length + ' 句（读完全部后统一批改）</div>';
-            }
-            h += '<div class="ra-target">' + escapeHtml(readingAsrTarget) + '</div>';
-            h += '<div class="ra-live">🔴 正在听…读完这句停顿约1.5秒会自动进入下一句，也可以点「⏹ 跳过这句」</div>';
-            h += '<div class="ra-live">' + escapeHtml(readingAsrLiveText || '') + '</div>';
-            h += '<div class="ra-actions"><button class="rec" onclick="window._readingAsrStop()">⏹ 结束这句</button></div>';
-        } else if(readingAsrResult && readingAsrResult.error){
-            if(readingAsrSeq){
-                h += '<div class="ra-progress">📖 第 ' + (readingAsrSeq.idx + 1) + ' / ' + readingAsrSeq.sents.length + ' 句</div>';
-            }
-            h += '<div class="ra-target">' + escapeHtml(readingAsrTarget) + '</div>';
-            h += '<div class="ra-hint">⚠️ ' + escapeHtml(readingAsrResult.error) + '</div>';
-            h += '<div class="ra-hint">' + (readingAsrSeq ? '⏳ 马上自动读下一句…' : '') + '</div>';
-            h += '<div class="ra-actions"><button class="primary" onclick="window._readingAsrRetry()">🔄 再读一次</button><button onclick="window._readingAsrClose()">✕ 关闭</button></div>';
-        } else if(readingAsrResult){
-            const scoreCls = readingAsrResult.pct >= 90 ? 'good' : (readingAsrResult.pct >= 60 ? 'mid' : 'bad');
-            if(readingAsrSeq){
-                h += '<div class="ra-progress">📖 第 ' + (readingAsrSeq.idx + 1) + ' / ' + readingAsrSeq.sents.length + ' 句</div>';
-            }
-            h += '<div class="ra-target">' + readingAsrResult.refHtml + '</div>';
-            h += '<div class="ra-user-line">你读成了：' + readingAsrResult.userHtml + '</div>';
-            h += '<div class="ra-score ' + scoreCls + '">正确率：' + readingAsrResult.correct + '/' + readingAsrResult.total + ' 字（' + readingAsrResult.pct + '%）</div>';
-            h += '<div class="ra-hint">绿色=读对 · 红底=读错/漏读 · 划线红字=多读的字。' + (readingAsrSeq ? '⏳ 马上自动读下一句…' : '') + '</div>';
-            h += '<div class="ra-actions"><button class="primary" onclick="window._readingAsrRetry()">🔄 再读一次</button><button onclick="window._readingAsrClose()">✕ 关闭</button></div>';
-        } else {
-            h += '<div class="ra-hint">点「🎤 朗读批改」会从文章第一句开始，一句一句往下读；全部读完后统一批改。</div>';
-            h += '<div class="ra-actions"><button class="primary" onclick="window._readingAsrRestart()">▶ 从第一句开始读</button><button onclick="window._readingAsrClose()">✕ 关闭</button></div>';
-        }
-        panel.innerHTML = h;
-    }
-    function setReadingAsrOn(on){
-        if(on){
-            startReadingAsrSequence();
-            return;
-        }
-        readingAsrOn = false;
-        cancelReadingAsrAdvance();
-        readingAsrSeq = null;
-        readingAsrSummary = null;
-        if(readingAsrRecording){ readingAsrRecording = false; try{ stopTencentRecording(); }catch(e){} }
-        readingAsrTarget = '';
-        readingAsrResult = null;
-        readingAsrLiveText = '';
-        setReadingAsrTargetMark();
-        updateReadingAsrBtn();
-        renderReadingAsrPanel();
-    }
-    function startReadingAsrSequence(){
-        const sents = getReadingSentenceEls().map(function(el){ return el.dataset.sent; }).filter(function(s){ return s && String(s).trim(); });
-        if(!sents.length){
-            showToast('⚠️ 请先生成或粘贴一篇短文，再开始朗读批改');
-            setReadingAsrOn(false);
-            return;
-        }
-        if(voiceIsRecording){
-            showToast('正在录音中，请先结束当前录音，再开始朗读批改');
-            setReadingAsrOn(false);
-            return;
-        }
-        cancelReadingAsrAdvance();
-        if(readingAsrRecording){ readingAsrRecording = false; try{ stopTencentRecording(); }catch(e){} }
-        readingAsrSeq = { sents: sents, idx: 0, results: [], wrongWords: new Set() };
-        readingAsrSummary = null;
-        readingAsrOn = true;
-        readingAsrTarget = '';
-        readingAsrResult = null;
-        readingAsrLiveText = '';
-        updateReadingAsrBtn();
-        renderReadingAsrPanel();
-        startReadingAsrSentence(sents[0]);
-    }
-    window._readingAsrToggle = function(){ setReadingAsrOn(!readingAsrOn); };
-    window._readingAsrClose = function(){ setReadingAsrOn(false); };
-    window._readingAsrRestart = function(){ startReadingAsrSequence(); };
-    window._readingAsrStop = function(){
-        if(readingAsrRecording){
-            readingAsrRecording = false;
-            try{ stopTencentRecording(); }catch(e){}
-            renderReadingAsrPanel();
-        }
-    };
-    window._readingAsrRetry = function(){
-        cancelReadingAsrAdvance();
-        if(readingAsrTarget) startReadingAsrSentence(readingAsrTarget);
-    };
-    function startReadingAsrSentence(sent){
-        if(!sent || readingAsrRecording) return;
-        readingAsrTarget = String(sent).trim();
-        readingAsrResult = null;
-        readingAsrLiveText = '';
-        readingAsrRecording = true;
-        setReadingAsrTargetMark();
-        renderReadingAsrPanel();
-        try{
-            startTencentRecording('reading', readingAsrTarget);
-        }catch(e){
-            readingAsrRecording = false;
-            readingAsrResult = { error: '无法启动录音：' + String((e && e.message) || e) };
-            renderReadingAsrPanel();
-            if(readingAsrSeq) scheduleReadingAsrNext();
-        }
-    }
-    function scheduleReadingAsrNext(){
-        cancelReadingAsrAdvance();
-        if(!readingAsrSeq) return;
-        window._readingAsrAdvanceTimer = setTimeout(function(){
-            window._readingAsrAdvanceTimer = null;
-            if(!readingAsrSeq || !readingAsrOn) return;
-            const next = readingAsrSeq.idx + 1;
-            if(next >= readingAsrSeq.sents.length){ finishReadingAsrSequence(); return; }
-            readingAsrSeq.idx = next;
-            readingAsrResult = null;
-            readingAsrLiveText = '';
-            startReadingAsrSentence(readingAsrSeq.sents[next]);
-        }, 1600);
-    }
-    function finishReadingAsrSequence(){
-        cancelReadingAsrAdvance();
-        if(!readingAsrSeq) return;
-        const seq = readingAsrSeq;
-        readingAsrSeq = null;
-        let totalPct = 0, scored = 0;
-        for(const r of seq.results){ if(r && !r.error){ totalPct += (r.pct || 0); scored++; } }
-        const avg = scored ? Math.round(totalPct / scored) : 0;
-        readingAsrSummary = { sents: seq.sents, results: seq.results, avg: avg, wrongWords: Array.from(seq.wrongWords).slice(0, 40) };
-        // 读错/漏读的词进阅读错题栏
-        try{
-            for(const r of seq.results){
-                if(!r || r.error) continue;
-                const wrongs = collectDictationWrongWordsFromText(r.target, r.user);
-                for(const w of wrongs){ if(/[\u4e00-\u9fff]/.test(w)) layerErrAdd('reading', w, r.target); }
-            }
-        }catch(e){}
-        readingAsrTarget = '';
-        readingAsrResult = null;
-        readingAsrLiveText = '';
-        setReadingAsrTargetMark();
-        updateReadingAsrBtn();
-        renderReadingAsrPanel();
-        showToast('✅ 朗读批改完成：平均正确率 ' + avg + '%');
-        try{ renderLayerErrorBar('reading'); }catch(e){}
-    }
-    function updateReadingAsrLive(text){
-        readingAsrLiveText = String(text || '');
-        const panel = readingAsrPanelEl();
-        if(panel && readingAsrOn && readingAsrRecording){
-            const liveEls = panel.querySelectorAll('.ra-live');
-            if(liveEls.length > 1){ liveEls[1].textContent = readingAsrLiveText; }
-        }
-    }
-    function finishReadingAsrResult(text){
-        readingAsrRecording = false;
-        const user = String(text || '').trim();
-        const target = readingAsrTarget;
-        let result = null;
-        if(!user){
-            result = { error: '没有识别到内容，请靠近麦克风、读慢一点再试' };
-        } else {
-            let d = null;
-            try{ d = diffDictationSentence(target, user); }catch(e){ d = null; }
-            if(!d || !d.total){
-                result = { error: '无法比对识别结果，请再试一次' };
-            } else {
-                const pct = Math.round(d.correct / d.total * 100);
-                result = { target: target, user: user, refHtml: d.refHtml, userHtml: d.userHtml, correct: d.correct, total: d.total, pct: pct };
-            }
-        }
-        readingAsrResult = result;
-        if(readingAsrSeq){
-            if(result && !result.error){
-                readingAsrSeq.results.push(result);
-                try{
-                    const wrongs = collectDictationWrongWordsFromText(result.target, result.user);
-                    for(const w of wrongs){ if(/[\u4e00-\u9fff]/.test(w)) readingAsrSeq.wrongWords.add(w); }
-                }catch(e){}
-            } else {
-                readingAsrSeq.results.push({ target: target, user: user, error: (result && result.error) || '未识别', pct: 0, correct: 0, total: 0, refHtml: escapeHtml(target || ''), userHtml: '' });
-            }
-        }
-        renderReadingAsrPanel();
-        if(readingAsrSeq) scheduleReadingAsrNext();
     }
     function selectReadingWordText(text, level) {
         if (!text) return;
@@ -18678,10 +18574,6 @@ ${infoRule}
     };
     function handleReadingPanelClick(e) {
         if (readingSuppressClick) { readingSuppressClick = false; return; }
-        // 朗读批改模式：自动从第一句读到最后一句，不需要点句子；此模式下暂停普通选中
-        if (readingAsrOn) {
-            return;
-        }
         const wordEl = e.target.closest('.read-word');
         const chipEl = e.target.closest('.reading-used-chip');
         const rwEl = e.target.closest('.rw-word');
@@ -19018,8 +18910,6 @@ ${infoRule}
         const el = document.getElementById('readingPasteInput');
         const text = el ? el.value.trim() : '';
         if(!text){ showToast('请先粘贴要阅读的文本'); return; }
-        // 换新文章时先结束正在进行的朗读批改
-        try{ setReadingAsrOn(false); }catch(e){}
         const rLevel = getReadingLevel();
         const paras = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
         const firstLine = paras[0] || '';
@@ -19053,8 +18943,6 @@ ${infoRule}
         if (finishBtn) finishBtn.onclick = finishReadingAnalysis;
         const pinyinBtn = document.getElementById('readingPinyinBtn');
         if (pinyinBtn) pinyinBtn.onclick = window._toggleReadingPinyin;
-        const asrBtn = document.getElementById('readingAsrBtn');
-        if (asrBtn) asrBtn.onclick = function(){ setReadingAsrOn(!readingAsrOn); };
         const panel = document.getElementById('readingPanel');
         if (panel) panel.addEventListener('click', handleReadingPanelClick);
         const wordModeBtn = document.getElementById('readingModeWordBtn');
@@ -19671,7 +19559,7 @@ ${infoRule}
                 renderReadingArticleHtml(currentReading, _ps, currentReading.level || getReadingLevel());
             }
             renderReadingHistory();
-            window._chatTopicContext = '现在进行「文章讨论」。规则：\n1. 你是讨论主持人，先评价学生回答里说得好的地方，再结合文章内容问下一个问题。\n2. 问题要引导学生谈和自己有关的真实情况（你的生活、你的国家、你的想法），并与文章内容对比；一次只问一个问题。\n3. 学生回答后先简短点评，再追问或换新问题；不要一次列出多个问题。\n4. 【必须拉回话题 - 最高优先级】无论学生说什么，哪怕他说了和文章完全无关的话，你只花一两句话简短回应，然后必须马上把话题拉回这篇文章：联系文章内容再问一个相关问题。禁止顺着学生的话一直聊无关内容；你的每一个问题都要和这篇文章直接有关。\n5. 讨论对象是这篇文章：\n标题：' + (currentReading.title || '') + '\n内容：' + String(currentReading.content || '').slice(0, 1000);
+            try{ ensureReadingChatContext(); }catch(e){}
         } else {
             const text = (writingSession && writingSession.lastText) ? String(writingSession.lastText).trim() : '';
             if(!text){ showToast('请先写作文并提交批改，再生成聊天问题'); return; }
@@ -19691,7 +19579,7 @@ ${infoRule}
         const level = parseInt(aiLevelSelect.value) || 3;
         try{
             const rule = (kind === 'reading')
-                ? '请出一个「文章讨论」问题：结合文章内容，让学生谈谈和自己有关的真实情况（自己的生活/国家/想法），并和文章做对比。问题必须是开放性的、能引发表达，简单中文（HSK' + level + '级），一次只问一个问题；问题里不要出现任何具体国家名。'
+                ? '请生成一句简短的开场白（简单中文，HSK' + level + '级）：告诉学生你是这篇文章的讲解老师，学生可以就文章内容随便提问，你来解答。不要提问，不要超过两句话。'
                 : '请根据下面的材料，出1个讨论问题（简单中文，HSK' + level + '级水平）。问题要：①和材料内容相关；②从“你的国家/你们国家”的角度做跨文化对比，问题里必须用“在你的国家”或“你们国家”，绝对不要出现任何具体国家名；③能引发表达和讨论。只输出1个问题，不要输出多个。';
             const prompt = '你是一位 HSK 汉语教师。' + rule + '\n\n【材料】\n' + ctx + '\n\n输出JSON：{"question":"问题"}\n只输出 JSON。';
             const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:1024, messages:[{ role:'user', content:prompt }], temperature:0.8, response_format:{ type:'json_object' } }) });
@@ -19707,7 +19595,7 @@ ${infoRule}
             saveChatHistory();
             addAssistantMessage(raw.replace(/\n/g, '<br>'), true, raw);
         }catch(e){
-            addAssistantMessage((kind === 'reading' ? '这篇文章' : '你的作文') + '很有意思！在你的国家也是这样吗？', false);
+            addAssistantMessage((kind === 'reading' ? '我是这篇文章的讲解老师，关于这篇文章有什么想知道的都可以问我！' : '你的作文') + (kind === 'reading' ? '' : '很有意思！在你的国家也是这样吗？'), false);
         }
     }
 
@@ -22185,7 +22073,7 @@ ${infoRule}
     let tencentAsrFinalText = '';    // 最终文字
     let tencentAsrLiveActive = false;
     let tencentAsrEnded = false;
-    let tencentAsrMode = 'chat';     // 'chat' | 'reading'（阅读朗读批改复用同一套管线）
+    let tencentAsrMode = 'chat';     // 'chat' | 'speaking' | 'dictation' | 'readaloud'
     let readingAsrSilenceTimer = null; // 阅读跟读：停顿时自动结束
     let tencentAsrStarting = false;    // 正在打开麦克风/建立连接（还没真正开始录音）
     let tencentAsrStartToken = 0;      // 开始令牌：点「停止」时自增，取消还在准备中的录音
@@ -22473,7 +22361,7 @@ ${infoRule}
         if(voiceIsRecording || tencentAsrStarting) return;
         tencentAsrStarting = true;                 // 立即标记「准备中」：防止重复点击/结束按钮失效
         const myStartToken = ++tencentAsrStartToken;
-        tencentAsrMode = (asrMode === 'reading') ? 'reading' : ((asrMode === 'speaking') ? 'speaking' : ((asrMode === 'dictation') ? 'dictation' : ((asrMode === 'readaloud') ? 'readaloud' : 'chat')));
+        tencentAsrMode = (asrMode === 'speaking') ? 'speaking' : ((asrMode === 'dictation') ? 'dictation' : ((asrMode === 'readaloud') ? 'readaloud' : 'chat'));
         if(tencentAsrMode === 'dictation'){ try{ updateDictRecordBtn(); updateDictVoiceHint(); }catch(e){} }
         // 自己服务器/本地：走服务器中转（学生无需填密钥）；GitHub Pages：直连腾讯云（需本机填密钥）
         const useAsrRelay = (typeof IS_GITHUB_IO !== 'undefined') ? !IS_GITHUB_IO : false;
@@ -22527,14 +22415,10 @@ ${infoRule}
             if(readingAsrSilenceTimer){ clearTimeout(readingAsrSilenceTimer); }
             readingAsrSilenceTimer = setTimeout(function(){
                 // 3 秒没有说话才自动结束（用户思考/停顿时不提前掐断）；说完了点「结束」立即停止
-                if((tencentAsrMode === 'reading' || tencentAsrMode === 'dictation' || tencentAsrMode === 'readaloud') && tencentAsrLiveActive && voiceIsRecording) stopTencentRecording();
+                if((tencentAsrMode === 'dictation' || tencentAsrMode === 'readaloud') && tencentAsrLiveActive && voiceIsRecording) stopTencentRecording();
             }, 3000);
         }
         function liveSetText(){
-            if(tencentAsrMode === 'reading'){
-                try{ updateReadingAsrLive(tencentAsrPartial || ''); }catch(e){}
-                return;
-            }
             if(tencentAsrMode === 'readaloud'){
                 try{ updateReadAloudLive(tencentAsrPartial || ''); }catch(e){}
                 scheduleReadingAsrSilence();
@@ -22569,7 +22453,7 @@ ${infoRule}
             }
             if(d && d.result && d.result.voice_text_str){
                 const t0 = String(d.result.voice_text_str).trim();
-                if(t0){ tencentAsrPartial = t0; if(tencentAsrLiveActive){ liveSetText(); if(tencentAsrMode === 'reading') scheduleReadingAsrSilence(); } }
+                if(t0){ tencentAsrPartial = t0; if(tencentAsrLiveActive){ liveSetText(); } }
             }
             if(d && d.final === 1){
                 if(tencentAsrPartial) tencentAsrFinalText = tencentAsrPartial;
@@ -22649,21 +22533,14 @@ ${infoRule}
         } else if(tencentAsrMode === 'readaloud'){
             try{ updateReadAloudRecording(true); }catch(e){}
             try{ updateReadAloudLive(''); }catch(e){}
-        } else {
-            try{ updateReadingAsrLive(''); }catch(e){}
         }
-        tencentAutoStopTimer = setTimeout(function(){ if(voiceIsRecording) stopTencentRecording(); }, (tencentAsrMode === 'reading' || tencentAsrMode === 'dictation' || tencentAsrMode === 'readaloud') ? 25000 : 55000);
+        tencentAutoStopTimer = setTimeout(function(){ if(voiceIsRecording) stopTencentRecording(); }, (tencentAsrMode === 'dictation' || tencentAsrMode === 'readaloud') ? 25000 : 55000);
     }
     function finalizeAsr(){
         if(!tencentAsrLiveActive){ try{ cleanupTencentAsr(); }catch(e){} return; }
         tencentAsrLiveActive = false;
         const base = tencentAsrBase;
         const text = tencentAsrFinalText || tencentAsrPartial || '';
-        if(tencentAsrMode === 'reading'){
-            try{ finishReadingAsrResult(text); }catch(e){}
-            cleanupTencentAsr();
-            return;
-        }
         if(tencentAsrMode === 'readaloud'){
             // 朗读练习：先把 16k 录音样本拷贝出来（cleanup 会清空），再做声学分析 + AI 评测
             const raSamples = tencentPcmFloats.slice();
@@ -23862,7 +23739,7 @@ function saveFullState(){ if(!currentUser) return; const entries=Array.from(used
         const corrCtx = '\n【纠错提示 - 必须遵守】系统会在「结束对话」后统一展示纠错，对话过程中绝对不要纠错：\n1. 不要输出 ❌/✅/💡/✏️ 等任何纠错图标或「订正/纠错」等标签。\n2. 绝对不要使用「哦，你是说+改写后的句子」这种纠错式确认框架，也不要把学生的话改一个字再复述（哪怕你觉得它有错——纠错由系统统一处理）。\n3. 允许用「你是说+学生原句（一字不改），对吗？」做自然的理解确认（可选，不要每轮都确认）。\n4. 直接像朋友一样自然回应学生说的内容（该短就短、该长就长），让对话自然地继续下去。';
         const corrRuleCtx = corrCtx;
         const topicCtx = window._chatTopicContext
-            ? '\n【当前话题背景】' + String(window._chatTopicContext).slice(0, 1200) + '\n请始终围绕这个话题和学生聊天，不要跑题；提问时一次只问一个问题，等学生回答后再继续问下一个，不要一次列出多个问题。如果学生把话题带跑（说了和背景话题无关的内容），只花一两句话简短回应，然后立即把下一个问题转回背景话题，禁止顺着学生的话继续聊无关内容。'
+            ? '\n【当前话题背景】' + String(window._chatTopicContext).slice(0, 1200) + '\n请始终围绕这个话题和学生聊天，不要跑题；以回答学生的问题为主，把提问的机会留给学生——需要时最多问 1 个问题，不要连续提问，更不要一次列出多个问题。如果学生把话题带跑（说了和背景话题无关的内容），只花一两句话简短回应，然后把话题转回背景话题。'
             : '';
         const system = `你是HSK${level}级中文对话伙伴。像一个真实的朋友一样自然交流，用符合HSK${level}级的中文。
 【难度控制 - 最高优先级，必须严格遵守】
@@ -24555,7 +24432,7 @@ sentence 必须逐字照抄输入【句子】的原文（句末标点可有可�
             if(!clean) return null;
             if(!(await doubaoAvailable())) return null;
             const keepList = (keepWords || []).map(function(w){ return String(w || '').trim(); }).filter(Boolean).slice(0, 10);
-            const keepRule = keepList.length ? ('\n4. 修改时必须原样保留这些词：' + keepList.join('、') + '。') : '';
+            const keepRule = keepList.length ? ('\n4. 修改时尽量原样保留这些词（如果为了保留会让句子不自然、不通顺，就先保证句子自然通顺，宁可少保留）：' + keepList.join('、') + '。') : '';
             const prompt = '你是资深中文教师（语言复核官）。另一位 AI 为外国学生生成了一段中文' + (contextDesc || '内容') + '，请检查是否自然地道。\n' +
                 '【复核标准】\n' +
                 '1. 每一句是不是中国人在真实生活场景里会自然说出来的话？\n' +
@@ -26311,6 +26188,10 @@ async function handleEndConversation(){
         }catch(e){}
     })();
 
+    // 分析前快照：结束后对比出「新增」的语法和词语
+    const _gramBefore = new Map(); usedMap.forEach(function(v,k){ _gramBefore.set(k, v.count||0); });
+    const _vocabBefore = new Map(); vocabUsedMap.forEach(function(v,k){ _vocabBefore.set(k, v.count||0); });
+
     // 语法分析：medium 档思考优先保证准确率（可以慢一点）；分块执行并实时显示进度。
     // 词语分析（纯本地计算）与语法分析并行执行。
     const _gramJob = (async function(){
@@ -26480,17 +26361,58 @@ async function handleEndConversation(){
         addAssistantMessage(t('analysis.no_mistakes'), false, '', '', true);
     }
 
-    // 两个分析完成后再按固定顺序补完成消息（语法在前、词汇在后）
+    // 两个分析完成后再按固定顺序补完成消息（语法在前、词汇在后），并给出「查看新增」按钮
     const _gRes = await _gramJob;
     const _vRes = await _vocabJob;
     if(_gRes.ok){ addAssistantMessage(t('analysis.grammar_done') + _gRes.summary, false, '', '', true); }
     else { addAssistantMessage(t('analysis.grammar_timeout'), false, '', '', true); }
     if(_vRes.ok){ addAssistantMessage(t('analysis.vocab_done') + t('analysis.vocab_matched').replace('{n}', _vRes.count), false, '', '', true); }
     else { addAssistantMessage(t('analysis.vocab_timeout'), false, '', '', true); }
+    // 对比快照：本次真正「新增」的语法和词语
+    const _newGrams = []; const _newWords = [];
+    usedMap.forEach(function(v,k){ const _before = _gramBefore.get(k)||0; if((v.count||0) > _before) _newGrams.push({ pattern:k, count:(v.count||0)-_before, entry:v }); });
+    vocabUsedMap.forEach(function(v,k){ const _before = _vocabBefore.get(k)||0; if((v.count||0) > _before) _newWords.push({ word:k, count:(v.count||0)-_before, level:v.level }); });
+    window._endNewGrams = _newGrams; window._endNewWords = _newWords;
+    if(_newGrams.length || _newWords.length){
+        let _btns = '';
+        if(_newGrams.length) _btns += '<button onclick="window._showNewAnalysis(\'gram\')" style="background:#eef2ff;border:1.5px solid #1e2b5e;border-radius:14px;padding:6px 14px;cursor:pointer;font-size:0.85rem;font-weight:700;color:#1e2b5e;margin:2px 6px 2px 0;">📚 查看新增语法（' + _newGrams.length + '）</button>';
+        if(_newWords.length) _btns += '<button onclick="window._showNewAnalysis(\'word\')" style="background:#e8f5e9;border:1.5px solid #2e7d32;border-radius:14px;padding:6px 14px;cursor:pointer;font-size:0.85rem;font-weight:700;color:#2e7d32;margin:2px 0;">🔤 查看新增词语（' + _newWords.length + '）</button>';
+        addAssistantMessage(_btns, true, '', '', true);
+    }
     renderVocabLevelProgress(); renderVocabTrackList();
     currentSessionClauses = [];
     sessionUserMessages = [];
 }
+    // 查看本次新增的语法 / 词语（结束对话分析后弹出的按钮）
+    window._showNewAnalysis = function(kind){
+        let items = [], title = '';
+        if(kind === 'gram'){ items = window._endNewGrams || []; title = '📚 本次新增语法'; }
+        else { items = window._endNewWords || []; title = '🔤 本次新增词语'; }
+        let ov = document.getElementById('newAnalysisOverlay');
+        if(!ov){
+            ov = document.createElement('div');
+            ov.id = 'newAnalysisOverlay';
+            ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:10001;display:none;align-items:center;justify-content:center;padding:16px;';
+            ov.innerHTML = '<div id="newAnalysisCard" style="background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.25);"><div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;"><b id="newAnalysisTitle" style="color:#1e2b5e;"></b><button onclick="window._closeNewAnalysis()" style="border:none;background:none;font-size:1.1rem;cursor:pointer;color:#94a3b8;">✕</button></div><div id="newAnalysisList" style="overflow-y:auto;padding:12px 18px;font-size:0.85rem;color:#334155;"></div></div>';
+            document.body.appendChild(ov);
+        }
+        document.getElementById('newAnalysisTitle').textContent = title + '（' + items.length + '）';
+        let html = '';
+        if(kind === 'gram'){
+            html = items.map(function(it){
+                const e = it.entry || {};
+                const ex = (Array.isArray(e.examples) && e.examples[e.examples.length - 1]) || {};
+                return '<div style="padding:8px 0;border-bottom:1px dashed #e2e8f0;"><b>' + escapeHtml(it.pattern) + '</b> <span style="color:#94a3b8;">+' + it.count + '</span>' + (ex.sentence ? '<div style="color:#64748b;margin-top:2px;">例句：' + escapeHtml(ex.sentence) + '</div>' : '') + '</div>';
+            }).join('');
+        } else {
+            html = items.map(function(it){
+                return '<div style="padding:8px 0;border-bottom:1px dashed #e2e8f0;"><b>' + escapeHtml(it.word) + '</b> <span style="color:#94a3b8;">' + vocabLevelLabel(it.level || 0) + ' · +' + it.count + '</span></div>';
+            }).join('');
+        }
+        document.getElementById('newAnalysisList').innerHTML = html || '<div style="color:#94a3b8;text-align:center;padding:20px;">暂无</div>';
+        ov.style.display = 'flex';
+    };
+    window._closeNewAnalysis = function(){ const ov = document.getElementById('newAnalysisOverlay'); if(ov) ov.style.display = 'none'; };
     // 把AI回复中复述的学生原句替换为系统纠正后的句子，保证「哦，你是说……」后面的内容与纠错块完全一致
     // 两段文字（已 strip 的字符）的 LCS 相似度，用于识别 AI 自行改写的复述
     function lcsSimilarity(a, b){
@@ -28435,6 +28357,8 @@ async function handleEndConversation(){
             .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}\u{2B50}\u{2B55}\u{231A}\u{231B}\u{23E9}-\u{23F3}\u{23F8}-\u{23FA}\u{25AA}\u{25AB}\u{25B6}\u{25C0}\u{25FB}-\u{25FE}\u{2934}\u{2935}\u{3030}\u{303D}\u{3297}\u{3299}\u{20E3}]/gu, '')
             .replace(/[\u{1FA70}-\u{1FFFD}]/gu, '')
             .replace(/\s+/g, ' ')
+            // 拉丁字母串逐个字母拼读（村BA → 村 B A、NBA → N B A），避免 TTS 按拼音连读成“ba/nba”
+            .replace(/[A-Za-z]{2,}/g, function(m){ return m.split('').join(' '); })
             .trim();
     }
     let currentSpeakingText = '';
@@ -30302,7 +30226,7 @@ async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=fa
     }
     function hideEnteringTip(){ const el = document.getElementById('enteringTip'); if(el && el.parentNode) el.parentNode.removeChild(el); }
     async function handleLogin(){ const username=document.getElementById('loginUsername').value.trim(); const password=document.getElementById('loginPassword').value.trim(); const errorEl=document.getElementById('loginError'); const btn=document.getElementById('loginBtn'); if(!username||!password){ errorEl.textContent=t('login.error_empty'); return; } showEnteringTip(); btn.disabled=true; btn.innerHTML='<span class="login-spin"></span> '+t('login.verifying'); errorEl.textContent=''; try { const users=getUsers(); const fast=hashPassword(password,username); const stored=users[username]; if(stored){ if(fast===stored){ /* new format match */ } else if(!stored.startsWith('fallback_')&&/^[0-9a-f]{64}$/.test(stored)){ const cryptoHash=await tryCryptoHash(password,username); if(cryptoHash!==stored){ hideEnteringTip(); errorEl.textContent=t('login.error_wrong'); btn.disabled=false; btn.textContent=t('login.button'); return; } } else { hideEnteringTip(); errorEl.textContent=t('login.error_wrong'); btn.disabled=false; btn.textContent=t('login.button'); return; } } else { users[username]=fast; saveUsers(users); } currentUser=username; localStorage.setItem(CURRENT_USER_STORAGE,username); updateHeaderUser(); await new Promise(function(r){ setTimeout(r, 60); }); document.getElementById('loginOverlay').classList.add('hidden'); finishInit(); hideEnteringTip(); } catch(e) { hideEnteringTip(); errorEl.textContent=t('login.error_fail'); btn.disabled=false; btn.textContent=t('login.button'); } }
-    function handleLogout(){ if(confirm(t('logout.confirm'))){ usedMap.clear(); favoriteSentences=[]; queriedItems=[]; chatHistory=[]; currentSessionClauses=[]; sessionUserMessages=[]; window._chatSessionMistakes=[]; learnPlan={}; vocabUsedMap.clear(); vocabCorrectList=[]; lastGeneratedVocabSentences.clear(); allGeneratedVocabSet.clear(); lastGeneratedSentences.clear(); lastGrammarMeta.clear(); lastGeneratedCollocations.clear(); usedPracticeStructures.clear(); wrongSentences=[]; writingEssays=[]; writingTopic=''; writingSession=null; lastWritingText=''; writingState='idle'; speakingEssays=[]; speakingSession=null; speakingState='idle'; try{ speakingResultCache.clear(); }catch(_e){} try{ updateSpeakingRecordBtn(false); }catch(_e){} try{ updateSpeakingStatus('idle'); }catch(_e){} window._learnCustomData={}; currentLearnTab=null; window._hideReadingForTask = null; readingTrack={unknownIn:{},knownIn:{},unknownOut:{},comprehension:{in:{},out:{}}}; readingSessionUnknowns=[]; readingClickedSentences=[]; currentReadingAnalyzed=false; readingHistory=[]; currentReading=null; zmsRecords=[]; zmsAttemptState={}; window._zmsWrongAttempts=[]; window._reflectionResults=[]; window._reflectionQueue=[]; window._reflectionReasons=[]; window._reflectionDoneCallback=null; window._sentenceState=null; window._sentenceMistakes=[]; vocabDimMap={}; sentenceRows=[]; wordStatusData={targetLevel:0,words:{},migrated:false}; layerErrorData={listening:{},knowledge:{},speaking:{},reading:{},writing:{},translation:{}}; window._listenErrQueue=[]; window._listenErrIndex=0; window._listenErrMode=false; window._listenErrCurrent=null; window._layerErrLayer=null; window._layerErrQueue=[]; window._layerErrIndex=0; window._layerErrCurrent=null; window._layerErrToken=0; readingAsrOn=false; readingAsrTarget=''; readingAsrRecording=false; readingAsrResult=null; readingAsrLiveText=''; readingAsrSeq=null; readingAsrSummary=null; try{ cancelReadingAsrAdvance(); }catch(_e){} try{ updateReadingAsrBtn(); }catch(_e){} try{ renderReadingAsrPanel(); }catch(_e){} try{ if(voiceIsRecording) stopTencentRecording(); }catch(e){} window._dimUpdates=[]; zmsUsedSentenceSet.clear(); writingResultCache.clear(); _chatMistakeCache.clear(); try{ localStorage.removeItem('chatMistakeCacheV1'); }catch(_e){} window._retellContext=null; retellState=null; wlSession=null; currentPracticeVocab=null; currentPracticeGrammar=null; candidateLevel=3; currentCandidates=[]; window._readingChatMsgs=[]; window._writingChatMsgs=[]; window._chatTopicContext=null; window._wsSnapshot={}; window._wsBoardFilter=null; window._wsCardTab=null; window._dictationMode=false; window._dictationOnly=false; window._dictationTestState=null; window._dictationReflectQueue=[]; window._dictationReflectDone=null; window._reviewMode=false; window._reviewQueue=null; window._learnMode=false; window._learnQueue=null; window._currentReviewItem=null; window._reviewRound=0; window._practiceRevealed=false; window._practiceFinished=false; window._pendingLearnWord=null; window._learnRound=0; window._selfPractice=false; window._practiceCanAdvance=false; const _dro=document.getElementById('dictationReflectOverlay'); if(_dro) _dro.remove(); try{ unbindDictReflectKeys(); }catch(_e){} if(practiceModal) practiceModal.style.display='none'; if(modal) modal.style.display='none'; const _wsm=document.getElementById('wordStatusModal'); if(_wsm) _wsm.style.display='none'; const _wcm=document.getElementById('wordCardModal'); if(_wcm) _wcm.style.display='none'; document.body.style.overflow=''; totalMinutes=0; currentUser=null; localStorage.removeItem(CURRENT_USER_STORAGE); const _wsFirst=document.getElementById('wsFirstTargetModal'); if(_wsFirst) _wsFirst.remove(); document.getElementById('loginOverlay').classList.remove('hidden'); document.getElementById('loginPassword').value=''; document.getElementById('loginError').textContent=''; document.getElementById('loginBtn').disabled=false; document.getElementById('loginBtn').textContent=t('login.button'); document.getElementById('chatMessages').innerHTML='<div class="message assistant-message"><div class="bubble assistant-bubble"><span id="chatGreetingText">'+t('chat.greeting')+'</span></div><div class="timestamp">'+t('chat.just_now')+'</div></div>'; updateHeaderUser(); grammarList=buildFullGrammarList(); renderLevelProgress(); updateGrammarDisplayByLevel(parseInt(grammarViewLevel.value)); renderTrackList(); renderVocabLevelProgress(); renderVocabLibrary(parseInt(document.getElementById('vocabViewLevel')?.value)||1); renderVocabTrackList(); renderQueriedBook(); renderFavoriteBook(); renderWrongSentences(); renderLearnTasks(); } }
+    function handleLogout(){ if(confirm(t('logout.confirm'))){ usedMap.clear(); favoriteSentences=[]; queriedItems=[]; chatHistory=[]; currentSessionClauses=[]; sessionUserMessages=[]; window._chatSessionMistakes=[]; learnPlan={}; vocabUsedMap.clear(); vocabCorrectList=[]; lastGeneratedVocabSentences.clear(); allGeneratedVocabSet.clear(); lastGeneratedSentences.clear(); lastGrammarMeta.clear(); lastGeneratedCollocations.clear(); usedPracticeStructures.clear(); wrongSentences=[]; writingEssays=[]; writingTopic=''; writingSession=null; lastWritingText=''; writingState='idle'; speakingEssays=[]; speakingSession=null; speakingState='idle'; try{ speakingResultCache.clear(); }catch(_e){} try{ updateSpeakingRecordBtn(false); }catch(_e){} try{ updateSpeakingStatus('idle'); }catch(_e){} window._learnCustomData={}; currentLearnTab=null; window._hideReadingForTask = null; readingTrack={unknownIn:{},knownIn:{},unknownOut:{},comprehension:{in:{},out:{}}}; readingSessionUnknowns=[]; readingClickedSentences=[]; currentReadingAnalyzed=false; readingHistory=[]; currentReading=null; zmsRecords=[]; zmsAttemptState={}; window._zmsWrongAttempts=[]; window._reflectionResults=[]; window._reflectionQueue=[]; window._reflectionReasons=[]; window._reflectionDoneCallback=null; window._sentenceState=null; window._sentenceMistakes=[]; vocabDimMap={}; sentenceRows=[]; wordStatusData={targetLevel:0,words:{},migrated:false}; layerErrorData={listening:{},knowledge:{},speaking:{},reading:{},writing:{},translation:{}}; window._listenErrQueue=[]; window._listenErrIndex=0; window._listenErrMode=false; window._listenErrCurrent=null; window._layerErrLayer=null; window._layerErrQueue=[]; window._layerErrIndex=0; window._layerErrCurrent=null; window._layerErrToken=0; try{ if(voiceIsRecording) stopTencentRecording(); }catch(e){} window._dimUpdates=[]; zmsUsedSentenceSet.clear(); writingResultCache.clear(); _chatMistakeCache.clear(); try{ localStorage.removeItem('chatMistakeCacheV1'); }catch(_e){} window._retellContext=null; retellState=null; wlSession=null; currentPracticeVocab=null; currentPracticeGrammar=null; candidateLevel=3; currentCandidates=[]; window._readingChatMsgs=[]; window._writingChatMsgs=[]; window._chatTopicContext=null; window._wsSnapshot={}; window._wsBoardFilter=null; window._wsCardTab=null; window._dictationMode=false; window._dictationOnly=false; window._dictationTestState=null; window._dictationReflectQueue=[]; window._dictationReflectDone=null; window._reviewMode=false; window._reviewQueue=null; window._learnMode=false; window._learnQueue=null; window._currentReviewItem=null; window._reviewRound=0; window._practiceRevealed=false; window._practiceFinished=false; window._pendingLearnWord=null; window._learnRound=0; window._selfPractice=false; window._practiceCanAdvance=false; const _dro=document.getElementById('dictationReflectOverlay'); if(_dro) _dro.remove(); try{ unbindDictReflectKeys(); }catch(_e){} if(practiceModal) practiceModal.style.display='none'; if(modal) modal.style.display='none'; const _wsm=document.getElementById('wordStatusModal'); if(_wsm) _wsm.style.display='none'; const _wcm=document.getElementById('wordCardModal'); if(_wcm) _wcm.style.display='none'; document.body.style.overflow=''; totalMinutes=0; currentUser=null; localStorage.removeItem(CURRENT_USER_STORAGE); const _wsFirst=document.getElementById('wsFirstTargetModal'); if(_wsFirst) _wsFirst.remove(); document.getElementById('loginOverlay').classList.remove('hidden'); document.getElementById('loginPassword').value=''; document.getElementById('loginError').textContent=''; document.getElementById('loginBtn').disabled=false; document.getElementById('loginBtn').textContent=t('login.button'); document.getElementById('chatMessages').innerHTML='<div class="message assistant-message"><div class="bubble assistant-bubble"><span id="chatGreetingText">'+t('chat.greeting')+'</span></div><div class="timestamp">'+t('chat.just_now')+'</div></div>'; updateHeaderUser(); grammarList=buildFullGrammarList(); renderLevelProgress(); updateGrammarDisplayByLevel(parseInt(grammarViewLevel.value)); renderTrackList(); renderVocabLevelProgress(); renderVocabLibrary(parseInt(document.getElementById('vocabViewLevel')?.value)||1); renderVocabTrackList(); renderQueriedBook(); renderFavoriteBook(); renderWrongSentences(); renderLearnTasks(); } }
     function switchGrammarTab(id, btn){ const tabs=btn.parentElement; tabs.querySelectorAll('.browser-tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); const card=tabs.parentElement; const content=card.querySelector('.browser-tab-content'); if(content){ content.querySelectorAll('.track-list').forEach(l=>l.style.display='none'); const target=document.getElementById(id); if(target){target.style.display=''; target.style.display='block';} } }
     function switchVocabTab(id, btn){ const tabs=btn.parentElement; tabs.querySelectorAll('.browser-tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active'); const card=tabs.parentElement; const content=card.querySelector('.browser-tab-content'); if(content){ content.querySelectorAll('.track-list').forEach(l=>l.style.display='none'); const target=document.getElementById(id); if(target){target.style.display=''; target.style.display='block';} } }
     function initTrackTabs(){}

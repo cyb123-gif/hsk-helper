@@ -378,6 +378,107 @@ function handleXhsSearch(res, q, sortNewest, kind) {
     proxyReq.end(reqSpec.body || undefined);
 }
 
+// ===== 免费新闻热榜聚合（抖音 / 微博 / B站 / 百度）：小红书接口不可用时的兜底 =====
+let newsHotCache = null; // { t, items }
+
+function serverGetText(urlStr, headers, ms){
+    return new Promise(function(resolve, reject){
+        let u;
+        try { u = new URL(urlStr); } catch (e) { return reject(e); }
+        const mod = (u.protocol === 'http:') ? http : https;
+        const req = mod.get({
+            hostname: u.hostname,
+            port: u.port || (u.protocol === 'http:' ? 80 : 443),
+            path: u.pathname + u.search,
+            headers: Object.assign({
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+                'Accept': 'application/json, text/plain, */*'
+            }, headers || {})
+        }, function(resp){
+            let body = '';
+            resp.setEncoding('utf8');
+            resp.on('data', function(c){ body += c; if (body.length > 800000) { try { req.destroy(); } catch (e) {} } });
+            resp.on('end', function(){
+                clearTimeout(timer);
+                if (resp.statusCode !== 200) return reject(new Error('HTTP ' + resp.statusCode));
+                resolve(body);
+            });
+            resp.on('error', reject);
+        });
+        const timer = setTimeout(function(){ try { req.destroy(new Error('timeout')); } catch (e) {} }, ms || 12000);
+        req.on('error', function(err){ clearTimeout(timer); reject(err); });
+    });
+}
+
+async function fetchNewsHotItems(){
+    const sources = [
+        { name: '抖音热点', get: async function(){
+            const txt = await serverGetText('https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/', null, 12000);
+            const j = JSON.parse(txt);
+            const arr = (j && j.word_list) || [];
+            return arr.map(function(x){ const w = String(x.word || '').trim(); return { title: w, url: 'https://www.douyin.com/search/' + encodeURIComponent(w), source: '抖音热点' }; }).filter(function(x){ return x.title; });
+        } },
+        { name: '微博热搜', get: async function(){
+            const txt = await serverGetText('https://weibo.com/ajax/side/hotSearch', { 'Referer': 'https://weibo.com/' }, 12000);
+            const j = JSON.parse(txt);
+            const arr = (j && j.data && j.data.realtime) || [];
+            return arr.map(function(x){ const w = String(x.word || x.note || '').trim(); return { title: w, url: 'https://s.weibo.com/weibo?q=' + encodeURIComponent(w), source: '微博热搜' }; }).filter(function(x){ return x.title; });
+        } },
+        { name: 'B站热搜', get: async function(){
+            const txt = await serverGetText('https://api.bilibili.com/x/web-interface/search/square?limit=10', null, 12000);
+            const j = JSON.parse(txt);
+            const arr = (j && j.data && j.data.trending && j.data.trending.list) || [];
+            return arr.map(function(x){ const w = String(x.keyword || x.show_name || '').trim(); return { title: w, url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(w), source: 'B站热搜' }; }).filter(function(x){ return x.title; });
+        } },
+        { name: '百度热搜', get: async function(){
+            const txt = await serverGetText('https://top.baidu.com/api/board?platform=wise&tab=realtime', null, 12000);
+            const j = JSON.parse(txt);
+            const out = [];
+            const cards = (j && j.data && j.data.cards) || [];
+            cards.forEach(function(c){
+                ((c && c.content) || []).forEach(function(seg){
+                    if (!seg) return;
+                    const list = Array.isArray(seg.content) ? seg.content : (Array.isArray(seg) ? seg : []);
+                    list.forEach(function(it){
+                        if (it && it.word) out.push({ title: String(it.word).trim(), url: String(it.url || ''), source: '百度热搜' });
+                    });
+                });
+            });
+            return out.filter(function(x){ return x.title; });
+        } }
+    ];
+    const results = await Promise.allSettled(sources.map(function(s){ return s.get(); }));
+    const items = [];
+    const seen = new Set();
+    results.forEach(function(r){
+        if (r.status !== 'fulfilled' || !Array.isArray(r.value)) return;
+        r.value.forEach(function(it){
+            if (!it || !it.title) return;
+            const k = String(it.title).slice(0, 24);
+            if (seen.has(k)) return;
+            seen.add(k);
+            items.push({ title: String(it.title).slice(0, 60), url: String(it.url || '').slice(0, 500), source: String(it.source || '热榜') });
+        });
+    });
+    return items.slice(0, 45);
+}
+
+function handleNewsHot(res){
+    if (newsHotCache && Date.now() - newsHotCache.t < 600000 && (newsHotCache.items || []).length) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ items: newsHotCache.items }));
+        return;
+    }
+    fetchNewsHotItems().then(function(items){
+        if (items.length) newsHotCache = { t: Date.now(), items: items };
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ items: items }));
+    }).catch(function(e){
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ items: (newsHotCache && newsHotCache.items) || [], error: String((e && e.message) || e) }));
+    });
+}
+
 // Groq 语音转文字代理（multipart/form-data 直接流转发）
 function handleGroqProxy(req, res) {
     if (!GROQ_API_KEY) {
@@ -693,6 +794,134 @@ function handleImageSearchProxy(req, res) {
         });
     }
     tryHost(0);
+}
+
+// ===== 图片相关性检查（豆包视觉）：服务器下载候选图 → base64 → 豆包判断与关键词是否直接相关 =====
+function guessImageMime(url, buf){
+    if (buf && buf.length >= 12) {
+        if (buf[0] === 0xFF && buf[1] === 0xD8) return 'image/jpeg';
+        if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E) return 'image/png';
+        if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) return 'image/gif';
+        if (String.fromCharCode(buf[8], buf[9], buf[10], buf[11]) === 'WEBP') return 'image/webp';
+    }
+    const lower = String(url.split('?')[0] || '').toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+}
+
+function fetchImageBuffer(urlStr, callback){
+    let parsed;
+    try { parsed = new URL(urlStr); } catch (e) { return callback(e); }
+    const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36';
+    const MAX_BYTES = 12 * 1024 * 1024;
+    let curlTried = false;
+    const tryCurl = function(){
+        if (curlTried) { callback(new Error('fetch fail')); return; }
+        curlTried = true;
+        runCurl(['-s', '-L', '--max-time', '20', '-A', UA, urlStr], { maxBuffer: 16 * 1024 * 1024, windowsHide: true, timeout: 25000, encoding: 'buffer' }, function(err, stdout){
+            if (err || !stdout || !stdout.length) { callback(err || new Error('empty')); return; }
+            if (stdout.length > MAX_BYTES) { callback(new Error('too large')); return; }
+            callback(null, stdout);
+        });
+    };
+    const go = function(u, depth){
+        if (depth <= 0) { tryCurl(); return; }
+        let p;
+        try { p = new URL(u); } catch (e) { tryCurl(); return; }
+        const mod = (p.protocol === 'https:') ? https : http;
+        const req = mod.get({
+            hostname: p.hostname,
+            port: p.port || (p.protocol === 'https:' ? 443 : 80),
+            path: p.pathname + p.search,
+            method: 'GET',
+            headers: { 'User-Agent': UA, 'Accept': 'image/*,*/*;q=0.8', 'Referer': 'https://www.bing.com/' },
+            timeout: 20000
+        }, function(resp){
+            if ([301, 302, 303, 307, 308].includes(resp.statusCode) && resp.headers.location) {
+                resp.resume();
+                let loc = String(resp.headers.location);
+                if (loc.startsWith('//')) loc = p.protocol + ':' + loc;
+                else if (loc.startsWith('/')) loc = p.protocol + '://' + p.host + loc;
+                else if (!/^https?:\/\//i.test(loc)) loc = p.protocol + '://' + p.host + '/' + loc;
+                go(loc, depth - 1);
+                return;
+            }
+            if (resp.statusCode !== 200) { resp.resume(); tryCurl(); return; }
+            const ct = String(resp.headers['content-type'] || '').toLowerCase();
+            if (ct && ct.indexOf('image/') !== 0) { resp.resume(); tryCurl(); return; }
+            const chunks = [];
+            let size = 0;
+            resp.on('data', function(c){ size += c.length; if (size > MAX_BYTES) { try { resp.destroy(); } catch (e) {} callback(new Error('too large')); return; } chunks.push(c); });
+            resp.on('end', function(){ if (!size) { tryCurl(); return; } callback(null, Buffer.concat(chunks)); });
+            resp.on('error', function(){ tryCurl(); });
+        });
+        req.on('error', function(){ tryCurl(); });
+        req.on('timeout', function(){ req.destroy(); tryCurl(); });
+    };
+    go(urlStr, 3);
+}
+
+function handleCheckImageRelevance(req, res){
+    const params = new URLSearchParams((req.url || '').split('?')[1] || '');
+    const u = (params.get('u') || '').trim();
+    const kw = (params.get('kw') || '').trim().slice(0, 80);
+    if (!/^https?:\/\//i.test(u) || !kw) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ relevant: null, error: 'bad params' }));
+        return;
+    }
+    fetchImageBuffer(u, function(err, buf){
+        if (err || !buf || !DOUBAO_CONFIG || !DOUBAO_CONFIG.key || !DOUBAO_CONFIG.model) {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ relevant: null, error: String((err && err.message) || 'doubao unavailable') }));
+            return;
+        }
+        const mime = guessImageMime(u, buf);
+        const payload = {
+            model: DOUBAO_CONFIG.model,
+            max_tokens: 16,
+            temperature: 0,
+            messages: [{ role: 'user', content: [
+                { type: 'text', text: '判断这张图片的内容是否与关键词“' + kw + '”直接相关（图片主体就是关键词代表的物品/场景/主题）。只回答 yes 或 no，不要解释。' },
+                { type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + buf.toString('base64') } }
+            ] }]
+        };
+        const outBody = JSON.stringify(payload);
+        const opts = {
+            hostname: DOUBAO_HOST, port: 443, path: DOUBAO_PATH, method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + DOUBAO_CONFIG.key, 'Content-Length': Buffer.byteLength(outBody) },
+            timeout: 60000
+        };
+        const preq = https.request(opts, function(pres){
+            let rb = '';
+            pres.setEncoding('utf8');
+            pres.on('data', function(c){ rb += c; });
+            pres.on('end', function(){
+                let relevant = null;
+                try {
+                    const d = JSON.parse(rb);
+                    const txt = String(d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '');
+                    if (/^\s*yes/i.test(txt)) relevant = true;
+                    else if (/^\s*no/i.test(txt)) relevant = false;
+                } catch (e) {}
+                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ relevant: relevant }));
+            });
+        });
+        preq.on('error', function(){
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ relevant: null, error: 'doubao error' }));
+        });
+        preq.on('timeout', function(){
+            preq.destroy();
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ relevant: null, error: 'doubao timeout' }));
+        });
+        preq.write(outBody);
+        preq.end();
+    });
 }
 
 // 图片字节代理（/reading-image?u=...）：由服务器代为下载图片，规避原图防盗链/热链限制
@@ -1584,6 +1813,12 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // 图片相关性检查（豆包视觉）：判断候选图片与关键词是否匹配
+    if (req.url.startsWith('/check-image-relevance?')) {
+        handleCheckImageRelevance(req, res);
+        return;
+    }
+
     // 图片字节代理：服务器代为下载图片，规避原图防盗链
     if (req.url.startsWith('/reading-image?')) {
         handleReadingImageProxy(req, res);
@@ -1683,6 +1918,12 @@ const server = http.createServer((req, res) => {
         const HOT_QUERIES = ['最近', '分享', '今天', '攻略'];
         const hotQ = HOT_QUERIES[Math.floor(Date.now() / 86400000) % HOT_QUERIES.length];
         handleXhsSearch(res, hotQ, true, 'hot');
+        return;
+    }
+
+    // 免费新闻热榜聚合：抖音 / 微博 / B站 / 百度（小红书接口欠费/不可用时的兜底）
+    if (req.url === '/news-hot' && req.method === 'GET') {
+        handleNewsHot(res);
         return;
     }
 
