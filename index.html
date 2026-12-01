@@ -24042,9 +24042,9 @@ ${corrRuleCtx}
     function grammarSegWithPos(text){
         return segTokensWithPos(text).map(function(t){ return t.word + '(' + t.tag + ')'; }).join(' / ');
     }
-    // ===== 腾讯云词法分析试点：给语法匹配提供更准的词性参考 =====
-    const tencentPosCache = new Map();
-    function mapTencentPosToLegend(pos){
+    // ===== 词法分析试点：北语分词 + THULAC 词性标注，给语法匹配提供更准的参考 =====
+    const machinePosCache = new Map();
+    function mapMachinePosToLegend(pos){
         const p = String(pos || '');
         if(/^n/.test(p)) return 'N';
         if(/^v/.test(p)) return 'V';
@@ -24064,22 +24064,22 @@ ${corrRuleCtx}
         if(/^w/.test(p)) return 'Part';
         return '?';
     }
-    async function tencentPosTokens(text){
+    async function machinePosTokens(text){
         const key = String(text || '').slice(0, 200);
         if(!key || !/[一-鿿]/.test(key)) return null;
-        if(tencentPosCache.has(key)) return tencentPosCache.get(key);
+        if(machinePosCache.has(key)) return machinePosCache.get(key);
         let out = null;
         try{
             const resp = await fetch('/pos-tag', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: key }), signal: aiFetchSignal(null, 12000) });
             if(resp.ok){
                 const d = await resp.json();
                 if(d && Array.isArray(d.tokens) && d.tokens.length){
-                    out = d.tokens.map(function(t){ return { w: String(t.w || ''), pos: mapTencentPosToLegend(t.pos), rawPos: String(t.pos || '') }; });
+                    out = d.tokens.map(function(t){ return { w: String(t.w || ''), pos: mapMachinePosToLegend(t.pos), rawPos: String(t.pos || '') }; });
                 }
             }
         }catch(e){}
-        tencentPosCache.set(key, out);
-        if(tencentPosCache.size > 400) tencentPosCache.clear();
+        machinePosCache.set(key, out);
+        if(machinePosCache.size > 400) machinePosCache.clear();
         return out;
     }
     // 无固定字规则的结构检测器：对纯占位符规则（离合词/动量/时量补语/数量重叠/连动/存现/比较句），
@@ -24244,8 +24244,8 @@ function validatePracticeSentence(pattern, sentence){ const groups=extractPatter
         const ruleLines=[]; const ruleSeen=new Set();
         for(const block of sentenceBlocks){ for(const c of block.candidates){ const ruleKey=c.level+':'+c.pattern; if(ruleSeen.has(ruleKey)) continue; ruleSeen.add(ruleKey); const rm=RULE_MAPS[c.level]; if(!rm) continue; const r=rm.get(c.pattern); if(!r) continue; const bits=[]; if(r.f) bits.push('功能：'+String(r.f).slice(0,60)); if(r.q) bits.push('结构式：'+String(r.q).slice(0,60)); if(r.r) bits.push('限制：'+String(r.r).slice(0,140)); if(r.pos) bits.push('正例：'+String(r.pos).slice(0,60)); if(r.neg) bits.push('反例：'+String(r.neg).slice(0,60)); ruleLines.push('• HSK'+c.level+' '+r.s+'（'+bits.join('；')+'）'); } }
         const ruleTable=ruleLines.length?('【规则明细表 - 本次候选中出现过的规则，逐条对照】\n'+ruleLines.join('\n')):'';
-        let blocksText=''; for(const block of sentenceBlocks){ blocksText+=`【句子】${block.sentence}\n【分词与词性参考（词性来自本地词典，仅供参考，可能不准）】${block.seg}\n${block.tcPos?('【机器词性标注（jieba 独立标注器，优先参考，但以语义为准）】'+block.tcPos+'\n'):''}【候选语法（仅${block.candidates.length}条，必须从这里匹配）】\n${block.candidates.map(g=>g.pattern+'(HSK'+g.level+')').join('\n')}\n\n`; }
-        const prompt=`你是中文语法匹配专家。以下每个句子已经给出了【分词与词性参考】和【候选语法】列表——候选语法已按分词边界过滤；词性参考来自本地词典，可能不准，必须结合上下文自己核对。若句子还提供了【机器词性标注】，它是独立标注器（jieba）的结果，优先参考；本地词典与它冲突时，结合上下文语义判断哪个更符合实际。你要做的是：检查语法结构的占位符词性是否真的匹配，并且固定汉字必须与分词边界对齐。\n
+        let blocksText=''; for(const block of sentenceBlocks){ blocksText+=`【句子】${block.sentence}\n【分词与词性参考（北语分词优先，词性来自本地词典，仅供参考）】${block.seg}\n${block.tcPos?('【机器词性标注（THULAC 独立标注器，优先参考，但以语义为准）】'+block.tcPos+'\n'):''}【候选语法（仅${block.candidates.length}条，必须从这里匹配）】\n${block.candidates.map(g=>g.pattern+'(HSK'+g.level+')').join('\n')}\n\n`; }
+        const prompt=`你是中文语法匹配专家。以下每个句子已经给出了【分词与词性参考】和【候选语法】列表——候选语法已按分词边界过滤；词性参考来自本地词典，可能不准，必须结合上下文自己核对。若句子还提供了【机器词性标注】，它是独立标注器（THULAC）的结果，优先参考；本地词典与它冲突时，结合上下文语义判断哪个更符合实际。你要做的是：检查语法结构的占位符词性是否真的匹配，并且固定汉字必须与分词边界对齐。\n
 ${ruleTable}
 ${ruleTable?`【规则明细表用法 - 匹配候选语法时必读】\n- 表中每条语法给出：功能（该语法在句中承担的成分）、限制（必须同时满足的约束）、正例（符合该规则的用法）、反例（不符合该规则的用法，通常属于同族其他规则）。部分规则还有【结构式】：这是该语法的机器可读词性模式，符号含义同下方【词性符号】，句子中对应位置的词性必须与结构式一致才能匹配（有【机器词性标注】时优先用它核对，但语义明显冲突时以语义为准）。\n- 候选语法除了要通过固定汉字/词性/语序/分词边界检查，还必须逐条对照该语法的【限制】：任何一条限制不满足 → 不能匹配。\n- 【功能】必须与句子中该语法实际承担的成分一致。\n- 句子的用法与【反例】同类 → 绝不能匹配该规则；应改判同族其他规则，或判为不匹配。\n- 【正例优先级】正例是人工确认的标准用法，优先级最高：句子中出现了与某条规则【正例】同构的片段时，必须匹配该规则；即使本地词性标注看似不符或限制文字与正例有出入（标注可能不准），也以正例为准。\n`:''}【词性符号 - 统一英文缩写】
 N=名词, V=动词, Adj=形容词, Adv=副词, Prep=介词, Pron=代词(同Pronoun), Num=数词(同Number), MW=量词(同Measure), Conj=连词, Part=助词(的/地/得/了/着/过/吗/吧/呢/啊), Place=地点, Time=时间, O=宾语, S=主语/句子(同Sentence), Complement=补语
@@ -24359,12 +24359,20 @@ sentence 必须逐字照抄输入【句子】的原文（句末标点可有可�
             }
         }
         if(sentenceBlocks.length===0) return [];
-        // 试点：用机器词性标注（jieba）给 AI 提供更准的词性参考（拿不到也不影响原流程）
+        // 试点：语法分析用「北语分词 + THULAC 词性」给 AI 提供更准的参考（拿不到也不影响原流程）
         try{
             await Promise.all(sentenceBlocks.map(async function(b){
                 try{
-                    const toks = await tencentPosTokens(b.sentence);
+                    const toks = await machinePosTokens(b.sentence);
                     if(toks && toks.length) b.tcPos = toks.map(function(t){ return t.w + '(' + t.pos + ')'; }).join(' / ');
+                }catch(e){}
+                try{
+                    // 北语在线分词：拿到就用它替换本地分词行（分词边界更贴合 HSK 教学词表）
+                    const bt = await fetchBlcuTokens(b.sentence);
+                    if(bt && bt.length){
+                        const hanzi = bt.filter(function(t){ return t && t.word && /[\u4e00-\u9fff]/.test(t.word[0]); });
+                        if(hanzi.length) b.seg = hanzi.map(function(t){ return t.word + '(' + segTokenTag(b.sentence, t) + ')'; }).join(' / ');
+                    }
                 }catch(e){}
             }));
         }catch(e){}

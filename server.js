@@ -1184,25 +1184,67 @@ function tencentTtsOnce(keys, text, voiceType, speed, lang, cb) {
     proxyReq.end();
 }
 
-// 词法分析（分词 + 词性标注）：@node-rs/jieba（离线、免费，预编译二进制无需编译工具链）
-let jiebaTagger = null;
-try {
-    const jiebaMod = require('@node-rs/jieba');
-    const jiebaDict = require('@node-rs/jieba/dict');
-    if (jiebaMod && jiebaMod.Jieba && jiebaDict && jiebaDict.dict) {
-        jiebaTagger = jiebaMod.Jieba.withDict(jiebaDict.dict);
-        console.log('[PosTag] @node-rs/jieba 词法分析模块已加载');
+// 词法分析（分词 + 词性标注）：THULAC 常驻 Python 进程（pip install thulac）
+// 协议：stdin 每行 {"id":n,"text":"..."}，stdout 每行 {"id":n,"tokens":[{"w":词,"pos":词性}]}
+let posWorker = null;
+let posWorkerSeq = 0;
+const posWorkerQueue = new Map();
+function ensurePosWorker() {
+    if (posWorker) return posWorker;
+    const pyCmd = (process.platform === 'win32') ? 'python' : 'python3';
+    try {
+        const cp = require('child_process');
+        posWorker = cp.spawn(pyCmd, [path.join(__dirname, 'pos_worker.py')], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }) });
+        let buf = '';
+        posWorker.stdout.on('data', function(chunk){
+            buf += chunk.toString('utf8');
+            let idx;
+            while ((idx = buf.indexOf('\n')) !== -1) {
+                const line = buf.slice(0, idx).trim();
+                buf = buf.slice(idx + 1);
+                if (!line) continue;
+                try {
+                    const msg = JSON.parse(line);
+                    const cb = posWorkerQueue.get(msg.id);
+                    if (cb) { posWorkerQueue.delete(msg.id); cb(msg.error ? new Error(msg.error) : null, msg.tokens || []); }
+                } catch (e) { /* 忽略 "Model loaded succeed" 等非 JSON 行 */ }
+            }
+        });
+        posWorker.stderr.on('data', function(){});
+        posWorker.on('error', function(){ posWorker = null; });
+        posWorker.on('exit', function(){ posWorker = null; });
+        console.log('[PosTag] THULAC 词性标注常驻进程已启动（' + pyCmd + ' pos_worker.py）');
+    } catch (e) {
+        posWorker = null;
+        console.log('[PosTag] 无法启动 THULAC：请先 pip install thulac（Ubuntu: sudo pip3 install thulac）');
     }
-} catch (e) {
-    console.log('[PosTag] 未安装 @node-rs/jieba，词法分析不可用（npm install @node-rs/jieba）');
+    return posWorker;
 }
 
 function posTagText(text, cb) {
-    if (!jiebaTagger) { cb(new Error('服务器未安装 @node-rs/jieba 词法分析模块')); return; }
+    const worker = ensurePosWorker();
+    if (!worker || !worker.stdin || !worker.stdin.writable) {
+        cb(new Error('THULAC 词法分析不可用（请安装 Python + pip install thulac）'));
+        return;
+    }
+    const id = ++posWorkerSeq;
+    const timer = setTimeout(function(){
+        if (posWorkerQueue.has(id)) {
+            posWorkerQueue.delete(id);
+            cb(new Error('THULAC 词法分析超时'));
+        }
+    }, 20000);
+    posWorkerQueue.set(id, function(err, tokens){
+        clearTimeout(timer);
+        cb(err, tokens);
+    });
     try {
-        const tags = jiebaTagger.tag(String(text || ''));
-        cb(null, tags.map(function(t){ return { w: String(t.word || ''), pos: String(t.tag || ''), start: 0, len: String(t.word || '').length }; }));
-    } catch (e) { cb(e); }
+        worker.stdin.write(JSON.stringify({ id: id, text: text }) + '\n');
+    } catch (e) {
+        clearTimeout(timer);
+        posWorkerQueue.delete(id);
+        cb(e);
+    }
 }
 
 // 长文本分片合成，拼接为一段 mp3。cb(err, mp3Buffer)
@@ -1826,7 +1868,7 @@ function handleTencentTtsKeyedProxy(req, res) {
     });
 }
 
-// ===== 词法分析代理（jieba）：POST {text} → {tokens:[{w,pos,start,len}]} =====
+// ===== 词法分析代理（THULAC）：POST {text} → {tokens:[{w,pos,start,len}]} =====
 function handlePosTag(req, res) {
     let body = '';
     req.on('data', chunk => { body += chunk; if (body.length > 100000) req.destroy(); });

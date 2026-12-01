@@ -33,6 +33,10 @@ sudo git pull origin master
 echo "===== 3.5/6 安装服务器依赖 ====="
 sudo npm install --omit=dev
 
+echo "===== 3.6/6 安装 THULAC 词性标注（Python3 + pip）====="
+sudo apt-get install -y python3 python3-pip
+sudo pip3 install thulac --break-system-packages 2>/dev/null || sudo pip3 install thulac
+
 echo "===== 4/6 填写密钥（只需要这一次，存在服务器上） ====="
 printf "请粘贴 DeepSeek API Key 后回车: "
 read -r DEEPSEEK_KEY
