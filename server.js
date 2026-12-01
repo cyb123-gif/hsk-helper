@@ -1184,6 +1184,27 @@ function tencentTtsOnce(keys, text, voiceType, speed, lang, cb) {
     proxyReq.end();
 }
 
+// 词法分析（分词 + 词性标注）：@node-rs/jieba（离线、免费，预编译二进制无需编译工具链）
+let jiebaTagger = null;
+try {
+    const jiebaMod = require('@node-rs/jieba');
+    const jiebaDict = require('@node-rs/jieba/dict');
+    if (jiebaMod && jiebaMod.Jieba && jiebaDict && jiebaDict.dict) {
+        jiebaTagger = jiebaMod.Jieba.withDict(jiebaDict.dict);
+        console.log('[PosTag] @node-rs/jieba 词法分析模块已加载');
+    }
+} catch (e) {
+    console.log('[PosTag] 未安装 @node-rs/jieba，词法分析不可用（npm install @node-rs/jieba）');
+}
+
+function posTagText(text, cb) {
+    if (!jiebaTagger) { cb(new Error('服务器未安装 @node-rs/jieba 词法分析模块')); return; }
+    try {
+        const tags = jiebaTagger.tag(String(text || ''));
+        cb(null, tags.map(function(t){ return { w: String(t.word || ''), pos: String(t.tag || ''), start: 0, len: String(t.word || '').length }; }));
+    } catch (e) { cb(e); }
+}
+
 // 长文本分片合成，拼接为一段 mp3。cb(err, mp3Buffer)
 function tencentTtsMulti(keys, text, voiceType, speed, lang, cb) {
     const chunks = splitTtsText(text);
@@ -1805,6 +1826,31 @@ function handleTencentTtsKeyedProxy(req, res) {
     });
 }
 
+// ===== 词法分析代理（jieba）：POST {text} → {tokens:[{w,pos,start,len}]} =====
+function handlePosTag(req, res) {
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 100000) req.destroy(); });
+    req.on('end', () => {
+        let parsed = {};
+        try { parsed = JSON.parse(body || '{}'); } catch (e) {}
+        const text = String(parsed.text || '').trim().slice(0, 2000);
+        if (!text) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ error: '缺少 text 参数' }));
+            return;
+        }
+        posTagText(text, (err, tokens) => {
+            if (err) {
+                res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+                res.end(JSON.stringify({ tokens: [], error: String(err.message || err) }));
+                return;
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({ tokens }));
+        });
+    });
+}
+
 // ========== HTTP 服务器 ==========
 const server = http.createServer((req, res) => {
     // 图片搜索代理
@@ -1816,6 +1862,12 @@ const server = http.createServer((req, res) => {
     // 图片相关性检查（豆包视觉）：判断候选图片与关键词是否匹配
     if (req.url.startsWith('/check-image-relevance?')) {
         handleCheckImageRelevance(req, res);
+        return;
+    }
+
+    // 腾讯云词法分析（分词 + 词性标注）
+    if (req.url === '/pos-tag' && req.method === 'POST') {
+        handlePosTag(req, res);
         return;
     }
 
