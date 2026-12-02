@@ -17338,7 +17338,7 @@ const HSK2_VOCAB = [
         const mustWords = customWordsRaw ? customWordsRaw.split(/[\s,，、;；]+/).map(w => w.trim()).filter(w => w && !isIllegalReadingTopic(w)).slice(0, 10) : [];
         // 必须二选一：填写了自定义话题，或已经点选了「最新话题」；都没有就提示用户先选话题
         const topicObj = customTopic ? null : (readingFreshTopic || null);
-        if(!topicObj){
+        if(!customTopic && !topicObj){
             resetReadingGenerateUI();
             showToast('⚠️ 请先点「🌐 最新话题」选择一个话题，或填写「✍️ 自定义话题」，再生成文章');
             return;
