@@ -1293,15 +1293,14 @@
                 <div class="dictation-upload-row">
                     <span id="listenExtTopicLabel" style="font-weight:700;color:#7b1fa2;font-size:0.82rem;white-space:nowrap;">📌 想听的内容 / 提问：</span>
                     <input type="text" id="listenExtTopicInput" placeholder="✍️ 输入想听的内容或直接提问，如：我想听一个关于熊猫的故事 / 怎么在餐厅点餐？" autocomplete="off" style="flex:1.6;min-width:220px;padding:6px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;">
-                    <select id="listenExtTopicSelect" style="display:none;" title="留空想听内容时，可以从这里选一个话题" style="padding:4px 8px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;background:white;max-width:180px;"></select>
-                    <button id="listenExtFreshBtn" title="联网获取今天的最新话题" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🌐 最新话题</button>
+                    <button id="extListenPasteToggleBtn" title="粘贴课文或对话，生成录音逐句播放" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🎙️ 生成录音</button>
                 </div>
                 <div class="dictation-upload-row">
                     <span id="listenExtWordsLabel" style="font-weight:700;color:#0f766e;font-size:0.82rem;">🔑 提示词：</span>
                     <input type="text" id="listenExtWordsInput" placeholder="输入必须出现在文章里的词语，用空格或逗号分开" autocomplete="off" style="flex:1;min-width:200px;padding:6px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;">
                     <button id="dictationGenBtn" class="dictation-btn" style="background:linear-gradient(135deg,#7b1fa2,#4a148c);color:#fff;border:none;padding:8px 18px;border-radius:16px;cursor:pointer;font-size:0.85rem;">✨ AI 生成听力文章</button>
                 </div>
-                <div class="dictation-upload-row" style="align-items:flex-start;display:none;">
+                <div class="dictation-upload-row" id="extPasteRow" style="align-items:flex-start;display:none;">
                     <label id="extPasteLabel" style="font-weight:700;color:#c0392b;font-size:0.82rem;white-space:nowrap;padding-top:6px;">📋 粘贴文本：</label>
                     <textarea id="extPasteInput" placeholder="粘贴中文课文或对话，点「AI 生成录音」逐句朗读（文本不显示，只听不读）…" autocomplete="off" style="flex:1;min-height:56px;padding:8px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.85rem;resize:vertical;background:#fff;font-family:inherit;"></textarea>
                     <button id="extPasteGenBtn" class="dictation-btn" style="background:linear-gradient(135deg,#c0392b,#7b241c);color:#fff;border:none;padding:8px 18px;border-radius:16px;cursor:pointer;font-size:0.85rem;white-space:nowrap;">🎙️ AI 生成录音</button>
@@ -14376,7 +14375,7 @@ const HSK2_VOCAB = [
     const I18N_NEW20 = {
         'Chinese': {
             'lib.sort_level':'按 HSK 等级', 'lib.sort_count':'按使用次数', 'lib.sort_time':'按最近使用',
-            'ext.start':'▶ 开始', 'ext.restart':'🔁 重新开始', 'ext.finished':'✅ 已听完一遍', 'ext.starting':'⏳ 正在准备语音…', 'ext.no_replay':'🔒 点 Restart 可以重新从头听',
+            'ext.start':'▶ 开始', 'ext.restart':'🔁 重新开始', 'ext.finished':'✅ 已听完一遍', 'ext.starting':'⏳ 正在准备语音…', 'ext.no_replay':'🔒 点 Restart 可以重新从头听', 'ext.gen_recording':'🎙️ 生成录音',
             'ext.pron_title':'👂 你听清楚了这篇文章的多少发音？',
             'ext.pron_q':'不看文本，只凭耳朵回忆：刚才的读音你听清楚了多少？（问的是发音听得清不清楚，不是听懂没听懂）',
             'ext.pron_none':'😵 几乎没听清', 'ext.pron_little':'🙁 只听清一点', 'ext.pron_part':'😐 听清了一半左右', 'ext.pron_most':'🙂 大部分听清了', 'ext.pron_all':'😄 全部听清了',
@@ -14384,7 +14383,7 @@ const HSK2_VOCAB = [
         },
         'English': {
             'lib.sort_level':'By HSK level', 'lib.sort_count':'By usage count', 'lib.sort_time':'By last used',
-            'ext.start':'▶ Start', 'ext.restart':'🔁 Restart', 'ext.finished':'✅ Listened once', 'ext.starting':'⏳ Preparing audio…', 'ext.no_replay':'🔒 Tap Restart to listen again from the beginning',
+            'ext.start':'▶ Start', 'ext.restart':'🔁 Restart', 'ext.finished':'✅ Listened once', 'ext.starting':'⏳ Preparing audio…', 'ext.no_replay':'🔒 Tap Restart to listen again from the beginning', 'ext.gen_recording':'🎙️ Generate Recording',
             'ext.pron_title':'👂 How much of the pronunciation did you hear clearly?',
             'ext.pron_q':'Without looking at the text, just by ear: how much of the pronunciation could you hear clearly? (This is about hearing the sounds clearly, not about understanding the meaning.)',
             'ext.pron_none':'😵 Almost none', 'ext.pron_little':'🙁 Only a little', 'ext.pron_part':'😐 About half', 'ext.pron_most':'🙂 Most of it', 'ext.pron_all':'😄 All of it',
@@ -14392,7 +14391,7 @@ const HSK2_VOCAB = [
         },
         'Japanese': {
             'lib.sort_level':'HSKレベル順', 'lib.sort_count':'使用回数順', 'lib.sort_time':'最近使った順',
-            'ext.start':'▶ 開始', 'ext.restart':'🔁 リスタート', 'ext.finished':'✅ 1回聞き終わり', 'ext.starting':'⏳ 音声を準備中…', 'ext.no_replay':'🔒 リスタートでもう一度最初から聞けます',
+            'ext.start':'▶ 開始', 'ext.restart':'🔁 リスタート', 'ext.finished':'✅ 1回聞き終わり', 'ext.starting':'⏳ 音声を準備中…', 'ext.no_replay':'🔒 リスタートでもう一度最初から聞けます', 'ext.gen_recording':'🎙️ 録音を生成',
             'ext.pron_title':'👂 この文章の発音をどのくらい聞き取れましたか？',
             'ext.pron_q':'テキストを見ずに、耳だけで：発音がどのくらいはっきり聞こえましたか？（意味が分かったかではなく、音が聞き取れたかどうかです）',
             'ext.pron_none':'😵 ほとんど聞き取れない', 'ext.pron_little':'🙁 少しだけ聞き取れた', 'ext.pron_part':'😐 半分くらい聞き取れた', 'ext.pron_most':'🙂 ほとんど聞き取れた', 'ext.pron_all':'😄 全部聞き取れた',
@@ -14400,7 +14399,7 @@ const HSK2_VOCAB = [
         },
         'Korean': {
             'lib.sort_level':'HSK 급수순', 'lib.sort_count':'사용 횟수순', 'lib.sort_time':'최근 사용순',
-            'ext.start':'▶ 시작', 'ext.restart':'🔁 다시 시작', 'ext.finished':'✅ 한 번 다 들음', 'ext.starting':'⏳ 음성 준비 중…', 'ext.no_replay':'🔒 다시 시작을 눌러 처음부터 다시 들을 수 있어요',
+            'ext.start':'▶ 시작', 'ext.restart':'🔁 다시 시작', 'ext.finished':'✅ 한 번 다 들음', 'ext.starting':'⏳ 음성 준비 중…', 'ext.no_replay':'🔒 다시 시작을 눌러 처음부터 다시 들을 수 있어요', 'ext.gen_recording':'🎙️ 녹음 생성',
             'ext.pron_title':'👂 이 글의 발음을 얼마나 또렷하게 들었나요?',
             'ext.pron_q':'텍스트를 보지 않고 귀로만: 발음이 얼마나 또렷하게 들렸나요?（뜻을 이해했는지가 아니라 소리가 또렷하게 들렸는지를 묻는 질문입니다）',
             'ext.pron_none':'😵 거의 못 들음', 'ext.pron_little':'🙁 조금만 들림', 'ext.pron_part':'😐 절반쯤 들림', 'ext.pron_most':'🙂 대부분 들림', 'ext.pron_all':'😄 전부 또렷하게 들림',
@@ -14408,7 +14407,7 @@ const HSK2_VOCAB = [
         },
         'French': {
             'lib.sort_level':'Par niveau HSK', 'lib.sort_count':'Par nombre d\'utilisations', 'lib.sort_time':'Par dernière utilisation',
-            'ext.start':'▶ Démarrer', 'ext.restart':'🔁 Recommencer', 'ext.finished':'✅ Écouté une fois', 'ext.starting':'⏳ Préparation de l\'audio…', 'ext.no_replay':'🔒 Recommencer pour réécouter depuis le début',
+            'ext.start':'▶ Démarrer', 'ext.restart':'🔁 Recommencer', 'ext.finished':'✅ Écouté une fois', 'ext.starting':'⏳ Préparation de l\'audio…', 'ext.no_replay':'🔒 Recommencer pour réécouter depuis le début', 'ext.gen_recording':'🎙️ Générer l\'enregistrement',
             'ext.pron_title':'👂 Combien de la prononciation avez-vous entendue clairement ?',
             'ext.pron_q':'Sans regarder le texte, juste à l\'oreille : quelle part de la prononciation avez-vous entendue clairement ? (Il s\'agit d\'entendre clairement les sons, pas de comprendre le sens.)',
             'ext.pron_none':'😵 Presque rien', 'ext.pron_little':'🙁 Un peu seulement', 'ext.pron_part':'😐 Environ la moitié', 'ext.pron_most':'🙂 La plupart', 'ext.pron_all':'😄 Tout',
@@ -14416,7 +14415,7 @@ const HSK2_VOCAB = [
         },
         'German': {
             'lib.sort_level':'Nach HSK-Stufe', 'lib.sort_count':'Nach Nutzungshäufigkeit', 'lib.sort_time':'Zuletzt verwendet',
-            'ext.start':'▶ Start', 'ext.restart':'🔁 Neustart', 'ext.finished':'✅ Einmal gehört', 'ext.starting':'⏳ Audio wird vorbereitet…', 'ext.no_replay':'🔒 Neustart, um von vorn zu hören',
+            'ext.start':'▶ Start', 'ext.restart':'🔁 Neustart', 'ext.finished':'✅ Einmal gehört', 'ext.starting':'⏳ Audio wird vorbereitet…', 'ext.no_replay':'🔒 Neustart, um von vorn zu hören', 'ext.gen_recording':'🎙️ Aufnahme erstellen',
             'ext.pron_title':'👂 Wie viel von der Aussprache hast du klar gehört?',
             'ext.pron_q':'Ohne auf den Text zu schauen, nur mit dem Ohr: Wie viel von der Aussprache konntest du klar hören? (Es geht um deutlich hörbare Laute, nicht um das Verstehen der Bedeutung.)',
             'ext.pron_none':'😵 Fast nichts', 'ext.pron_little':'🙁 Nur ein bisschen', 'ext.pron_part':'😐 Ungefähr die Hälfte', 'ext.pron_most':'🙂 Das meiste', 'ext.pron_all':'😄 Alles',
@@ -14424,7 +14423,7 @@ const HSK2_VOCAB = [
         },
         'Spanish': {
             'lib.sort_level':'Por nivel HSK', 'lib.sort_count':'Por usos', 'lib.sort_time':'Usado recientemente',
-            'ext.start':'▶ Iniciar', 'ext.restart':'🔁 Reiniciar', 'ext.finished':'✅ Escuchado una vez', 'ext.starting':'⏳ Preparando audio…', 'ext.no_replay':'🔒 Reiniciar para volver a escuchar desde el principio',
+            'ext.start':'▶ Iniciar', 'ext.restart':'🔁 Reiniciar', 'ext.finished':'✅ Escuchado una vez', 'ext.starting':'⏳ Preparando audio…', 'ext.no_replay':'🔒 Reiniciar para volver a escuchar desde el principio', 'ext.gen_recording':'🎙️ Generar grabación',
             'ext.pron_title':'👂 ¿Cuánta pronunciación oíste con claridad?',
             'ext.pron_q':'Sin mirar el texto, solo con el oído: ¿cuánta pronunciación pudiste oír con claridad? (Se trata de oír claramente los sonidos, no de entender el significado.)',
             'ext.pron_none':'😵 Casi nada', 'ext.pron_little':'🙁 Solo un poco', 'ext.pron_part':'😐 Como la mitad', 'ext.pron_most':'🙂 La mayoría', 'ext.pron_all':'😄 Todo',
@@ -14432,7 +14431,7 @@ const HSK2_VOCAB = [
         },
         'Russian': {
             'lib.sort_level':'По уровню HSK', 'lib.sort_count':'По числу использований', 'lib.sort_time':'По времени использования',
-            'ext.start':'▶ Начать', 'ext.restart':'🔁 Заново', 'ext.finished':'✅ Прослушано один раз', 'ext.starting':'⏳ Готовлю аудио…', 'ext.no_replay':'🔁 Заново — прослушать с начала',
+            'ext.start':'▶ Начать', 'ext.restart':'🔁 Заново', 'ext.finished':'✅ Прослушано один раз', 'ext.starting':'⏳ Готовлю аудио…', 'ext.no_replay':'🔁 Заново — прослушать с начала', 'ext.gen_recording':'🎙️ Создать запись',
             'ext.pron_title':'👂 Сколько произношения вы расслышали чётко?',
             'ext.pron_q':'Не глядя в текст, только на слух: сколько произношения вы расслышали чётко? (Речь о том, насколько чётко слышны звуки, а не о понимании смысла.)',
             'ext.pron_none':'😵 Почти ничего', 'ext.pron_little':'🙁 Совсем немного', 'ext.pron_part':'😐 Примерно половину', 'ext.pron_most':'🙂 Большую часть', 'ext.pron_all':'😄 Всё',
@@ -14440,7 +14439,7 @@ const HSK2_VOCAB = [
         },
         'Thai': {
             'lib.sort_level':'ตามระดับ HSK', 'lib.sort_count':'ตามจำนวนครั้งที่ใช้', 'lib.sort_time':'ใช้ล่าสุด',
-            'ext.start':'▶ เริ่ม', 'ext.restart':'🔁 เริ่มใหม่', 'ext.finished':'✅ ฟังครบหนึ่งรอบแล้ว', 'ext.starting':'⏳ กำลังเตรียมเสียง…', 'ext.no_replay':'🔒 กดเริ่มใหม่เพื่อฟังตั้งแต่ต้นอีกครั้ง',
+            'ext.start':'▶ เริ่ม', 'ext.restart':'🔁 เริ่มใหม่', 'ext.finished':'✅ ฟังครบหนึ่งรอบแล้ว', 'ext.starting':'⏳ กำลังเตรียมเสียง…', 'ext.no_replay':'🔒 กดเริ่มใหม่เพื่อฟังตั้งแต่ต้นอีกครั้ง', 'ext.gen_recording':'🎙️ สร้างเสียง',
             'ext.pron_title':'👂 คุณฟังการออกเสียงของบทความนี้ชัดแค่ไหน?',
             'ext.pron_q':'ไม่ดูข้อความ ใช้หูอย่างเดียว: คุณฟังการออกเสียงได้ชัดเจนแค่ไหน?（ถามว่าเสียงชัดเจนไหม ไม่ได้ถามว่าเข้าใจความหมายไหม）',
             'ext.pron_none':'😵 แทบไม่ได้ยิน', 'ext.pron_little':'🙁 ได้ยินนิดเดียว', 'ext.pron_part':'😐 ได้ยินประมาณครึ่งหนึ่ง', 'ext.pron_most':'🙂 ได้ยินเกือบทั้งหมด', 'ext.pron_all':'😄 ได้ยินชัดทั้งหมด',
@@ -14448,7 +14447,7 @@ const HSK2_VOCAB = [
         },
         'Italian': {
             'lib.sort_level':'Per livello HSK', 'lib.sort_count':'Per numero di usi', 'lib.sort_time':'Usato di recente',
-            'ext.start':'▶ Avvia', 'ext.restart':'🔁 Ricomincia', 'ext.finished':'✅ Ascoltato una volta', 'ext.starting':'⏳ Preparo l\'audio…', 'ext.no_replay':'🔒 Ricomincia per riascoltare dall\'inizio',
+            'ext.start':'▶ Avvia', 'ext.restart':'🔁 Ricomincia', 'ext.finished':'✅ Ascoltato una volta', 'ext.starting':'⏳ Preparo l\'audio…', 'ext.no_replay':'🔒 Ricomincia per riascoltare dall\'inizio', 'ext.gen_recording':'🎙️ Genera registrazione',
             'ext.pron_title':'👂 Quanta pronuncia hai sentito chiaramente?',
             'ext.pron_q':'Senza guardare il testo, solo a orecchio: quanta pronuncia sei riuscito a sentire chiaramente? (Si tratta di sentire chiaramente i suoni, non di capire il significato.)',
             'ext.pron_none':'😵 Quasi niente', 'ext.pron_little':'🙁 Solo un po\'', 'ext.pron_part':'😐 Circa la metà', 'ext.pron_most':'🙂 La maggior parte', 'ext.pron_all':'😄 Tutto',
@@ -14456,7 +14455,7 @@ const HSK2_VOCAB = [
         },
         'Vietnamese': {
             'lib.sort_level':'Theo cấp HSK', 'lib.sort_count':'Theo số lần dùng', 'lib.sort_time':'Dùng gần đây nhất',
-            'ext.start':'▶ Bắt đầu', 'ext.restart':'🔁 Bắt đầu lại', 'ext.finished':'✅ Đã nghe một lần', 'ext.starting':'⏳ Đang chuẩn bị âm thanh…', 'ext.no_replay':'🔒 Bấm bắt đầu lại để nghe lại từ đầu',
+            'ext.start':'▶ Bắt đầu', 'ext.restart':'🔁 Bắt đầu lại', 'ext.finished':'✅ Đã nghe một lần', 'ext.starting':'⏳ Đang chuẩn bị âm thanh…', 'ext.no_replay':'🔒 Bấm bắt đầu lại để nghe lại từ đầu', 'ext.gen_recording':'🎙️ Tạo bản ghi âm',
             'ext.pron_title':'👂 Bạn nghe rõ được bao nhiêu phần phát âm của bài này?',
             'ext.pron_q':'Không nhìn văn bản, chỉ dùng tai: bạn nghe rõ được bao nhiêu phần phát âm? (Hỏi về việc nghe rõ âm thanh, không phải hiểu nghĩa.)',
             'ext.pron_none':'😵 Gần như không rõ', 'ext.pron_little':'🙁 Chỉ rõ một ít', 'ext.pron_part':'😐 Rõ khoảng một nửa', 'ext.pron_most':'🙂 Rõ phần lớn', 'ext.pron_all':'😄 Rõ toàn bộ',
@@ -14464,7 +14463,7 @@ const HSK2_VOCAB = [
         },
         'Indonesian': {
             'lib.sort_level':'Berdasarkan level HSK', 'lib.sort_count':'Berdasarkan jumlah pakai', 'lib.sort_time':'Terakhir dipakai',
-            'ext.start':'▶ Mulai', 'ext.restart':'🔁 Mulai ulang', 'ext.finished':'✅ Sudah didengar sekali', 'ext.starting':'⏳ Menyiapkan audio…', 'ext.no_replay':'🔒 Tekan mulai ulang untuk mendengar lagi dari awal',
+            'ext.start':'▶ Mulai', 'ext.restart':'🔁 Mulai ulang', 'ext.finished':'✅ Sudah didengar sekali', 'ext.starting':'⏳ Menyiapkan audio…', 'ext.no_replay':'🔒 Tekan mulai ulang untuk mendengar lagi dari awal', 'ext.gen_recording':'🎙️ Buat Rekaman',
             'ext.pron_title':'👂 Berapa banyak pelafalan yang terdengar jelas?',
             'ext.pron_q':'Tanpa melihat teks, hanya dengan telinga: berapa banyak pelafalan yang bisa terdengar jelas? (Ini tentang kejelasan bunyi, bukan memahami arti.)',
             'ext.pron_none':'😵 Hampir tidak jelas', 'ext.pron_little':'🙁 Hanya sedikit', 'ext.pron_part':'😐 Sekitar setengah', 'ext.pron_most':'🙂 Sebagian besar', 'ext.pron_all':'😄 Semua jelas',
@@ -14472,7 +14471,7 @@ const HSK2_VOCAB = [
         },
         'Slovak': {
             'lib.sort_level':'Podľa úrovne HSK', 'lib.sort_count':'Podľa počtu použití', 'lib.sort_time':'Naposledy použité',
-            'ext.start':'▶ Štart', 'ext.restart':'🔁 Reštart', 'ext.finished':'✅ Vypočuté raz', 'ext.starting':'⏳ Pripravujem zvuk…', 'ext.no_replay':'🔒 Reštart pre počúvanie od začiatku',
+            'ext.start':'▶ Štart', 'ext.restart':'🔁 Reštart', 'ext.finished':'✅ Vypočuté raz', 'ext.starting':'⏳ Pripravujem zvuk…', 'ext.no_replay':'🔒 Reštart pre počúvanie od začiatku', 'ext.gen_recording':'🎙️ Generovať nahrávku',
             'ext.pron_title':'👂 Koľko výslovnosti si počul(a) jasne?',
             'ext.pron_q':'Bez pozerania na text, len ušami: koľko výslovnosti si počul(a) jasne? (Ide o jasné počutie zvukov, nie o porozumenie významu.)',
             'ext.pron_none':'😵 Takmer nič', 'ext.pron_little':'🙁 Len trochu', 'ext.pron_part':'😐 Asi polovicu', 'ext.pron_most':'🙂 Väčšinu', 'ext.pron_all':'😄 Všetko',
@@ -15154,7 +15153,6 @@ const HSK2_VOCAB = [
         const rcwl = document.getElementById('readingCustomWordsLabel'); if(rcwl) rcwl.textContent = t('reading.custom_words');
         const rcwi = document.getElementById('readingWordsInput'); if(rcwi) rcwi.placeholder = t('reading.custom_words_ph');
         if (document.getElementById('readingTopicSelect')) renderReadingTopicSelect();
-        if (document.getElementById('listenExtTopicSelect') && typeof renderExtTopicSelect === 'function') renderExtTopicSelect();
         const _ldt3 = document.getElementById('listenDictTabBtn'); if(_ldt3) _ldt3.textContent = t('lt.tab_dict');
         const _lwt3 = document.getElementById('listenWriteTabBtn'); if(_lwt3) _lwt3.textContent = t('lt.tab_ext');
         const _let3l = document.getElementById('listenErrorTabLabel'); if(_let3l) _let3l.textContent = t('lt.tab_err');
@@ -15165,7 +15163,7 @@ const HSK2_VOCAB = [
         const _extVoice3 = document.getElementById('dictationVoiceLabel'); if(_extVoice3) _extVoice3.textContent = t('ext.voice_label');
         const _extLvl3 = document.getElementById('dictationGenLevelLabel'); if(_extLvl3) _extLvl3.textContent = t('ext.level_label');
         const _extTLabel3 = document.getElementById('listenExtTopicLabel'); if(_extTLabel3) _extTLabel3.textContent = t('ext.topic_label');
-        const _extFresh3 = document.getElementById('listenExtFreshBtn'); if(_extFresh3) _extFresh3.textContent = t('ext.fresh_btn');
+        const _extRec3 = document.getElementById('extListenPasteToggleBtn'); if(_extRec3) _extRec3.textContent = t('ext.gen_recording');
         const _extTopicPh3 = document.getElementById('listenExtTopicInput'); if(_extTopicPh3) _extTopicPh3.placeholder = t('ext.custom_ph');
         const _extWLabel3 = document.getElementById('listenExtWordsLabel'); if(_extWLabel3) _extWLabel3.textContent = t('ext.words_label');
         const _extWPh3 = document.getElementById('listenExtWordsInput'); if(_extWPh3) _extWPh3.placeholder = t('ext.words_ph');
@@ -15498,7 +15496,6 @@ const HSK2_VOCAB = [
         const secs = { dict: document.getElementById('listenDictSection'), write: document.getElementById('listenWriteSection'), error: document.getElementById('listenErrorSection') };
         for(const k of Object.keys(tabs)){ if(tabs[k]) tabs[k].classList.toggle('active', k === name); if(secs[k]) secs[k].style.display = (k === name) ? '' : 'none'; }
         if(name === 'error'){ try{ if(typeof renderListenErrorBook === 'function') renderListenErrorBook(); }catch(e){} }
-        if(name === 'write'){ try{ if(typeof renderExtTopicSelect === 'function') renderExtTopicSelect(); }catch(e){} }
         else { try{ if(typeof extListenStop === 'function') extListenStop(); }catch(e){} }
         window._modeSubTabs.listen = name;
     }
@@ -16857,25 +16854,6 @@ const HSK2_VOCAB = [
         extListenUpdateButtons();
         extPlayUnit(0);
     }
-    function renderExtTopicSelect(){
-        const sel = document.getElementById('listenExtTopicSelect');
-        if(!sel) return;
-        const saved = (currentUser && localStorage.getItem('HSK_EXT_TOPIC_' + currentUser)) || 'football';
-        let html = '';
-        if(readingFreshTopic){
-            html += '<option value="fresh_0"' + ('fresh_0' === saved ? ' selected' : '') + '>🌐 ' + escapeHtml(readingFreshTopic.label || readingFreshTopic.v) + '</option>';
-        }
-        for(const tp of READING_TOPICS){
-            html += '<option value="' + tp.v + '"' + (tp.v === saved ? ' selected' : '') + '>' + t(tp.labelKey) + '</option>';
-        }
-        sel.innerHTML = html;
-    }
-    function getExtListenTopic(){
-        const sel = document.getElementById('listenExtTopicSelect');
-        const v = sel ? sel.value : 'football';
-        if(String(v).startsWith('fresh_') && readingFreshTopic) return readingFreshTopic;
-        return READING_TOPICS.find(function(x){ return x.v === v; }) || READING_TOPICS[0];
-    }
     async function generateExtListeningArticle(){
         const apiKey = currentApiKey();
         if(!apiKey){ alert(t('api_key_required')); return; }
@@ -16899,14 +16877,9 @@ const HSK2_VOCAB = [
         const _oldRw = rWordsInput ? rWordsInput.value : '';
         let topicForReading = userInput;
         if(!topicForReading){
+            // 没输入话题：阅读面板刚选了热榜话题就直接沿用，否则用默认话题（football）
             try{
-                const tp = getExtListenTopic();
-                if (tp && String(tp.v || '').startsWith('fresh_')) {
-                    // 最新话题：不写进自定义话题框，让阅读生成器直接使用 readingFreshTopic（保留中文话题名、小红书提示词和扣题校验）
-                    topicForReading = '';
-                } else {
-                    topicForReading = tp && tp.label ? tp.label : '';
-                }
+                topicForReading = (readingFreshTopic && readingFreshTopic.label) ? '' : ((READING_TOPICS[0] && READING_TOPICS[0].label) || '');
             }catch(e){ topicForReading = ''; }
         }
         if(rTopicInput) rTopicInput.value = topicForReading;
@@ -17038,11 +17011,16 @@ const HSK2_VOCAB = [
     const _extPasteBtn = document.getElementById('extPasteGenBtn');
     if(_extPasteBtn) _extPasteBtn.onclick = generateExtListeningFromPasted;
     if(_dgb) _dgb.onclick = generateExtListeningArticle;
-    try{ renderExtTopicSelect(); }catch(e){}
-    const _extTopicSel = document.getElementById('listenExtTopicSelect');
-    if(_extTopicSel) _extTopicSel.onchange = function(){ try{ if(currentUser) localStorage.setItem('HSK_EXT_TOPIC_' + currentUser, _extTopicSel.value); }catch(e){} };
-    const _extFreshBtn = document.getElementById('listenExtFreshBtn');
-    if(_extFreshBtn) _extFreshBtn.onclick = function(){ fetchFreshReadingTopics(); };
+    // 「生成录音」：显示/收起「粘贴文本 → AI 生成录音」行，替代原来的「最新话题」
+    const _extPasteToggle = document.getElementById('extListenPasteToggleBtn');
+    if(_extPasteToggle) _extPasteToggle.onclick = function(){
+        const row = document.getElementById('extPasteRow');
+        const ta = document.getElementById('extPasteInput');
+        if(!row) return;
+        const show = (row.style.display === 'none' || row.style.display === '');
+        row.style.display = show ? '' : 'none';
+        if(show && ta){ ta.focus(); }
+    };
     // 控制按钮：Start（开始/暂停/继续）+ Restart（从头重听）
     const _extSb = dictationEl('extListenStartBtn');
     if(_extSb) _extSb.onclick = function(){ extListenPlay(); };
@@ -17479,7 +17457,6 @@ const HSK2_VOCAB = [
         const _extCustomInput = document.getElementById('listenExtTopicInput');
         if(_extCustomInput) _extCustomInput.value = '';
         try{ renderReadingTopicSelect(); const _sel = document.getElementById('readingTopicSelect'); if(_sel) _sel.value = 'fresh_0'; }catch(e){}
-        try{ renderExtTopicSelect(); const _esel = document.getElementById('listenExtTopicSelect'); if(_esel) _esel.value = 'fresh_0'; }catch(e){}
         updateHotChipSelected();
         showToast('✅ 已选择话题：' + _t);
     }
