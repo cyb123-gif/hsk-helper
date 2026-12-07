@@ -631,6 +631,8 @@
         /* 听力练习填空：目标词横线加宽（放拼音音节），其他横线变灰、不用填 */
         .practice-input-box input.hl-target { min-width: 3.4em; font-size: 18px; }
         .practice-input-box input.hl-skip { border-bottom-color: #cbd5e1; background: #f8fafc; color: #94a3b8; }
+        /* 听打：录音播放时横线下方随录音移动的光标 */
+        .practice-input-box input.dict-play-cursor { border-bottom-color: #0ea5e9; background: #e0f2fe; }
         /* 听打录音模式：标不懂 → 录音输入 → AI检查 */
         .dict-voice-toolbar { margin: 2px 0 14px; text-align: center; }
         .dict-voice-hint { display: inline-block; background: #fff7ed; border: 1.5px solid #fdba74; color: #b45309; border-radius: 14px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; line-height: 1.6; max-width: 640px; }
@@ -14804,7 +14806,7 @@ const HSK2_VOCAB = [
             'rderr.explain_btn':'📖 Translate', 'rderr.translation':'🌐 Meaning: ', 'rderr.translating':'⏳ Translating…', 'rderr.fail':'⚠️ Translation failed, please retry',
             'rderr.del':'✕ Delete', 'rderr.clear':'🗑️ Clear', 'rderr.clear_confirm':'Clear the whole Reading Book?', 'rderr.cleared':'✅ Reading Book cleared',
             'toast.report_auto_uploaded':'✅ Learning data auto-uploaded — the teacher can download it from the /reports page',
-            'dict_test.not_heard':"C. Didn't catch it"
+            'dict_test.not_heard':"C. Didn't understand"
         },
         'Japanese': {
             'lt.hint_play_once':'▶ まず「再生開始」を押して文を聞きます（「もう一度聞く」で繰り返し再生可）。聞き取れなかった場所に「わからない」をマークし、エンターで答えと母語の意味を見ます', 'lt.hint_record':'🎤 今「文を録音」を押して、聞いた文を言ってください',
@@ -16554,6 +16556,44 @@ const HSK2_VOCAB = [
         }
         return chunks.filter(function(c){ return /[一-鿿]/.test(c); });
     }
+    // 带权分词：标点符号不生成横线（不显示），但要计入朗读时长——
+    // 逗号/句号处的停顿归到前一个词上，让光标和读到的词对齐，不快不慢。
+    function extWordChunksWithWeights(raw){
+        const src = String(raw || '').trim();
+        const out = { chunks: [], weights: [], charStarts: [], charEnds: [] };
+        if(!src) return out;
+        let toks = [];
+        try{ toks = segmentForGrammar(src); }catch(e){ toks = []; }
+        if(!toks || !toks.length){
+            toks = src.split('').map(function(c, i){ return { word: c, start: i, end: i + 1 }; });
+        }
+        let pendingPunct = 0;
+        for(const t of toks){
+            if(!t || !t.word) continue;
+            const w = String(t.word);
+            const hanLen = w.replace(/[^\u4e00-\u9fff]/g, '').length;
+            if(!hanLen){
+                // 标点：不生成横线，停顿权重加到前一个词上
+                const pw = /[，、；：]/.test(w) ? 1.5 : (/[。！？!?]/.test(w) ? 2.6 : 0.8);
+                if(out.weights.length){ out.weights[out.weights.length - 1] += pw; out.charEnds[out.charEnds.length - 1] = Math.max(t.end || 0, out.charEnds[out.charEnds.length - 1] || 0); }
+                else { pendingPunct += pw; }
+                continue;
+            }
+            if(w.length === 1 && EXT_FUNCTION_SUFFIX.has(w) && out.chunks.length){
+                out.chunks[out.chunks.length - 1] += w;
+                out.weights[out.weights.length - 1] += hanLen;
+                out.charEnds[out.charEnds.length - 1] = Math.max(t.end || 0, out.charEnds[out.charEnds.length - 1] || 0);
+                continue;
+            }
+            out.chunks.push(w);
+            out.weights.push(hanLen + pendingPunct);
+            out.charStarts.push(t.start != null ? t.start : 0);
+            out.charEnds.push(t.end != null ? t.end : 0);
+            pendingPunct = 0;
+        }
+        if(pendingPunct && out.weights.length){ out.weights[out.weights.length - 1] += pendingPunct; }
+        return out;
+    }
     function extListenVoiceMode(){ const sel = dictationEl('dictationVoiceSelect'); return sel ? sel.value : 'female'; }
     function extListenIsDialog(){ const m = extListenVoiceMode(); return m === 'dialog-f' || m === 'dialog-m'; }
     function extListenTurns(st){ st = st || extListeningState; if(!st) return []; return (st.turns && st.turns.length) ? st.turns : (st.sentences || []); }
@@ -16573,12 +16613,16 @@ const HSK2_VOCAB = [
         let gStart = 0;
         for(let ti = 0; ti < turns.length; ti++){
             const raw = String(turns[ti] || '');
-            const chunks = extBuildWordChunks(raw);
+            const wc = extWordChunksWithWeights(raw);
+            const chunks = wc.chunks;
             if(!chunks.length) continue;
-            const u = { turnIdx: ti, text: raw, chunks: chunks, voice: extListenVoicePrefFor(ti), url: null, blobPromise: null, browserOnly: false, cum: [], globalStart: gStart, totalChars: 0 };
-            const lens = chunks.map(function(c){ const n = c.replace(/[^\u4e00-\u9fff]/g, '').length || 0.5; u.totalChars += n; return n; });
+            const u = { turnIdx: ti, text: raw, chunks: chunks, voice: extListenVoicePrefFor(ti), url: null, blobPromise: null, browserOnly: false, cum: [], charStarts: wc.charStarts, charEnds: wc.charEnds, globalStart: gStart, totalChars: 0 };
+            // 标点不显示横线，但停顿权重计入时间：光标和读到的词对齐
+            let totW = 0;
+            for(const w of wc.weights) totW += w;
             let acc = 0;
-            u.cum = lens.map(function(n){ acc += n; return acc / (u.totalChars || 1); });
+            u.cum = wc.weights.map(function(w){ acc += w; return acc / (totW || 1); });
+            u.totalChars = chunks.reduce(function(n, c){ return n + c.replace(/[^\u4e00-\u9fff]/g, '').length; }, 0);
             gStart += chunks.length;
             units.push(u);
         }
@@ -16591,13 +16635,9 @@ const HSK2_VOCAB = [
     function extRenderChunkTrack(st){
         const el = dictationEl('extChunkTrack');
         if(!el) return;
-        if(!st || !st.trackChunks || !st.trackChunks.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
-        let html = '';
-        for(let i = 0; i < st.trackChunks.length; i++){
-            html += '<span class="ext-chunk' + (st.activeChunk === i ? ' active' : '') + '" data-g="' + i + '"><span class="ext-chunk-caret">▾</span>' + escapeHtml(st.trackChunks[i].text) + '</span>';
-        }
-        el.innerHTML = html;
-        el.style.display = 'flex';
+        // 泛听不显示横线：纯听（文本隐藏，听完才能看文章）
+        el.style.display = 'none';
+        el.innerHTML = '';
     }
     function extSetActiveChunk(i){
         const st = extListeningState;
@@ -16767,10 +16807,15 @@ const HSK2_VOCAB = [
                 if(myToken !== extSessionToken) return;
                 st._brHasBoundary = true;
                 const absChar = startChar + (charIndex || 0);
-                const lens = u.chunks.map(function(c){ return c.replace(/[^\u4e00-\u9fff]/g, '').length || 0.5; });
-                let acc = 0, k = 0;
-                for(; k < lens.length; k++){ acc += lens[k]; if(absChar < acc) break; }
-                if(k >= lens.length) k = lens.length - 1;
+                // 按字位置定位横线（标点不占横线，charStarts 是词在原文里的位置）
+                let k = u.chunks.length - 1;
+                if(u.charStarts && u.charStarts.length){
+                    for(let ck = 0; ck < u.chunks.length; ck++){
+                        const stPos = u.charStarts[ck];
+                        if(stPos != null && absChar < stPos){ k = Math.max(0, ck - 1); break; }
+                        k = ck;
+                    }
+                }
                 extSetActiveChunk(u.globalStart + k);
                 st.browserChar = absChar;
             });
@@ -29787,7 +29832,7 @@ function renderPractice(exerciseData) {
                     + '<button class="practice-btn" id="practiceResetBtn">' + t('practice.reset') + '</button>'
                     + '<button class="practice-btn speak-btn" id="practiceSpeakBtn">' + t('practice.speak') + '</button>' + hiddenAdvanceBtns;
             }
-            html = revealHtml + dictVoiceHtml + '<div class="practice-input-container" id="practiceInputContainer"></div>' + '<div class="practice-feedback" id="practiceFeedback"></div><div class="practice-compare" id="practiceCompare" style="display:none;"></div><div style="text-align:center;">' + simpleActionBtns + '</div>';
+            html = revealHtml + dictVoiceHtml + (listenTest ? '<div class="practice-input-container" id="practiceInputContainer" style="display:none;"></div>' : '<div class="practice-input-container" id="practiceInputContainer"></div>') + '<div class="practice-feedback" id="practiceFeedback"></div><div class="practice-compare" id="practiceCompare" style="display:none;"></div><div style="text-align:center;">' + simpleActionBtns + '</div>';
         } else {
             html = headerHtml + revealHtml + dictVoiceHtml + '<div class="practice-english-sentence">' + escapeHtml(english) + hintHtml + '</div><div class="practice-input-container" id="practiceInputContainer"></div><div class="practice-feedback" id="practiceFeedback"></div><div class="practice-compare" id="practiceCompare" style="display:none;"></div><div style="text-align:center;"><button class="practice-btn" id="practiceCheckBtn">' + t('practice.check') + '</button><button class="practice-btn" id="practiceResetBtn">' + t('practice.reset') + '</button><button class="practice-btn" id="practiceNextBtn">' + t('practice.next') + '</button><button class="practice-btn speak-btn" id="practiceSpeakBtn">' + t('practice.speak') + '</button>' + examBtns + '</div>';
         }
@@ -29883,8 +29928,7 @@ function renderPractice(exerciseData) {
                     else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); if (input.value !== '') { input.value = ''; input.classList.remove('completed', 'correct', 'incorrect'); } else if (i > 0) { inputBoxes[i - 1].value = ''; inputBoxes[i - 1].classList.remove('completed', 'correct', 'incorrect'); inputBoxes[i - 1].focus(); } }
                     else if (e.key === 'Enter') {
                         e.preventDefault(); e.stopPropagation();
-                        if (listenTest) { handleDictTestPinyinSubmit(); }
-                        else if (window._practiceCanAdvance) {
+                        if (window._practiceCanAdvance) {
                             window._practiceCanAdvance = false;
                             const _nxd = document.getElementById('practiceNextBtn');
                             if (_nxd) _nxd.click();
@@ -30027,7 +30071,24 @@ function renderPractice(exerciseData) {
             window._dictFillResults = [];
             for(const _inp of inputBoxes){ if(_inp.classList.contains('hl-target')){ try{ _inp.focus(); }catch(e){} break; } }
         };
-        if(listenTest){ setupDictTestFill(); }
+        // 听打/改错练习：录音播放时，横线下方有光标随录音移动
+        let _dictPlayCursorTimer = null;
+        const stopDictPlayCursor = function(){
+            if(_dictPlayCursorTimer){ clearInterval(_dictPlayCursorTimer); _dictPlayCursorTimer = null; }
+            inputBoxes.forEach(function(inp){ inp.classList.remove('dict-play-cursor'); });
+        };
+        if(window._dictationMode && !listenTest){
+            const _perChar = 0.30 / Math.max(0.6, Math.min(1.5, parseFloat(String((typeof speechRateValue !== 'undefined') ? speechRateValue : 1))));
+            let _lastSpeakStart = 0;
+            _dictPlayCursorTimer = setInterval(function(){
+                const speaking = !!practiceIsSpeaking;
+                if(speaking && !_lastSpeakStart){ _lastSpeakStart = Date.now(); }
+                if(!speaking){ if(_lastSpeakStart){ stopDictPlayCursor(); _lastSpeakStart = 0; } return; }
+                const elapsed = (Date.now() - _lastSpeakStart) / 1000;
+                const idx = Math.max(0, Math.min(inputBoxes.length - 1, Math.floor(elapsed / _perChar)));
+                inputBoxes.forEach(function(inp, k){ inp.classList.toggle('dict-play-cursor', k === idx); });
+            }, 120);
+        }
         // Test-mode: collocation audio (short gap) + reveal toggle；听打句子界面只播整句
         // 听力练习模式不自动播放：必须由用户点「▶ 开始播放」（只能听一次）
         if (listenTest) {
@@ -30057,55 +30118,8 @@ function renderPractice(exerciseData) {
         
         let practiceChecked = false;
         let _thisRoundCounted = false;
-        // 听力练习：回车/确认 → 校验目标词拼音 → 自动进入选择题（AI 念问题 + A/B/C 选项）
-        function handleDictTestPinyinSubmit(){
-            if(!listenTest) return;
-            if(!window._testPlayedOnce){ showToast(t('lt.hint_play_once')); return; }
-            if(window._dictFillDone) return;
-            const groups = [];
-            for(let i = 0; i < inputBoxes.length;){
-                if(inputBoxes[i].classList.contains('hl-target')){
-                    let j = i;
-                    while(j < inputBoxes.length && inputBoxes[j].classList.contains('hl-target')) j++;
-                    const word = effChars.slice(i, j).join('');
-                    const userSyls = [];
-                    for(let k = i; k < j; k++){ const v = String(inputBoxes[k].value || '').trim(); if(v) userSyls.push(v); }
-                    groups.push({ start: i, len: j - i, word: word, user: userSyls.join(' ') });
-                    i = j;
-                } else i++;
-            }
-            if(!groups.length) return;
-            const chk = document.getElementById('practiceCheckBtn');
-            if(chk){ chk.disabled = true; chk.textContent = '⏳'; }
-            Promise.all(groups.map(function(g){
-                return getWordPinyin(g.word).then(function(py){ return { g: g, py: py || '' }; }).catch(function(){ return { g: g, py: '' }; });
-            })).then(function(list){
-                const results = [];
-                list.forEach(function(item){
-                    const g = item.g;
-                    const syls = String(item.py || '').trim().split(/\s+/).filter(Boolean);
-                    let ok = true;
-                    for(let k = 0; k < g.len; k++){
-                        const inp = inputBoxes[g.start + k];
-                        if(!inp) continue;
-                        const u = String(inp.value || '').trim();
-                        const c = syls[k] || '';
-                        const isOk = !!(c && normalizePinyinNoTone(u) === normalizePinyinNoTone(c));
-                        if(!isOk) ok = false;
-                        inp.classList.remove('correct', 'incorrect');
-                        inp.classList.add(isOk ? 'correct' : 'incorrect');
-                    }
-                    results.push({ word: g.word, pinyin: item.py, user: g.user, ok: ok });
-                });
-                window._dictFillResults = results;
-                window._dictFillDone = true;
-                // 回车后：开始现在的选择理解题（AI 念问题 + 显示选项）
-                const qb = document.getElementById('dictQuestionBtn');
-                if(qb){ setTimeout(function(){ qb.click(); }, 450); }
-            });
-        }
+        // 听力练习：听录音 → AI 问问题（选择题）→ 选完显示音节答案与选择
         const runPracticeCheck = function () {
-            if(listenTest){ handleDictTestPinyinSubmit(); return; }
             if (practiceChecked) return;
             if (window._dictationMode && !listenTest && !window._dictRecorded) { showToast(t('dv.toast_no_record')); return; }
             if (listenTest && !window._testPlayedOnce) { showToast(t('lt.hint_play_once')); return; }
@@ -30114,7 +30128,7 @@ function renderPractice(exerciseData) {
             if(window._dictationMode){ try{ recordDictationGrammar(chineseRaw); }catch(e){} }
             var allCorrect = true;
             var userTyped = '';
-            inputBoxes.forEach(function (inp) {
+            inputBoxes.forEach(function (inp, bi) {
                 var user = inp.value.trim();
                 var correct = inp.dataset.correct;
                 userTyped += (userTyped ? '' : '') + user;
@@ -30123,6 +30137,13 @@ function renderPractice(exerciseData) {
                 var isUnknown = !!(window._dictationMode && inp.dataset.unknown === '1');
                 if (isUnknown) { inp.classList.add('incorrect', 'unknown-wrong'); inp.classList.remove('correct'); allCorrect = false; }
                 else if (listenTest) { inp.classList.add('correct'); inp.classList.remove('incorrect'); }
+                else if (window._dictationMode) {
+                    // 听打先打拼音（不是汉字）：按音节比对，声调可省略
+                    const _pyC = (bi < effPinyins.length) ? effPinyins[bi] : '';
+                    const _pyOk = !!(user && _pyC && normalizePinyinNoTone(user) === normalizePinyinNoTone(_pyC));
+                    if (_pyOk) { inp.classList.add('correct'); inp.classList.remove('incorrect'); }
+                    else { inp.classList.add('incorrect'); inp.classList.remove('correct'); allCorrect = false; }
+                }
                 else if (user === correct) { inp.classList.add('correct'); inp.classList.remove('incorrect'); }
                 else { inp.classList.add('incorrect'); inp.classList.remove('correct'); allCorrect = false; }
             });
@@ -30421,7 +30442,7 @@ function renderPractice(exerciseData) {
             if (_playOnce && listenTest) { _playOnce.disabled = false; _playOnce.textContent = t('lt.btn_play_once'); }
             if (listenTest) { window._testPlayedOnce = false; window._dictTestMarkDone = false; }
             const _chkBtn = document.getElementById('practiceCheckBtn'); if (_chkBtn && window._dictationMode) { _chkBtn.disabled = true; if (listenTest) _chkBtn.style.display = 'none'; }
-            if (listenTest) { window._dictFillDone = false; window._dictFillResults = []; if (typeof setupDictTestFill === 'function') setupDictTestFill(); }
+            if (typeof stopDictPlayCursor === 'function') stopDictPlayCursor();
             const _asrRes = document.getElementById('dictAsrResult'); if (_asrRes) { _asrRes.style.display = 'none'; _asrRes.innerHTML = ''; }
             const _pcReset = document.getElementById('practiceCompare'); if (_pcReset) { _pcReset.style.display = 'none'; _pcReset.innerHTML = ''; }
             if (window._dictationMode) { try{ updateDictRecordBtn(); }catch(e){} try{ updateDictVoiceHint(); }catch(e){} }
@@ -30559,6 +30580,23 @@ function renderPractice(exerciseData) {
                 }
             }
             if (fb) fb.innerHTML = _fbHead + escapeHtml(correctText) + (m.explain ? '<div style="margin-top:4px;">💡 ' + escapeHtml(m.explain) + '</div>' : '') + (_sentenceHtml ? '<div style="margin-top:8px;font-size:0.88rem;color:#475569;">📖 例句：' + _sentenceHtml + '</div>' : '') + _sumHtml;
+            // 听力练习没有听打：直接给出目标词的音节答案
+            if (listenTest && !_fillRes.length && fb) {
+                const _tws = [];
+                if (exerciseData.isVocab) { const _tw0 = String(exerciseData.grammarPattern || '').replace('词汇: ', '').trim(); if(_tw0) _tws.push(_tw0); }
+                if (window._listenErrCurrent && window._listenErrCurrent.word) _tws.push(String(window._listenErrCurrent.word));
+                if (_tws.length) {
+                    const _sumEl = document.createElement('div');
+                    _sumEl.style.cssText = 'margin-top:8px;';
+                    _sumEl.innerHTML = '<div style="font-weight:700;color:#1e2b5e;">' + escapeHtml(t('ext.sum_title')) + '</div>';
+                    fb.appendChild(_sumEl);
+                    Promise.all(_tws.map(function(w){ return getWordPinyin(w).then(function(p){ return { w: w, p: p || '' }; }).catch(function(){ return { w: w, p: '' }; }); })).then(function(list){
+                        for(const r of list){
+                            _sumEl.innerHTML += '<div style="display:flex;gap:8px;align-items:center;margin-top:4px;font-size:0.9rem;"><b style="color:#1e2b5e;">' + escapeHtml(r.w) + '</b><span style="color:#1565c0;font-weight:600;">' + escapeHtml(r.p || '—') + '</span></div>';
+                        }
+                    });
+                }
+            }
             const _retryC = document.getElementById('dictRetryBtn');
             if (_retryC) _retryC.style.display = correct ? 'none' : '';
             const _optBtns = document.querySelectorAll('#dictTestOptions .dict-test-opt');
