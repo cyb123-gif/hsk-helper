@@ -628,6 +628,9 @@
         /* 听打逐字输入框：目标词/错词的横线标红 */
         .practice-input-box input.hl-target { border-bottom-color: #e74c3c; }
         .practice-input-box input.hl-target:focus { border-bottom-color: #e74c3c; }
+        /* 听力练习填空：目标词横线加宽（放拼音音节），其他横线变灰、不用填 */
+        .practice-input-box input.hl-target { min-width: 3.4em; font-size: 18px; }
+        .practice-input-box input.hl-skip { border-bottom-color: #cbd5e1; background: #f8fafc; color: #94a3b8; }
         /* 听打录音模式：标不懂 → 录音输入 → AI检查 */
         .dict-voice-toolbar { margin: 2px 0 14px; text-align: center; }
         .dict-voice-hint { display: inline-block; background: #fff7ed; border: 1.5px solid #fdba74; color: #b45309; border-radius: 14px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; line-height: 1.6; max-width: 640px; }
@@ -1293,17 +1296,11 @@
                 <div class="dictation-upload-row">
                     <span id="listenExtTopicLabel" style="font-weight:700;color:#7b1fa2;font-size:0.82rem;white-space:nowrap;">📌 想听的内容 / 提问：</span>
                     <input type="text" id="listenExtTopicInput" placeholder="✍️ 输入想听的内容或直接提问，如：我想听一个关于熊猫的故事 / 怎么在餐厅点餐？" autocomplete="off" style="flex:1.6;min-width:220px;padding:6px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;">
-                    <button id="extListenPasteToggleBtn" title="粘贴课文或对话，生成录音逐句播放" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🎙️ 生成录音</button>
+                    <button id="extListenPasteToggleBtn" title="AI 生成听力文章并转成录音" style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;white-space:nowrap;">🎙️ 生成录音</button>
                 </div>
                 <div class="dictation-upload-row">
                     <span id="listenExtWordsLabel" style="font-weight:700;color:#0f766e;font-size:0.82rem;">🔑 提示词：</span>
                     <input type="text" id="listenExtWordsInput" placeholder="输入必须出现在文章里的词语，用空格或逗号分开" autocomplete="off" style="flex:1;min-width:200px;padding:6px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.82rem;">
-                    <button id="dictationGenBtn" class="dictation-btn" style="background:linear-gradient(135deg,#7b1fa2,#4a148c);color:#fff;border:none;padding:8px 18px;border-radius:16px;cursor:pointer;font-size:0.85rem;">✨ AI 生成听力文章</button>
-                </div>
-                <div class="dictation-upload-row" id="extPasteRow" style="align-items:flex-start;display:none;">
-                    <label id="extPasteLabel" style="font-weight:700;color:#c0392b;font-size:0.82rem;white-space:nowrap;padding-top:6px;">📋 粘贴文本：</label>
-                    <textarea id="extPasteInput" placeholder="粘贴中文课文或对话，点「AI 生成录音」逐句朗读（文本不显示，只听不读）…" autocomplete="off" style="flex:1;min-height:56px;padding:8px 10px;border-radius:12px;border:1.5px solid #d0dae8;font-size:0.85rem;resize:vertical;background:#fff;font-family:inherit;"></textarea>
-                    <button id="extPasteGenBtn" class="dictation-btn" style="background:linear-gradient(135deg,#c0392b,#7b241c);color:#fff;border:none;padding:8px 18px;border-radius:16px;cursor:pointer;font-size:0.85rem;white-space:nowrap;">🎙️ AI 生成录音</button>
                 </div>
                 <textarea class="dictation-textarea" id="dictationTextInput" style="display:none;"></textarea>
             </div>
@@ -16745,10 +16742,7 @@ const HSK2_VOCAB = [
             st.phase = 'done';
             st.started = true;
             extListenUpdateButtons();
-            // AI 生成的文章：先做「听录音填目标词拼音」，回车后进入理解选择题；
-            // 粘贴录音没有目标词，直接进入理解选择题。
-            if(st.type === 'ai' && st.fillTargets && st.fillTargets.length){ try{ extStartFillExercise(); }catch(e){ try{ extAskPronunciation(); }catch(e2){} } }
-            else { try{ extAskPronunciation(); }catch(e){} }
+            try{ extAskPronunciation(); }catch(e){}
             return;
         }
         // 提前预取后几句音频，句子之间不停顿
@@ -16914,7 +16908,7 @@ const HSK2_VOCAB = [
         if(rTopicInput) rTopicInput.value = topicForReading;
         if(rWordsInput) rWordsInput.value = mustAll.join(' ');
         window._extListenRequest = { level: level, userInput: userInput, errWords: errWords.slice(0, 6), mustAll: mustAll.slice(0, 10) };
-        const genBtn = document.getElementById('dictationGenBtn');
+        const genBtn = document.getElementById('extListenPasteToggleBtn');
         const status = dictationEl('dictationAudioStatus');
         if(status) status.textContent = t('ext.gen_writing');
         if(genBtn){ genBtn.disabled = true; genBtn.textContent = t('ext.gen_ing'); }
@@ -16929,21 +16923,12 @@ const HSK2_VOCAB = [
             if(genBtn){ genBtn.disabled = false; genBtn.textContent = t('ext.gen_btn'); }
         }
     }
-    // 阅读生成器写好的文章 → 泛听（分词横线光标；只能听一遍；听完先填目标词拼音 → 回车进入理解选择题 → 显示音节与选择答案 → 跳回阅读）
+    // 阅读生成器写好的文章 → 泛听（分词横线光标；只能听一遍；听完问理解程度 → 跳回阅读）
     function startExtListeningFromReading(reading){
         const text = String(reading.content || '').trim();
         const sentences = dictationSplitSentences(text);
         const level = reading.level || listenLevel();
-        const st = { type: 'ai', text: text, sentences: sentences, turns: sentences, level: level, dialogMode: false, reading: reading, asked: false, phase: 'ready', unitIdx: 0, started: false, fillTargets: [], fillResults: [] };
-        // 填空目标词：优先用泛听提示词/错题本词（学生自己指定的），没有就用文章里实际用到的本等级词
-        const _must = (window._extListenRequest && window._extListenRequest.mustAll) ? window._extListenRequest.mustAll.slice() : [];
-        const _normText = stripForCompare(text);
-        const targets = [];
-        const seenT = new Set();
-        const pushT = function(w){ w = String(w || '').trim(); if(!w || !/[一-鿿]/.test(w)) return; const k = stripForCompare(w); if(seenT.has(k)) return; if(_normText.indexOf(k) === -1) return; seenT.add(k); targets.push(w); };
-        for(const w of _must) pushT(w);
-        if(targets.length < 10){ for(const w of (reading.usedWords || [])) pushT(w); }
-        st.fillTargets = targets.slice(0, 10);
+        const st = { type: 'ai', text: text, sentences: sentences, turns: sentences, level: level, dialogMode: false, reading: reading, asked: false, phase: 'ready', unitIdx: 0, started: false };
         st.units = extBuildUnits(st);
         extNewSession(st);
         extHideReadingDuringListening();
@@ -16980,106 +16965,7 @@ const HSK2_VOCAB = [
         const st = extListeningState;
         return !!(st && (st.type === 'ai' || st.type === 'paste') && st.phase !== 'done' && document.getElementById('readingContent') && document.getElementById('readingContent').dataset.extHidden);
     }
-    // 听录音填空：全文按分词显示横线；只有红色横线（目标词）要填拼音音节，其他横线不用填；
-    // 填完按回车 → 进入理解选择题。
-    function extStartFillExercise(){
-        const st = extListeningState;
-        if(!st || !st.fillTargets || !st.fillTargets.length) return;
-        if(document.getElementById('extFillOverlay')) return;
-        const rows = [];
-        const normT = st.fillTargets.map(function(w){ return stripForCompare(w); });
-        for(const s of (st.turns || [])){
-            const chunks = extBuildWordChunks(String(s || ''));
-            if(!chunks.length) continue;
-            const cells = [];
-            for(const c of chunks){
-                const k = stripForCompare(c);
-                const hit = normT.some(function(w){ return k === w || k.indexOf(w) !== -1 || w.indexOf(k) !== -1; });
-                cells.push(hit ? { target: true, word: c } : { target: false, word: c });
-            }
-            rows.push(cells);
-        }
-        const totalInputs = rows.reduce(function(n, cells){ return n + cells.filter(function(c){ return c.target; }).length; }, 0);
-        if(!totalInputs){ try{ extAskPronunciation(); }catch(e){} return; }
-        st.fillResults = [];
-        const ov = document.createElement('div');
-        ov.id = 'extFillOverlay';
-        ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:10003;display:flex;align-items:center;justify-content:center;padding:16px;';
-        let bodyHtml = '';
-        let idx = 0;
-        for(const cells of rows){
-            let lineHtml = '';
-            for(const cell of cells){
-                if(cell.target){
-                    const w = Math.max(4.2, cell.word.length * 2.4) + 'em';
-                    lineHtml += '<input class="ext-fill-inp" data-word="' + escapeHtml(cell.word) + '" data-idx="' + (idx++) + '" placeholder="pinyin" autocomplete="off" style="width:' + w + ';border:none;border-bottom:2.5px solid #e74c3c;background:#fef2f2;color:#c0392b;font-size:1rem;font-weight:700;text-align:center;padding:2px 2px;margin:3px 5px;box-sizing:border-box;">';
-                } else {
-                    const w = Math.max(2.6, cell.word.length * 1.5) + 'em';
-                    lineHtml += '<span style="display:inline-block;width:' + w + ';border-bottom:1.5px dashed #cbd5e1;margin:3px 5px;height:1.25em;"></span>';
-                }
-            }
-            bodyHtml += '<div style="margin-bottom:9px;display:flex;flex-wrap:wrap;align-items:flex-end;">' + lineHtml + '</div>';
-        }
-        ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:660px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,0.25);font-family:inherit;max-height:92vh;overflow:auto;">'
-            + '<div style="font-weight:800;font-size:1.05rem;color:#1e2b5e;margin-bottom:6px;">' + escapeHtml(t('ext.fill_title')) + '</div>'
-            + '<div style="font-size:0.88rem;color:#c0392b;margin-bottom:12px;">' + escapeHtml(t('ext.fill_hint')) + '</div>'
-            + bodyHtml
-            + '<button id="extFillSubmitBtn" style="display:block;width:100%;padding:12px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,#e67e22,#c0392b);color:#fff;cursor:pointer;font-weight:700;font-size:1rem;margin-top:10px;">' + escapeHtml(t('ext.fill_enter')) + '</button>'
-            + '</div>';
-        document.body.appendChild(ov);
-        const submit = function(){
-            const inputs = ov.querySelectorAll('.ext-fill-inp');
-            const results = [];
-            inputs.forEach(function(inp){ results.push({ word: inp.dataset.word, user: String(inp.value || '').trim(), pinyin: '', ok: false, pending: true }); });
-            st.fillResults = results;
-            const btn = document.getElementById('extFillSubmitBtn');
-            if(btn){ btn.disabled = true; btn.textContent = '⏳'; }
-            Promise.all(st.fillTargets.map(function(w){ return getWordPinyin(w).then(function(p){ return { word: w, pinyin: p || '' }; }).catch(function(){ return { word: w, pinyin: '' }; }); })).then(function(pys){
-                const map = {};
-                pys.forEach(function(x){ map[stripForCompare(x.word)] = x.pinyin; });
-                st.fillResults.forEach(function(r){
-                    const py = map[stripForCompare(r.word)] || '';
-                    r.pinyin = py;
-                    r.ok = !!(py && normalizePinyinNoTone(r.user) === normalizePinyinNoTone(py));
-                    r.pending = false;
-                });
-                try{ ov.remove(); }catch(e){}
-                try{ extAskPronunciation(); }catch(e){}
-            });
-        };
-        const btn = document.getElementById('extFillSubmitBtn');
-        if(btn) btn.onclick = submit;
-        ov.querySelectorAll('.ext-fill-inp').forEach(function(inp){
-            inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); submit(); } });
-        });
-        const first = ov.querySelector('.ext-fill-inp');
-        if(first) first.focus();
-    }
-    // 最后结果页：目标词的音节答案（正确拼音 + 学生填的）+ 理解题的选择答案
-    function extShowFillSummary(choiceLabel){
-        const st = extListeningState;
-        if(!st) return;
-        let rowsHtml = '';
-        const results = st.fillResults || [];
-        if(results.length){
-            for(const r of results){
-                rowsHtml += '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:0.95rem;"><b style="color:#1e2b5e;">' + escapeHtml(r.word) + '</b><span style="color:#1565c0;font-weight:600;">' + escapeHtml(r.pinyin || '—') + '</span><span style="color:' + (r.ok ? '#27ae60' : '#e74c3c') + ';font-weight:700;">' + escapeHtml(r.user || '（没填）') + '</span>' + (r.ok ? '<span style="color:#27ae60;font-weight:700;">✓</span>' : '<span style="color:#e74c3c;font-weight:700;">✗</span>') + '</div>';
-            }
-        }
-        const ov = document.createElement('div');
-        ov.id = 'extFillSummaryOverlay';
-        ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:10004;display:flex;align-items:center;justify-content:center;padding:16px;';
-        ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:520px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,0.25);font-family:inherit;max-height:90vh;overflow:auto;">'
-            + '<div style="font-weight:800;font-size:1.05rem;color:#1e2b5e;margin-bottom:10px;">' + escapeHtml(t('ext.sum_title')) + '</div>'
-            + (rowsHtml ? ('<div style="margin-bottom:12px;">' + rowsHtml + '</div>') : '')
-            + '<div style="font-size:0.95rem;color:#1e2b5e;font-weight:700;margin-bottom:12px;">' + escapeHtml(t('ext.sum_choice')) + '：<span style="color:#7b1fa2;">' + escapeHtml(choiceLabel) + '</span></div>'
-            + '<button id="extSummaryReadBtn" style="display:block;width:100%;padding:12px 16px;border-radius:14px;border:1.5px solid #7b1fa2;background:#f3e8ff;color:#7b1fa2;cursor:pointer;font-weight:700;">📖 ' + escapeHtml(t('reading.tab')) + '</button>'
-            + '</div>';
-        document.body.appendChild(ov);
-        const rb = document.getElementById('extSummaryReadBtn');
-        if(rb) rb.onclick = function(){ try{ ov.remove(); }catch(e){} };
-    }
-    // 泛听整篇播完（AI 文章：先填目标词拼音）：问「这篇文章你理解了多少」→ 显示音节与选择答案 → 跳阅读模式
+    // 泛听整篇播完：问「这篇文章你理解了多少」→ 选完直接跳阅读模式看这篇文章
     function extAskPronunciation(){
         const st = extListeningState;
         if(!st || st.type !== 'ai' || st.asked || !st.turns || !st.turns.length) return;
@@ -17111,7 +16997,6 @@ const HSK2_VOCAB = [
             try{ renderReadingArticle(reading); }catch(e){}
             try{ renderReadingFollowups(reading); }catch(e){}
             try{ renderReadingRefNotes(reading); }catch(e){}
-            extShowFillSummary('—');
         };
         ov.querySelectorAll('.ext-comp-opt[data-choice]').forEach(function(b){
             b.onclick = function(){
@@ -17135,57 +17020,12 @@ const HSK2_VOCAB = [
                 try{ renderReadingFollowups(reading); }catch(e){}
                 try{ renderReadingRefNotes(reading); }catch(e){}
                 showToast(t('ext.pron_done'));
-                extShowFillSummary(t(choiceKeys[choice]));
             };
         });
     }
-    // 粘贴文本 → 逐句生成录音整篇播放（文本不显示，只有语块横线，只听不读）
-    function generateExtListeningFromPasted(){
-        const ta = document.getElementById('extPasteInput');
-        let text = ta ? String(ta.value || '').trim() : '';
-        if(!text){ showToast(t('ext.paste_empty')); return; }
-        const MAX = 3000;
-        if(String(text).replace(/\s/g, '').length > MAX){
-            showToast(t('ext.paste_too_long').replace('{n}', MAX));
-            text = String(text).slice(0, MAX);
-            if(ta) ta.value = text;
-        }
-        const dialogMode = extListenIsDialog();
-        const sentences = dictationSplitSentences(text.replace(/「|」/g, ''));
-        let turns = [];
-        if(dialogMode){
-            const m = text.match(/「([^」]+)」/g);
-            turns = (m || []).map(function(x){ return x.replace(/「|」/g, '').trim(); }).filter(Boolean);
-            if(turns.length < 2) turns = sentences;
-        } else {
-            turns = sentences;
-        }
-        if(!turns.length){ showToast(t('ext.paste_no_sentences')); return; }
-        const st = { type: 'paste', text: text, sentences: sentences, turns: turns, level: listenLevel(), dialogMode: dialogMode, phase: 'ready', unitIdx: 0, started: false };
-        st.units = extBuildUnits(st);
-        extNewSession(st);
-        dictationEl('dictationStage').style.display = 'block';
-        dictationEl('dictationProgress').style.display = 'block';
-        dictationEl('dictationProgress').textContent = t('ext.paste_progress').replace('{n}', turns.length).replace('{m}', String(text).replace(/\s/g, '').length);
-        const status = dictationEl('dictationAudioStatus');
-        if(status) status.textContent = t('ext.hidden');
-        extRenderChunkTrack(st);
-        extSetActiveChunk(0);
-        extListenUpdateButtons();
-    }
-    const _extPasteBtn = document.getElementById('extPasteGenBtn');
-    if(_extPasteBtn) _extPasteBtn.onclick = generateExtListeningFromPasted;
-    if(_dgb) _dgb.onclick = generateExtListeningArticle;
-    // 「生成录音」：显示/收起「粘贴文本 → AI 生成录音」行，替代原来的「最新话题」
-    const _extPasteToggle = document.getElementById('extListenPasteToggleBtn');
-    if(_extPasteToggle) _extPasteToggle.onclick = function(){
-        const row = document.getElementById('extPasteRow');
-        const ta = document.getElementById('extPasteInput');
-        if(!row) return;
-        const show = (row.style.display === 'none' || row.style.display === '');
-        row.style.display = show ? '' : 'none';
-        if(show && ta){ ta.focus(); }
-    };
+    // 「🎙️ 生成录音」= AI 生成听力文章并转成录音（原来的「最新话题」位置）
+    const _extGenBtn = document.getElementById('extListenPasteToggleBtn');
+    if(_extGenBtn) _extGenBtn.onclick = generateExtListeningArticle;
     // 控制按钮：Start（开始/暂停/继续）+ Restart（从头重听）
     const _extSb = dictationEl('extListenStartBtn');
     if(_extSb) _extSb.onclick = function(){ extListenPlay(); };
@@ -25365,7 +25205,7 @@ ${_fewShot ? '【本学生历史纠错示例 - 遇到同类错误直接模仿这
             const prompt = '你是资深中文教师（语言复核官）。另一位 AI 为外国学生生成了一段中文' + (contextDesc || '内容') + '，请检查是否自然地道。\n' +
                 '【复核标准】\n' +
                 '1. 每一句是不是中国人在真实生活场景里会自然说出来的话？\n' +
-                '2. 有没有翻译腔、书面腔、生硬拗口、语序奇怪、搭配不当、不符合口语习惯的地方？\n' +
+                '2. 有没有翻译腔、书面腔、生硬拗口、语序奇怪、搭配不当、不符合口语习惯的地方？听力练习的句子必须口语化：像日常聊天里说出来的话，多用口语语气词（吧、呢、啊、啦），禁止成语、文言词和正式书面句式（如「致力于」「然而」「不仅…而且」等）。\n' +
                 '3. 如果内容自然地道：原样返回，ok=true，note 为空。\n' +
                 '4. 如果有奇怪、不自然的句子：改成最自然地道的中文（最小改动、保持原意、不改变主题和难度，只给最终文本）' + keepRule + '，ok=false，note 用一句话说明改了什么。\n' +
                 '输出JSON：{"ok":true或false,"text":"最终中文","note":"简短说明（ok=true时可为空字符串）"}\n只输出 JSON。\n\n【待复核内容】\n' + clean;
@@ -26948,7 +26788,7 @@ async function analyzeMistakesBatch(userMessages, aiReplyRaw, contextMessages){
             return { correct: r.correct === true, note: String(r.note || '').trim(), corrected: String(r.corrected || '').trim() };
         }catch(e){ return null; }
     }
-    async function generateVocabPractice(word, level, retryCount=0){ stopAllSpeech(); primeSpeechSynthesis(); if(practiceGenerating) return; const apiKey=currentApiKey(); if(!apiKey){ alert(t('api_key_required')); return; } practiceGenerating=true; const myPracticeToken = practiceSessionToken; const targetLang=targetLangSelect.value; const effectiveLevel=level===5?3:(level===6?4:level); const grammarPool=[]; for(let _gl=1;_gl<=effectiveLevel;_gl++){ if(LEVEL_MAP[_gl]) for(const _gp of LEVEL_MAP[_gl]) grammarPool.push(_gp); } shuffleArray(grammarPool); const grammarList=grammarPool.slice(0,8).join('、'); const pt=document.getElementById('practiceModalTitle'); if(pt) pt.textContent=t('practice.vocab_title'); practiceContent.innerHTML='<div class="loading">'+t('practice.generating')+'</div>'; practiceModal.style.display='block';document.body.style.overflow='hidden'; let v2=VOCAB_LEVEL_MAP[level]?.find(x=>x.w===word); const meaning=v2?v2.m:''; const pos=v2?v2.p:''; if(!lastGeneratedVocabSentences.has(word)) lastGeneratedVocabSentences.set(word,new Set()); if(!lastGeneratedCollocations.has(word)) lastGeneratedCollocations.set(word,new Set()); const historySet=lastGeneratedVocabSentences.get(word); let historyStr=""; const allHistory=[...new Set([...historySet, ...Array.from(allGeneratedVocabSet).slice(0,100)])]; if(allHistory.length>0) historyStr="每次生成全新句子，不要与以下任何句子相同："+allHistory.join("；")+"。"; const collHistorySet=lastGeneratedCollocations.get(word); let collHistoryStr=""; if(collHistorySet&&collHistorySet.size>0) collHistoryStr="不要使用以下已用过的搭配："+[...collHistorySet].join("；")+"。"; const usedStructs=Array.from(usedPracticeStructures); let structureAvoid=""; if(usedStructs.length>=PRACTICE_STRUCTURES.length){ structureAvoid="上一轮六种结构都已用过，现在重新开始循环，六种结构任选一种。"; } else if(usedStructs.length>0){ structureAvoid="已用过的句子结构："+usedStructs.join("、")+"。本次必须换一个未用过的结构。"; } else { structureAvoid="六种结构任选一种。"; } const prompt=`你是一位 HSK 汉语教师。请生成一个"${targetLang}译中文"词汇练习题。\n目标词汇：${word} (HSK${level})，词义：${meaning}\n\n【难度控制 - 必须遵守】目标词「${word}」按学生所选 HSK${level} 等级出现，但句子中除目标词外的其他所有用词和语法必须属于低一级 HSK 等级（选HSK3→其余用HSK2及以下；选HSK2→其余用HSK1；选HSK1→其余仍用HSK1），让句子简单易听懂。低于该等级的词视为学生已学会的已知成分，可自由使用；如需使用高于 HSK${level} 的超纲词，全句最多 1-2 个，且必须自然常用。原来按等级的句长/复杂度要求作废：\\n  - HSK1级：极短句（4-7字），只用最常见的基础词汇，简单主谓/主谓宾结构\\n  - HSK2级：短句（5-9字），用基础日常词汇，可用简单状动/动补结构\\n  - HSK3级：中等句（7-14字），用日常词汇，可包含趋向补语、结果补语、把字句等\\n  - HSK4级：中等偏长句（10-18字），用较丰富词汇，可包含较复杂补语结构、关联词\\n  - HSK5级：正常中文句（12-22字），用丰富词汇，可以有一定句法复杂度\\n  - 【重要】句子结构和句型要有变化，不要每次都用相同的主谓宾顺序。可以变换使用：主题句、把字句、被字句、倒装句、设问句等，但要符合当前等级。\n\n【语法多样性 - 必须遵守】本次句子要尽量自然地使用下面其中一个语法点（只选与“${word}”最搭配、最自然的一个，宁可不套用也不要硬套）：${grammarList}。这些语法点等级均≤HSK${effectiveLevel}。每次生成换不同的语法点，让句子结构有变化。\n\n【关键：搭配优先，句子服从搭配】请严格按以下顺序生成，不要跳过任何步骤：\n\n第1步：先构思一个包含"${word}"的自然常用搭配短语（collocation）。\n  - 该词的词性是"${pos}"，请根据词性选择对应的搭配类型：\n    · 若为名词（名），搭配应以名词为中心语，如：形名"好老师"、动名"吃苹果"、数量名"三个苹果"、代名"这个地方"、名名"学生宿舍"等偏正结构\n    · 若为动词（动），搭配应为：动宾"打电话"、动补"看完"、偏正/状动"快跑"等\n    · 若为形容词（形），搭配应为：副形"很大"、形补"好极了"等\n    · 若为短语/固定表达（短语、固定短语、动词短语、关联短语等），不要把它拆开或强行加「于、的、着、了」等字去造词，应整体使用；搭配只能是一个简短的凝固短语，如「程度副词+短语」（还差得远、差得远呢）或「短语+语气词」（差得远吧）。严禁把「和/跟/与...比」这类跨主语的比较结构写进搭配（如「和他比差得远」「还差得远跟...比」都是完整句子/错误语序，不是搭配）。禁止生造「差得远于」这类错误搭配。\n    · 若为其他词性，选择符合该词性常见组合的搭配类型\n  - 【重要】搭配必须是两个或多个词的组合，但不能是横跨主谓宾的完整句子结构（如"我吃饭"是句子不是搭配）\n  - 搭配应是常见的主谓搭配、动宾搭配、偏正搭配、动补搭配、并列搭配、介宾搭配等两元结构\n  - "${word}"必须是搭配的一部分但不是全部。错误：搭配等于"${word}"本身\n  - 搭配必须简短（2-6个字），是汉语母语者会自然使用的、凝固度高的短语\n  - 搭配将作为展示给学生的提示，所以一定要是地道自然的\n  ${collHistoryStr}\n\n第2步：根据这个搭配短语，构思一句自然地道的中文句子。\n  - 句子必须包含第1步生成的搭配短语，搭配短语必须在句子中连续出现\n  - 句子要让汉语母语者觉得自然，不能生硬；必须是真实生活中会自然说出的句子（问路、买东西、点餐、学校、工作、出行等真实场景），严禁书面语、生僻场景和生活中几乎不会说的话\n  - 不要先想${targetLang}再翻译成中文\n  - 根据难度控制要求选择用词\n\n第3步：将构思好的中文句子翻译成${targetLang}。\n  - 翻译必须准确对应中文原意\n  - 只能使用${targetLang}，禁止夹杂中文\n\n第4步：自检验证：\n  (a) chineseRaw 中确实包含搭配短语？\n  (b) 搭配短语确实包含"${word}"？\n  (c) 中文语序地道？\n  (d) ${targetLang}翻译准确？\n\n【中文翻译带拼音，每个汉字单独标注，拼音之间空格分开，绝不能连写。正确：我(wǒ) 是(shì) 学(xué) 生(shēng)。错误：我们(wǒmen)】\n【同时返回不带拼音的中文纯文本 chineseRaw】\n【collocationRaw必须是第1步生成的搭配短语（纯汉字，不含拼音）】\n【用${targetLang}给一句简短词义解释 briefExplanation，不超过20字】\n【句式与结构 - 必须遵守】句子整体结构必须属于以下六种之一：定中、状中、动宾、动补、联合、连谓，并在 structure 字段填写所选结构（只能填这六个之一）。${structureAvoid}\n${historyStr}\n输出 JSON：{"english":"${targetLang}句子","chinese":"带拼音的中文","chineseRaw":"不带拼音的中文","structure":"定中/状中/动宾/动补/联合/连谓之一","collocation":"搭配短语（汉字+拼音）","collocationRaw":"搭配短语纯文本","hint":"词汇：${word}","briefExplanation":"${targetLang}词义"}\n只输出 JSON。`;    try{ const resp=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`}, body:JSON.stringify({model:'deepseek-v4-pro',thinking:{type:'disabled'}, max_tokens:4096, messages:[{role:'user',content:prompt}], temperature:0.9, response_format:{type:'json_object'}})}); const data=await resp.json(); if(data.error) throw new Error(data.error.message||"API error"); if(!data.choices||!data.choices[0]||!data.choices[0].message) throw new Error("API error"); let c=data.choices[0].message.content; c=c.replace(/```json/g,'').replace(/```/g,'').trim(); let aiResult=safeJsonParse(c); const {chars,pinyins}=parsePinyinString(aiResult.chinese); const chineseRaw=aiResult.chineseRaw||aiResult.chinese.replace(/\([^)]+\)/g,''); if(myPracticeToken !== practiceSessionToken){ return; } const structRaw=normalizePracticeStructure(aiResult.structure); if((!structRaw || (usedPracticeStructures.size<PRACTICE_STRUCTURES.length && usedPracticeStructures.has(structRaw))) && retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } const diffCheck=validateDifficulty(chineseRaw, effectiveLevel, [word]); if(!diffCheck.valid&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } const _lastShownV = (window._lastPracticeExercise && window._lastPracticeExercise.chineseRaw) || ''; if(allGeneratedVocabSet.has(chineseRaw) || (_lastShownV && stripForCompare(chineseRaw) === stripForCompare(_lastShownV))){ if(retryCount<5){ historySet.add(chineseRaw); saveGenHistory(); practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } } if(!chineseRaw.includes(word)&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } const collRawVal=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if((collRawVal===word||!collRawVal.includes(word))&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } if(collRawVal.length>6&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } if(collRawVal&&!chineseRaw.includes(collRawVal)&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } if((()=>{const fcs=extractPatternFixedChars(word);if(fcs.length===0)return false;let li=-1;for(const c of fcs){const i=chineseRaw.indexOf(c,li+1);if(i===-1)return true;li=i;}return false;})()&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } historySet.add(chineseRaw); if(structRaw){ if(usedPracticeStructures.size>=PRACTICE_STRUCTURES.length) usedPracticeStructures.clear(); usedPracticeStructures.add(structRaw); } const collSave=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collSave&&collSave!==word) lastGeneratedCollocations.get(word).add(collSave); if(historySet.size>100){ const arr=Array.from(historySet); arr.shift(); lastGeneratedVocabSentences.set(word,new Set(arr)); } allGeneratedVocabSet.add(chineseRaw); saveGenHistory(); let finalRawV=chineseRaw, finalCharsV=chars, finalPinyinsV=pinyins; const _mcqJobV = (window._dictationTestState && typeof generateListeningMCQAI === 'function') ? generateListeningMCQAI(chineseRaw, word, meaning, level, true).catch(function(){ return null; }) : Promise.resolve(null); const _dbRevV = await doubaoReviewGeneratedChinese(chineseRaw, '词汇听力练习题', [word, collSave]); if(_dbRevV && _dbRevV.text){ const _revRawV = String(_dbRevV.text).trim(); if(_revRawV !== chineseRaw && _revRawV.includes(word) && (!collSave || _revRawV.includes(collSave))){ const _vldV = validateDifficulty(_revRawV, effectiveLevel, [word]); if(_vldV.valid){ const _pyV = await askPinyinForText(_revRawV); const _pyPartsV = _pyV ? String(_pyV).trim().split(' ').filter(Boolean) : []; finalRawV = _revRawV; finalCharsV = _revRawV.split(''); finalPinyinsV = finalCharsV.map(function(ch,ci){ return _pyPartsV[ci] || ''; }); historySet.add(finalRawV); allGeneratedVocabSet.add(finalRawV); saveGenHistory(); } } } const vEntry=vocabUsedMap.get(word); if(!vEntry){ vocabUsedMap.set(word,{count:0, correctCount:0, practiceCount:0, level:level, examples:[]}); } saveVocabState(); renderVocabLibrary(level); renderVocabTrackList(); const exerciseData={grammarPattern:'词汇: '+word, grammarLevel:level, english:aiResult.english, hint:aiResult.hint||('词汇: '+word), chineseRaw:finalRawV, chars:finalCharsV, pinyins:finalPinyinsV, isVocab:true, briefExplanation:aiResult.briefExplanation||'', collocation:aiResult.collocation||'', collocationRaw:finalRawV.includes(collSave)?collSave:''}; practiceGenerating=false; if(window._dictationTestState){ try{ let _mcqR = await _mcqJobV; if(_mcqR && finalRawV !== chineseRaw){ _mcqR = await generateListeningMCQAI(finalRawV, word, meaning, level, true); } exerciseData.mcq = _mcqR; }catch(e){ exerciseData.mcq = null; } } renderPractice(exerciseData); }catch(err){ if(myPracticeToken === practiceSessionToken){ practiceGenerating=false; practiceContent.innerHTML=`<div class="loading" style="color:red;">`+t('practice.loading_fail')+err.message+`</div>`; } } }
+    async function generateVocabPractice(word, level, retryCount=0){ stopAllSpeech(); primeSpeechSynthesis(); if(practiceGenerating) return; const apiKey=currentApiKey(); if(!apiKey){ alert(t('api_key_required')); return; } practiceGenerating=true; const myPracticeToken = practiceSessionToken; const targetLang=targetLangSelect.value; const effectiveLevel=level===5?3:(level===6?4:level); const grammarPool=[]; for(let _gl=1;_gl<=effectiveLevel;_gl++){ if(LEVEL_MAP[_gl]) for(const _gp of LEVEL_MAP[_gl]) grammarPool.push(_gp); } shuffleArray(grammarPool); const grammarList=grammarPool.slice(0,8).join('、'); const pt=document.getElementById('practiceModalTitle'); if(pt) pt.textContent=t('practice.vocab_title'); practiceContent.innerHTML='<div class="loading">'+t('practice.generating')+'</div>'; practiceModal.style.display='block';document.body.style.overflow='hidden'; let v2=VOCAB_LEVEL_MAP[level]?.find(x=>x.w===word); const meaning=v2?v2.m:''; const pos=v2?v2.p:''; if(!lastGeneratedVocabSentences.has(word)) lastGeneratedVocabSentences.set(word,new Set()); if(!lastGeneratedCollocations.has(word)) lastGeneratedCollocations.set(word,new Set()); const historySet=lastGeneratedVocabSentences.get(word); let historyStr=""; const allHistory=[...new Set([...historySet, ...Array.from(allGeneratedVocabSet).slice(0,100)])]; if(allHistory.length>0) historyStr="每次生成全新句子，不要与以下任何句子相同："+allHistory.join("；")+"。"; const collHistorySet=lastGeneratedCollocations.get(word); let collHistoryStr=""; if(collHistorySet&&collHistorySet.size>0) collHistoryStr="不要使用以下已用过的搭配："+[...collHistorySet].join("；")+"。"; const usedStructs=Array.from(usedPracticeStructures); let structureAvoid=""; if(usedStructs.length>=PRACTICE_STRUCTURES.length){ structureAvoid="上一轮六种结构都已用过，现在重新开始循环，六种结构任选一种。"; } else if(usedStructs.length>0){ structureAvoid="已用过的句子结构："+usedStructs.join("、")+"。本次必须换一个未用过的结构。"; } else { structureAvoid="六种结构任选一种。"; } const prompt=`你是一位 HSK 汉语教师。请生成一个"${targetLang}译中文"词汇练习题。\n目标词汇：${word} (HSK${level})，词义：${meaning}\n\n【难度控制 - 必须遵守】目标词「${word}」按学生所选 HSK${level} 等级出现，但句子中除目标词外的其他所有用词和语法必须属于低一级 HSK 等级（选HSK3→其余用HSK2及以下；选HSK2→其余用HSK1；选HSK1→其余仍用HSK1），让句子简单易听懂。低于该等级的词视为学生已学会的已知成分，可自由使用；如需使用高于 HSK${level} 的超纲词，全句最多 1-2 个，且必须自然常用。原来按等级的句长/复杂度要求作废：\\n  - HSK1级：极短句（4-7字），只用最常见的基础词汇，简单主谓/主谓宾结构\\n  - HSK2级：短句（5-9字），用基础日常词汇，可用简单状动/动补结构\\n  - HSK3级：中等句（7-14字），用日常词汇，可包含趋向补语、结果补语、把字句等\\n  - HSK4级：中等偏长句（10-18字），用较丰富词汇，可包含较复杂补语结构、关联词\\n  - HSK5级：正常中文句（12-22字），用丰富词汇，可以有一定句法复杂度\\n  - 【重要】句子结构和句型要有变化，不要每次都用相同的主谓宾顺序。可以变换使用：主题句、把字句、被字句、倒装句、设问句等，但要符合当前等级。\n\n【语法多样性 - 必须遵守】本次句子要尽量自然地使用下面其中一个语法点（只选与“${word}”最搭配、最自然的一个，宁可不套用也不要硬套）：${grammarList}。这些语法点等级均≤HSK${effectiveLevel}。每次生成换不同的语法点，让句子结构有变化。\n\n【关键：搭配优先，句子服从搭配】请严格按以下顺序生成，不要跳过任何步骤：\n\n第1步：先构思一个包含"${word}"的自然常用搭配短语（collocation）。\n  - 该词的词性是"${pos}"，请根据词性选择对应的搭配类型：\n    · 若为名词（名），搭配应以名词为中心语，如：形名"好老师"、动名"吃苹果"、数量名"三个苹果"、代名"这个地方"、名名"学生宿舍"等偏正结构\n    · 若为动词（动），搭配应为：动宾"打电话"、动补"看完"、偏正/状动"快跑"等\n    · 若为形容词（形），搭配应为：副形"很大"、形补"好极了"等\n    · 若为短语/固定表达（短语、固定短语、动词短语、关联短语等），不要把它拆开或强行加「于、的、着、了」等字去造词，应整体使用；搭配只能是一个简短的凝固短语，如「程度副词+短语」（还差得远、差得远呢）或「短语+语气词」（差得远吧）。严禁把「和/跟/与...比」这类跨主语的比较结构写进搭配（如「和他比差得远」「还差得远跟...比」都是完整句子/错误语序，不是搭配）。禁止生造「差得远于」这类错误搭配。\n    · 若为其他词性，选择符合该词性常见组合的搭配类型\n  - 【重要】搭配必须是两个或多个词的组合，但不能是横跨主谓宾的完整句子结构（如"我吃饭"是句子不是搭配）\n  - 搭配应是常见的主谓搭配、动宾搭配、偏正搭配、动补搭配、并列搭配、介宾搭配等两元结构\n  - "${word}"必须是搭配的一部分但不是全部。错误：搭配等于"${word}"本身\n  - 搭配必须简短（2-6个字），是汉语母语者会自然使用的、凝固度高的短语\n  - 搭配将作为展示给学生的提示，所以一定要是地道自然的\n  ${collHistoryStr}\n\n第2步：根据这个搭配短语，构思一句自然地道的中文句子。\n  - 句子必须包含第1步生成的搭配短语，搭配短语必须在句子中连续出现\n  - 句子要让汉语母语者觉得自然，不能生硬；必须是真实生活中会自然说出的句子（问路、买东西、点餐、学校、工作、出行等真实场景），严禁书面语、生僻场景和生活中几乎不会说的话；必须口语化——像日常聊天里说出来的话，多用口语语气词（吧、呢、啊、啦），禁止成语、文言词和正式书面句式（如「致力于」「然而」「不仅…而且」等）\n  - 不要先想${targetLang}再翻译成中文\n  - 根据难度控制要求选择用词\n\n第3步：将构思好的中文句子翻译成${targetLang}。\n  - 翻译必须准确对应中文原意\n  - 只能使用${targetLang}，禁止夹杂中文\n\n第4步：自检验证：\n  (a) chineseRaw 中确实包含搭配短语？\n  (b) 搭配短语确实包含"${word}"？\n  (c) 中文语序地道？\n  (d) ${targetLang}翻译准确？\n\n【中文翻译带拼音，每个汉字单独标注，拼音之间空格分开，绝不能连写。正确：我(wǒ) 是(shì) 学(xué) 生(shēng)。错误：我们(wǒmen)】\n【同时返回不带拼音的中文纯文本 chineseRaw】\n【collocationRaw必须是第1步生成的搭配短语（纯汉字，不含拼音）】\n【用${targetLang}给一句简短词义解释 briefExplanation，不超过20字】\n【句式与结构 - 必须遵守】句子整体结构必须属于以下六种之一：定中、状中、动宾、动补、联合、连谓，并在 structure 字段填写所选结构（只能填这六个之一）。${structureAvoid}\n${historyStr}\n输出 JSON：{"english":"${targetLang}句子","chinese":"带拼音的中文","chineseRaw":"不带拼音的中文","structure":"定中/状中/动宾/动补/联合/连谓之一","collocation":"搭配短语（汉字+拼音）","collocationRaw":"搭配短语纯文本","hint":"词汇：${word}","briefExplanation":"${targetLang}词义"}\n只输出 JSON。`;    try{ const resp=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`}, body:JSON.stringify({model:'deepseek-v4-pro',thinking:{type:'disabled'}, max_tokens:4096, messages:[{role:'user',content:prompt}], temperature:0.9, response_format:{type:'json_object'}})}); const data=await resp.json(); if(data.error) throw new Error(data.error.message||"API error"); if(!data.choices||!data.choices[0]||!data.choices[0].message) throw new Error("API error"); let c=data.choices[0].message.content; c=c.replace(/```json/g,'').replace(/```/g,'').trim(); let aiResult=safeJsonParse(c); const {chars,pinyins}=parsePinyinString(aiResult.chinese); const chineseRaw=aiResult.chineseRaw||aiResult.chinese.replace(/\([^)]+\)/g,''); if(myPracticeToken !== practiceSessionToken){ return; } const structRaw=normalizePracticeStructure(aiResult.structure); if((!structRaw || (usedPracticeStructures.size<PRACTICE_STRUCTURES.length && usedPracticeStructures.has(structRaw))) && retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } const diffCheck=validateDifficulty(chineseRaw, effectiveLevel, [word]); if(!diffCheck.valid&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } const _lastShownV = (window._lastPracticeExercise && window._lastPracticeExercise.chineseRaw) || ''; if(allGeneratedVocabSet.has(chineseRaw) || (_lastShownV && stripForCompare(chineseRaw) === stripForCompare(_lastShownV))){ if(retryCount<5){ historySet.add(chineseRaw); saveGenHistory(); practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } } if(!chineseRaw.includes(word)&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } const collRawVal=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if((collRawVal===word||!collRawVal.includes(word))&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } if(collRawVal.length>6&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } if(collRawVal&&!chineseRaw.includes(collRawVal)&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } if((()=>{const fcs=extractPatternFixedChars(word);if(fcs.length===0)return false;let li=-1;for(const c of fcs){const i=chineseRaw.indexOf(c,li+1);if(i===-1)return true;li=i;}return false;})()&&retryCount<3){ practiceGenerating=false; generateVocabPractice(word,level,retryCount+1); return; } historySet.add(chineseRaw); if(structRaw){ if(usedPracticeStructures.size>=PRACTICE_STRUCTURES.length) usedPracticeStructures.clear(); usedPracticeStructures.add(structRaw); } const collSave=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collSave&&collSave!==word) lastGeneratedCollocations.get(word).add(collSave); if(historySet.size>100){ const arr=Array.from(historySet); arr.shift(); lastGeneratedVocabSentences.set(word,new Set(arr)); } allGeneratedVocabSet.add(chineseRaw); saveGenHistory(); let finalRawV=chineseRaw, finalCharsV=chars, finalPinyinsV=pinyins; const _mcqJobV = (window._dictationTestState && typeof generateListeningMCQAI === 'function') ? generateListeningMCQAI(chineseRaw, word, meaning, level, true).catch(function(){ return null; }) : Promise.resolve(null); const _dbRevV = await doubaoReviewGeneratedChinese(chineseRaw, '词汇听力练习题', [word, collSave]); if(_dbRevV && _dbRevV.text){ const _revRawV = String(_dbRevV.text).trim(); if(_revRawV !== chineseRaw && _revRawV.includes(word) && (!collSave || _revRawV.includes(collSave))){ const _vldV = validateDifficulty(_revRawV, effectiveLevel, [word]); if(_vldV.valid){ const _pyV = await askPinyinForText(_revRawV); const _pyPartsV = _pyV ? String(_pyV).trim().split(' ').filter(Boolean) : []; finalRawV = _revRawV; finalCharsV = _revRawV.split(''); finalPinyinsV = finalCharsV.map(function(ch,ci){ return _pyPartsV[ci] || ''; }); historySet.add(finalRawV); allGeneratedVocabSet.add(finalRawV); saveGenHistory(); } } } const vEntry=vocabUsedMap.get(word); if(!vEntry){ vocabUsedMap.set(word,{count:0, correctCount:0, practiceCount:0, level:level, examples:[]}); } saveVocabState(); renderVocabLibrary(level); renderVocabTrackList(); const exerciseData={grammarPattern:'词汇: '+word, grammarLevel:level, english:aiResult.english, hint:aiResult.hint||('词汇: '+word), chineseRaw:finalRawV, chars:finalCharsV, pinyins:finalPinyinsV, isVocab:true, briefExplanation:aiResult.briefExplanation||'', collocation:aiResult.collocation||'', collocationRaw:finalRawV.includes(collSave)?collSave:''}; practiceGenerating=false; if(window._dictationTestState){ try{ let _mcqR = await _mcqJobV; if(_mcqR && finalRawV !== chineseRaw){ _mcqR = await generateListeningMCQAI(finalRawV, word, meaning, level, true); } exerciseData.mcq = _mcqR; }catch(e){ exerciseData.mcq = null; } } renderPractice(exerciseData); }catch(err){ if(myPracticeToken === practiceSessionToken){ practiceGenerating=false; practiceContent.innerHTML=`<div class="loading" style="color:red;">`+t('practice.loading_fail')+err.message+`</div>`; } } }
     function downloadTextFile(text, filename) {
         try {
             // 老版 Edge/IE 兜底
@@ -29845,8 +29685,8 @@ function renderPractice(exerciseData) {
         // 保存当前题目，供 C 选项「重做这道错题」使用
         window._lastPracticeExercise = exerciseData;
         if(!window._dictationRetryMode) window._dictationRetryMode = false;
-        // 听打录音模式：每个新句子重新进入「先标不懂」阶段（听力练习：立即进入标不懂，先听后标）
-        if (window._dictationMode) {
+        // 听打录音模式：每个新句子重新进入「先标不懂」阶段（听力练习：不标不懂，直接听录音→填目标词拼音→选择题）
+        if (window._dictationMode && !listenTest) {
             window._dictMarkPhase = true;
             window._dictMarkCursor = 0;
             window._dictMarked = new Set();
@@ -29862,6 +29702,8 @@ function renderPractice(exerciseData) {
                 window._testPlayedOnce = false;      // 出答案前必须至少听过一遍（可反复再听）
                 window._testPlayOneDone = false;
             }
+        } else if (window._dictationMode && listenTest) {
+            window._dictMarkPhase = false;
         }
 
         var _pexId = 'pex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); window._correctionStore = window._correctionStore || {}; window._correctionStore[_pexId] = { chinese: chineseRaw, note: briefExplanation || '' };
@@ -29945,7 +29787,7 @@ function renderPractice(exerciseData) {
                     + '<button class="practice-btn" id="practiceResetBtn">' + t('practice.reset') + '</button>'
                     + '<button class="practice-btn speak-btn" id="practiceSpeakBtn">' + t('practice.speak') + '</button>' + hiddenAdvanceBtns;
             }
-            html = revealHtml + dictVoiceHtml + (listenTest ? '<div class="practice-input-container" id="practiceInputContainer" style="display:none;"></div>' : '<div class="practice-input-container" id="practiceInputContainer"></div>') + '<div class="practice-feedback" id="practiceFeedback"></div><div class="practice-compare" id="practiceCompare" style="display:none;"></div><div style="text-align:center;">' + simpleActionBtns + '</div>';
+            html = revealHtml + dictVoiceHtml + '<div class="practice-input-container" id="practiceInputContainer"></div>' + '<div class="practice-feedback" id="practiceFeedback"></div><div class="practice-compare" id="practiceCompare" style="display:none;"></div><div style="text-align:center;">' + simpleActionBtns + '</div>';
         } else {
             html = headerHtml + revealHtml + dictVoiceHtml + '<div class="practice-english-sentence">' + escapeHtml(english) + hintHtml + '</div><div class="practice-input-container" id="practiceInputContainer"></div><div class="practice-feedback" id="practiceFeedback"></div><div class="practice-compare" id="practiceCompare" style="display:none;"></div><div style="text-align:center;"><button class="practice-btn" id="practiceCheckBtn">' + t('practice.check') + '</button><button class="practice-btn" id="practiceResetBtn">' + t('practice.reset') + '</button><button class="practice-btn" id="practiceNextBtn">' + t('practice.next') + '</button><button class="practice-btn speak-btn" id="practiceSpeakBtn">' + t('practice.speak') + '</button>' + examBtns + '</div>';
         }
@@ -30041,7 +29883,8 @@ function renderPractice(exerciseData) {
                     else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); if (input.value !== '') { input.value = ''; input.classList.remove('completed', 'correct', 'incorrect'); } else if (i > 0) { inputBoxes[i - 1].value = ''; inputBoxes[i - 1].classList.remove('completed', 'correct', 'incorrect'); inputBoxes[i - 1].focus(); } }
                     else if (e.key === 'Enter') {
                         e.preventDefault(); e.stopPropagation();
-                        if (window._practiceCanAdvance) {
+                        if (listenTest) { handleDictTestPinyinSubmit(); }
+                        else if (window._practiceCanAdvance) {
                             window._practiceCanAdvance = false;
                             const _nxd = document.getElementById('practiceNextBtn');
                             if (_nxd) _nxd.click();
@@ -30170,7 +30013,21 @@ function renderPractice(exerciseData) {
                 });
             }
         }catch(e){}
-        
+        // 听力练习填空：只有红色目标词横线要填拼音音节，其他横线空着不用填；填完按回车进入选择题
+        const setupDictTestFill = function(){
+            inputBoxes.forEach(function(inp){
+                if(inp.classList.contains('hl-target')){ inp.readOnly = false; inp.removeAttribute('tabindex'); inp.placeholder = 'pinyin'; }
+                else { inp.readOnly = true; inp.setAttribute('tabindex', '-1'); inp.classList.add('hl-skip'); }
+            });
+            const _chk0 = document.getElementById('practiceCheckBtn');
+            if(_chk0){ _chk0.style.display = ''; _chk0.textContent = t('ext.fill_enter'); _chk0.disabled = false; }
+            const _vh = document.getElementById('dictVoiceHint');
+            if(_vh) _vh.textContent = t('ext.fill_hint');
+            window._dictFillDone = false;
+            window._dictFillResults = [];
+            for(const _inp of inputBoxes){ if(_inp.classList.contains('hl-target')){ try{ _inp.focus(); }catch(e){} break; } }
+        };
+        if(listenTest){ setupDictTestFill(); }
         // Test-mode: collocation audio (short gap) + reveal toggle；听打句子界面只播整句
         // 听力练习模式不自动播放：必须由用户点「▶ 开始播放」（只能听一次）
         if (listenTest) {
@@ -30200,7 +30057,55 @@ function renderPractice(exerciseData) {
         
         let practiceChecked = false;
         let _thisRoundCounted = false;
+        // 听力练习：回车/确认 → 校验目标词拼音 → 自动进入选择题（AI 念问题 + A/B/C 选项）
+        function handleDictTestPinyinSubmit(){
+            if(!listenTest) return;
+            if(!window._testPlayedOnce){ showToast(t('lt.hint_play_once')); return; }
+            if(window._dictFillDone) return;
+            const groups = [];
+            for(let i = 0; i < inputBoxes.length;){
+                if(inputBoxes[i].classList.contains('hl-target')){
+                    let j = i;
+                    while(j < inputBoxes.length && inputBoxes[j].classList.contains('hl-target')) j++;
+                    const word = effChars.slice(i, j).join('');
+                    const userSyls = [];
+                    for(let k = i; k < j; k++){ const v = String(inputBoxes[k].value || '').trim(); if(v) userSyls.push(v); }
+                    groups.push({ start: i, len: j - i, word: word, user: userSyls.join(' ') });
+                    i = j;
+                } else i++;
+            }
+            if(!groups.length) return;
+            const chk = document.getElementById('practiceCheckBtn');
+            if(chk){ chk.disabled = true; chk.textContent = '⏳'; }
+            Promise.all(groups.map(function(g){
+                return getWordPinyin(g.word).then(function(py){ return { g: g, py: py || '' }; }).catch(function(){ return { g: g, py: '' }; });
+            })).then(function(list){
+                const results = [];
+                list.forEach(function(item){
+                    const g = item.g;
+                    const syls = String(item.py || '').trim().split(/\s+/).filter(Boolean);
+                    let ok = true;
+                    for(let k = 0; k < g.len; k++){
+                        const inp = inputBoxes[g.start + k];
+                        if(!inp) continue;
+                        const u = String(inp.value || '').trim();
+                        const c = syls[k] || '';
+                        const isOk = !!(c && normalizePinyinNoTone(u) === normalizePinyinNoTone(c));
+                        if(!isOk) ok = false;
+                        inp.classList.remove('correct', 'incorrect');
+                        inp.classList.add(isOk ? 'correct' : 'incorrect');
+                    }
+                    results.push({ word: g.word, pinyin: item.py, user: g.user, ok: ok });
+                });
+                window._dictFillResults = results;
+                window._dictFillDone = true;
+                // 回车后：开始现在的选择理解题（AI 念问题 + 显示选项）
+                const qb = document.getElementById('dictQuestionBtn');
+                if(qb){ setTimeout(function(){ qb.click(); }, 450); }
+            });
+        }
         const runPracticeCheck = function () {
+            if(listenTest){ handleDictTestPinyinSubmit(); return; }
             if (practiceChecked) return;
             if (window._dictationMode && !listenTest && !window._dictRecorded) { showToast(t('dv.toast_no_record')); return; }
             if (listenTest && !window._testPlayedOnce) { showToast(t('lt.hint_play_once')); return; }
@@ -30516,6 +30421,7 @@ function renderPractice(exerciseData) {
             if (_playOnce && listenTest) { _playOnce.disabled = false; _playOnce.textContent = t('lt.btn_play_once'); }
             if (listenTest) { window._testPlayedOnce = false; window._dictTestMarkDone = false; }
             const _chkBtn = document.getElementById('practiceCheckBtn'); if (_chkBtn && window._dictationMode) { _chkBtn.disabled = true; if (listenTest) _chkBtn.style.display = 'none'; }
+            if (listenTest) { window._dictFillDone = false; window._dictFillResults = []; if (typeof setupDictTestFill === 'function') setupDictTestFill(); }
             const _asrRes = document.getElementById('dictAsrResult'); if (_asrRes) { _asrRes.style.display = 'none'; _asrRes.innerHTML = ''; }
             const _pcReset = document.getElementById('practiceCompare'); if (_pcReset) { _pcReset.style.display = 'none'; _pcReset.innerHTML = ''; }
             if (window._dictationMode) { try{ updateDictRecordBtn(); }catch(e){} try{ updateDictVoiceHint(); }catch(e){} }
@@ -30643,7 +30549,16 @@ function renderPractice(exerciseData) {
             const correctText = m.answer === 'A' ? m.optionA : m.optionB;
             if (btnEl && !isNotHeard){ btnEl.classList.add(correct ? 'opt-correct' : 'opt-wrong'); }
             const _fbHead = isNotHeard ? ('🎧 没听懂没关系，可以点「🔁 重听」再听一遍。正确答案：' + m.answer + '. ') : (correct ? '✅ 选对了！' : '❌ 选错了。正确答案：' + m.answer + '. ');
-            if (fb) fb.innerHTML = _fbHead + escapeHtml(correctText) + (m.explain ? '<div style="margin-top:4px;">💡 ' + escapeHtml(m.explain) + '</div>' : '') + (_sentenceHtml ? '<div style="margin-top:8px;font-size:0.88rem;color:#475569;">📖 例句：' + _sentenceHtml + '</div>' : '');
+            // 最后出现：音节答案（目标词 + 正确拼音 + 学生填的）+ 选择的答案
+            let _sumHtml = '<div style="margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:8px;">🎯 ' + escapeHtml(t('ext.sum_choice')) + '：<b>' + escapeHtml(opt) + '</b></div>';
+            const _fillRes = window._dictFillResults || [];
+            if(_fillRes.length){
+                _sumHtml += '<div style="margin-top:6px;font-weight:700;color:#1e2b5e;">' + escapeHtml(t('ext.sum_title')) + '</div>';
+                for(const r of _fillRes){
+                    _sumHtml += '<div style="display:flex;gap:8px;align-items:center;margin-top:4px;font-size:0.9rem;"><b style="color:#1e2b5e;">' + escapeHtml(r.word) + '</b><span style="color:#1565c0;font-weight:600;">' + escapeHtml(r.pinyin || '—') + '</span><span style="color:' + (r.ok ? '#27ae60' : '#e74c3c') + ';font-weight:700;">' + escapeHtml(r.user || '（没填）') + '</span>' + (r.ok ? '<span style="color:#27ae60;font-weight:700;">✓</span>' : '<span style="color:#e74c3c;font-weight:700;">✗</span>') + '</div>';
+                }
+            }
+            if (fb) fb.innerHTML = _fbHead + escapeHtml(correctText) + (m.explain ? '<div style="margin-top:4px;">💡 ' + escapeHtml(m.explain) + '</div>' : '') + (_sentenceHtml ? '<div style="margin-top:8px;font-size:0.88rem;color:#475569;">📖 例句：' + _sentenceHtml + '</div>' : '') + _sumHtml;
             const _retryC = document.getElementById('dictRetryBtn');
             if (_retryC) _retryC.style.display = correct ? 'none' : '';
             const _optBtns = document.querySelectorAll('#dictTestOptions .dict-test-opt');
@@ -30804,7 +30719,7 @@ function renderPractice(exerciseData) {
         }
     }
 
-async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=false, retryCount=0){ stopAllSpeech(); primeSpeechSynthesis(); const apiKey=currentApiKey(); if(!apiKey){ alert(t('api_key_required')); return; } const targetLang=targetLangSelect.value; const aiLevel=grammarLevel; const myPracticeToken = practiceSessionToken; const pt=document.getElementById('practiceModalTitle'); if(pt) pt.textContent=t('practice.title'); practiceContent.innerHTML='<div class="loading">'+t('practice.generating')+'</div>'; practiceModal.style.display='block';document.body.style.overflow='hidden'; if(!lastGeneratedSentences.has(grammarPattern)) lastGeneratedSentences.set(grammarPattern,new Set()); if(!lastGeneratedCollocations.has(grammarPattern)) lastGeneratedCollocations.set(grammarPattern,new Set()); const historySet=lastGeneratedSentences.get(grammarPattern); let historyStr=""; const allHistory2=[...new Set([...historySet, ...Array.from(allGeneratedVocabSet).slice(0,100)])]; if(allHistory2.length>0) historyStr="不要与以下任何句子相同："+allHistory2.join("；")+"。"; const usedStructsG=Array.from(usedPracticeStructures); let structureAvoid=""; if(usedStructsG.length>=PRACTICE_STRUCTURES.length){ structureAvoid="上一轮六种结构都已用过，现在重新开始循环，六种结构任选一种。"; } else if(usedStructsG.length>0){ structureAvoid="已用过的句子结构："+usedStructsG.join("、")+"。本次必须换一个未用过的结构。"; } else { structureAvoid="六种结构任选一种。"; } const ruleMetaG=((RULE_MAPS[grammarLevel]||RULE_MAPS[1]||new Map()).get(grammarPattern))||null; let ruleBlockG=''; if(ruleMetaG){ ruleBlockG='\n\n【语法点规则（教材规则表，生成的句子必须遵守）】\n结构：'+ruleMetaG.s; if(ruleMetaG.f) ruleBlockG+='\n功能：'+ruleMetaG.f+'（句中的该结构必须承担此功能）'; if(ruleMetaG.r) ruleBlockG+='\n限制：'+ruleMetaG.r+'（绝不能违反任何一条）'; if(ruleMetaG.pos) ruleBlockG+='\n正例：'+ruleMetaG.pos; if(ruleMetaG.neg) ruleBlockG+='\n反例：'+ruleMetaG.neg+'（生成的句子绝不能与反例同类）'; } const prompt=`你是一位 HSK 汉语教师。请根据以下语法点生成一个"${targetLang}译中文"练习题。\n语法点模式：${grammarPattern} (HSK${grammarLevel})${ruleBlockG}\n\n【难度控制 - 必须遵守】目标语法「${grammarPattern}」按学生所选 HSK${aiLevel} 级出现，但句子中除目标语法外的其他所有用词和语法必须属于 HSK1 级，让句子尽可能简单（句长 4-10 字为宜）。原来按等级的句长/复杂度要求作废：\n  - 句子中除指定语法结构外的其他用词和语法必须严格属于低一级 HSK 等级，让句子简单易听懂\n  - HSK1级：极短句（4-7字），只用最常见基础词汇，简单主谓/主谓宾\n  - HSK2级：短句（5-9字），用基础日常词汇，可含简单状动/动补\n  - HSK3级：中等句（7-14字），用日常词汇，可含趋向补语、结果补语、把字句\n  - HSK4级：中等偏长（10-18字），用较丰富词汇，可含复杂补语结构、关联词\n  - HSK5级：正常中文（12-22字），用丰富词汇，可有一定句法复杂度\n  - 【结构变化】每次生成的句子结构和句型要有变化，不要总用"S+V+O"顺序。可变换：主题评论句、把字句、被字句、存现句、比较句、设问句等，但必须符合当前等级\n  - 如果语法结构本身超出当前难度等级，翻译句也要尽量简单，让学生容易理解\n\n【生成步骤 - 请严格按此顺序执行】\n第1步：先构思一句自然地道的中文句子，这句中文必须使用此语法结构"${grammarPattern}"。\n  - 这句话必须是汉语母语者会自然说出的句子，语序、用词都要地道；必须是真实生活中会说的句子（问路、买东西、点餐、学校、工作、出行等），严禁生僻场景和生活中几乎不会说的话。\n  - 不要先想${targetLang}再翻译成中文——那样容易出语序错误。\n  - 根据难度控制要求选择用词。\n第2步：将构思好的中文句子翻译成${targetLang}。\n  - ${targetLang}翻译必须准确对应中文原意。\n  - 只能使用${targetLang}，禁止夹杂中文或其他语言。\n第3步：自检验证 - 请确认：\n  (a) chineseRaw 确实使用了"${grammarPattern}"这个语法结构？\n  (b) 中文语序是否地道？（主语-状语-动词-宾语 的顺序正确吗？）\n  (c) ${targetLang}翻译是否准确？\n  (d) 句子难度符合 HSK${aiLevel} 级水平吗？\n\n【写出该语法结构的具体形式作为提示】\n【中文翻译带拼音，每个汉字都必须单独用括号标注拼音，拼音之间用空格分开，绝不能将多个字的拼音连在一起。正确示例：我(wǒ) 是(shì) 学(xué) 生(shēng)。错误示例（严禁）：我们(wǒmen)——这是错误的！必须写成：我(wǒ) 们(men)。再强调：每个汉字只对应一个拼音音节！】\n【同时返回不带拼音的中文纯文本 chineseRaw】\n【用${targetLang}给一句简短用法解释 briefExplanation，不超过30字，禁止用中文】\n【句式与结构 - 必须遵守】句子整体结构必须属于以下六种之一：定中、状中、动宾、动补、联合、连谓，并在 structure 字段填写所选结构（只能填这六个之一）。${structureAvoid}\n${historyStr}\n输出 JSON：{"english":"${targetLang}句子","hint":"语法结构","chinese":"带拼音的中文","chineseRaw":"不带拼音的中文","structure":"定中/状中/动宾/动补/联合/连谓之一","briefExplanation":"简短用法解释"}\n只输出 JSON。`; try{ const resp=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`}, body:JSON.stringify({model:'deepseek-v4-pro',thinking:{type:'disabled'}, max_tokens:4096, messages:[{role:'user',content:prompt}], temperature:0.9, response_format:{type:'json_object'}})}); const data=await resp.json(); if(data.error) throw new Error(data.error.message||"API error"); if(!data.choices||!data.choices[0]||!data.choices[0].message) throw new Error("API error"); let content=data.choices[0].message.content; content=content.replace(/```json/g,'').replace(/```/g,'').trim(); let aiResult=safeJsonParse(content); const {chars,pinyins}=parsePinyinString(aiResult.chinese); const chineseRaw=aiResult.chineseRaw||aiResult.chinese.replace(/\([^)]+\)/g,''); if(myPracticeToken !== practiceSessionToken){ return; } const structRawG=normalizePracticeStructure(aiResult.structure); if((!structRawG || (usedPracticeStructures.size<PRACTICE_STRUCTURES.length && usedPracticeStructures.has(structRawG))) && retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const diffCheckG=validateDifficulty(chineseRaw, aiLevel, patternFixedCharsFlat(grammarPattern)); if(!diffCheckG.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } if(allGeneratedVocabSet.has(chineseRaw)){ if(retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } } const validation=validatePracticeSentence(grammarPattern,chineseRaw); if(!validation.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const collRawG2=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collRawG2&&!chineseRaw.includes(collRawG2)&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } historySet.add(chineseRaw); if(structRawG){ if(usedPracticeStructures.size>=PRACTICE_STRUCTURES.length) usedPracticeStructures.clear(); usedPracticeStructures.add(structRawG); } const collSaveG=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collSaveG) lastGeneratedCollocations.get(grammarPattern).add(collSaveG); if(historySet.size>100){ const arr=Array.from(historySet); arr.shift(); lastGeneratedSentences.set(grammarPattern,new Set(arr)); } allGeneratedVocabSet.add(chineseRaw); saveGenHistory(); let finalRawG=chineseRaw, finalCharsG=chars, finalPinyinsG=pinyins; const _keepG = patternFixedCharsFlat(grammarPattern); const _mcqJobG = (window._dictationTestState && typeof generateListeningMCQAI === 'function') ? generateListeningMCQAI(chineseRaw, grammarPattern, '', grammarLevel, false).catch(function(){ return null; }) : Promise.resolve(null); const _dbRevG = await doubaoReviewGeneratedChinese(chineseRaw, '语法听力练习题', (_keepG && _keepG.length) ? _keepG : [grammarPattern]); if(_dbRevG && _dbRevG.text){ const _revRawG = String(_dbRevG.text).trim(); if(_revRawG !== chineseRaw && validatePracticeSentence(grammarPattern, _revRawG).valid){ const _pyG = await askPinyinForText(_revRawG); const _pyPartsG = _pyG ? String(_pyG).trim().split(' ').filter(Boolean) : []; finalRawG = _revRawG; finalCharsG = _revRawG.split(''); finalPinyinsG = finalCharsG.map(function(ch,ci){ return _pyPartsG[ci] || ''; }); historySet.add(finalRawG); allGeneratedVocabSet.add(finalRawG); saveGenHistory(); } } if(!forceNew||!lastGrammarMeta.has(grammarPattern)) lastGrammarMeta.set(grammarPattern,{brief:aiResult.briefExplanation||'',hint:aiResult.hint}); const meta=lastGrammarMeta.get(grammarPattern); const exerciseData={grammarPattern, grammarLevel, english:aiResult.english, hint:forceNew?meta.hint:aiResult.hint, chineseRaw:finalRawG, chars:finalCharsG, pinyins:finalPinyinsG, briefExplanation:forceNew?meta.brief:aiResult.briefExplanation||''}; const gEntry=usedMap.get(grammarPattern); if(!gEntry){ usedMap.set(grammarPattern,{count:0, correctCount:0, practiceCount:0, level:grammarLevel, examples:[]}); } saveFullState(); updateGrammarDisplayByLevel(grammarLevel); renderTrackList(); if(window._dictationTestState){ try{ let _mcqR = await _mcqJobG; if(_mcqR && finalRawG !== chineseRaw){ _mcqR = await generateListeningMCQAI(finalRawG, grammarPattern, '', grammarLevel, false); } exerciseData.mcq = _mcqR; }catch(e){ exerciseData.mcq = null; } } renderPractice(exerciseData); }catch(err){ if(myPracticeToken === practiceSessionToken){ practiceContent.innerHTML=`<div class="loading" style="color:red;">`+t('practice.loading_fail')+err.message+`</div>`; } } }
+async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=false, retryCount=0){ stopAllSpeech(); primeSpeechSynthesis(); const apiKey=currentApiKey(); if(!apiKey){ alert(t('api_key_required')); return; } const targetLang=targetLangSelect.value; const aiLevel=grammarLevel; const myPracticeToken = practiceSessionToken; const pt=document.getElementById('practiceModalTitle'); if(pt) pt.textContent=t('practice.title'); practiceContent.innerHTML='<div class="loading">'+t('practice.generating')+'</div>'; practiceModal.style.display='block';document.body.style.overflow='hidden'; if(!lastGeneratedSentences.has(grammarPattern)) lastGeneratedSentences.set(grammarPattern,new Set()); if(!lastGeneratedCollocations.has(grammarPattern)) lastGeneratedCollocations.set(grammarPattern,new Set()); const historySet=lastGeneratedSentences.get(grammarPattern); let historyStr=""; const allHistory2=[...new Set([...historySet, ...Array.from(allGeneratedVocabSet).slice(0,100)])]; if(allHistory2.length>0) historyStr="不要与以下任何句子相同："+allHistory2.join("；")+"。"; const usedStructsG=Array.from(usedPracticeStructures); let structureAvoid=""; if(usedStructsG.length>=PRACTICE_STRUCTURES.length){ structureAvoid="上一轮六种结构都已用过，现在重新开始循环，六种结构任选一种。"; } else if(usedStructsG.length>0){ structureAvoid="已用过的句子结构："+usedStructsG.join("、")+"。本次必须换一个未用过的结构。"; } else { structureAvoid="六种结构任选一种。"; } const ruleMetaG=((RULE_MAPS[grammarLevel]||RULE_MAPS[1]||new Map()).get(grammarPattern))||null; let ruleBlockG=''; if(ruleMetaG){ ruleBlockG='\n\n【语法点规则（教材规则表，生成的句子必须遵守）】\n结构：'+ruleMetaG.s; if(ruleMetaG.f) ruleBlockG+='\n功能：'+ruleMetaG.f+'（句中的该结构必须承担此功能）'; if(ruleMetaG.r) ruleBlockG+='\n限制：'+ruleMetaG.r+'（绝不能违反任何一条）'; if(ruleMetaG.pos) ruleBlockG+='\n正例：'+ruleMetaG.pos; if(ruleMetaG.neg) ruleBlockG+='\n反例：'+ruleMetaG.neg+'（生成的句子绝不能与反例同类）'; } const prompt=`你是一位 HSK 汉语教师。请根据以下语法点生成一个"${targetLang}译中文"练习题。\n语法点模式：${grammarPattern} (HSK${grammarLevel})${ruleBlockG}\n\n【难度控制 - 必须遵守】目标语法「${grammarPattern}」按学生所选 HSK${aiLevel} 级出现，但句子中除目标语法外的其他所有用词和语法必须属于 HSK1 级，让句子尽可能简单（句长 4-10 字为宜）。原来按等级的句长/复杂度要求作废：\n  - 句子中除指定语法结构外的其他用词和语法必须严格属于低一级 HSK 等级，让句子简单易听懂\n  - HSK1级：极短句（4-7字），只用最常见基础词汇，简单主谓/主谓宾\n  - HSK2级：短句（5-9字），用基础日常词汇，可含简单状动/动补\n  - HSK3级：中等句（7-14字），用日常词汇，可含趋向补语、结果补语、把字句\n  - HSK4级：中等偏长（10-18字），用较丰富词汇，可含复杂补语结构、关联词\n  - HSK5级：正常中文（12-22字），用丰富词汇，可有一定句法复杂度\n  - 【结构变化】每次生成的句子结构和句型要有变化，不要总用"S+V+O"顺序。可变换：主题评论句、把字句、被字句、存现句、比较句、设问句等，但必须符合当前等级\n  - 如果语法结构本身超出当前难度等级，翻译句也要尽量简单，让学生容易理解\n\n【生成步骤 - 请严格按此顺序执行】\n第1步：先构思一句自然地道的中文句子，这句中文必须使用此语法结构"${grammarPattern}"。\n  - 这句话必须是汉语母语者会自然说出的句子，语序、用词都要地道；必须是真实生活中会说的句子（问路、买东西、点餐、学校、工作、出行等），严禁生僻场景和生活中几乎不会说的话；必须口语化——像日常聊天里说出来的话，多用口语语气词（吧、呢、啊、啦），禁止成语、文言词和正式书面句式（如「致力于」「然而」「不仅…而且」等）。\n  - 不要先想${targetLang}再翻译成中文——那样容易出语序错误。\n  - 根据难度控制要求选择用词。\n第2步：将构思好的中文句子翻译成${targetLang}。\n  - ${targetLang}翻译必须准确对应中文原意。\n  - 只能使用${targetLang}，禁止夹杂中文或其他语言。\n第3步：自检验证 - 请确认：\n  (a) chineseRaw 确实使用了"${grammarPattern}"这个语法结构？\n  (b) 中文语序是否地道？（主语-状语-动词-宾语 的顺序正确吗？）\n  (c) ${targetLang}翻译是否准确？\n  (d) 句子难度符合 HSK${aiLevel} 级水平吗？\n\n【写出该语法结构的具体形式作为提示】\n【中文翻译带拼音，每个汉字都必须单独用括号标注拼音，拼音之间用空格分开，绝不能将多个字的拼音连在一起。正确示例：我(wǒ) 是(shì) 学(xué) 生(shēng)。错误示例（严禁）：我们(wǒmen)——这是错误的！必须写成：我(wǒ) 们(men)。再强调：每个汉字只对应一个拼音音节！】\n【同时返回不带拼音的中文纯文本 chineseRaw】\n【用${targetLang}给一句简短用法解释 briefExplanation，不超过30字，禁止用中文】\n【句式与结构 - 必须遵守】句子整体结构必须属于以下六种之一：定中、状中、动宾、动补、联合、连谓，并在 structure 字段填写所选结构（只能填这六个之一）。${structureAvoid}\n${historyStr}\n输出 JSON：{"english":"${targetLang}句子","hint":"语法结构","chinese":"带拼音的中文","chineseRaw":"不带拼音的中文","structure":"定中/状中/动宾/动补/联合/连谓之一","briefExplanation":"简短用法解释"}\n只输出 JSON。`; try{ const resp=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`}, body:JSON.stringify({model:'deepseek-v4-pro',thinking:{type:'disabled'}, max_tokens:4096, messages:[{role:'user',content:prompt}], temperature:0.9, response_format:{type:'json_object'}})}); const data=await resp.json(); if(data.error) throw new Error(data.error.message||"API error"); if(!data.choices||!data.choices[0]||!data.choices[0].message) throw new Error("API error"); let content=data.choices[0].message.content; content=content.replace(/```json/g,'').replace(/```/g,'').trim(); let aiResult=safeJsonParse(content); const {chars,pinyins}=parsePinyinString(aiResult.chinese); const chineseRaw=aiResult.chineseRaw||aiResult.chinese.replace(/\([^)]+\)/g,''); if(myPracticeToken !== practiceSessionToken){ return; } const structRawG=normalizePracticeStructure(aiResult.structure); if((!structRawG || (usedPracticeStructures.size<PRACTICE_STRUCTURES.length && usedPracticeStructures.has(structRawG))) && retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const diffCheckG=validateDifficulty(chineseRaw, aiLevel, patternFixedCharsFlat(grammarPattern)); if(!diffCheckG.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } if(allGeneratedVocabSet.has(chineseRaw)){ if(retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } } const validation=validatePracticeSentence(grammarPattern,chineseRaw); if(!validation.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const collRawG2=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collRawG2&&!chineseRaw.includes(collRawG2)&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } historySet.add(chineseRaw); if(structRawG){ if(usedPracticeStructures.size>=PRACTICE_STRUCTURES.length) usedPracticeStructures.clear(); usedPracticeStructures.add(structRawG); } const collSaveG=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collSaveG) lastGeneratedCollocations.get(grammarPattern).add(collSaveG); if(historySet.size>100){ const arr=Array.from(historySet); arr.shift(); lastGeneratedSentences.set(grammarPattern,new Set(arr)); } allGeneratedVocabSet.add(chineseRaw); saveGenHistory(); let finalRawG=chineseRaw, finalCharsG=chars, finalPinyinsG=pinyins; const _keepG = patternFixedCharsFlat(grammarPattern); const _mcqJobG = (window._dictationTestState && typeof generateListeningMCQAI === 'function') ? generateListeningMCQAI(chineseRaw, grammarPattern, '', grammarLevel, false).catch(function(){ return null; }) : Promise.resolve(null); const _dbRevG = await doubaoReviewGeneratedChinese(chineseRaw, '语法听力练习题', (_keepG && _keepG.length) ? _keepG : [grammarPattern]); if(_dbRevG && _dbRevG.text){ const _revRawG = String(_dbRevG.text).trim(); if(_revRawG !== chineseRaw && validatePracticeSentence(grammarPattern, _revRawG).valid){ const _pyG = await askPinyinForText(_revRawG); const _pyPartsG = _pyG ? String(_pyG).trim().split(' ').filter(Boolean) : []; finalRawG = _revRawG; finalCharsG = _revRawG.split(''); finalPinyinsG = finalCharsG.map(function(ch,ci){ return _pyPartsG[ci] || ''; }); historySet.add(finalRawG); allGeneratedVocabSet.add(finalRawG); saveGenHistory(); } } if(!forceNew||!lastGrammarMeta.has(grammarPattern)) lastGrammarMeta.set(grammarPattern,{brief:aiResult.briefExplanation||'',hint:aiResult.hint}); const meta=lastGrammarMeta.get(grammarPattern); const exerciseData={grammarPattern, grammarLevel, english:aiResult.english, hint:forceNew?meta.hint:aiResult.hint, chineseRaw:finalRawG, chars:finalCharsG, pinyins:finalPinyinsG, briefExplanation:forceNew?meta.brief:aiResult.briefExplanation||''}; const gEntry=usedMap.get(grammarPattern); if(!gEntry){ usedMap.set(grammarPattern,{count:0, correctCount:0, practiceCount:0, level:grammarLevel, examples:[]}); } saveFullState(); updateGrammarDisplayByLevel(grammarLevel); renderTrackList(); if(window._dictationTestState){ try{ let _mcqR = await _mcqJobG; if(_mcqR && finalRawG !== chineseRaw){ _mcqR = await generateListeningMCQAI(finalRawG, grammarPattern, '', grammarLevel, false); } exerciseData.mcq = _mcqR; }catch(e){ exerciseData.mcq = null; } } renderPractice(exerciseData); }catch(err){ if(myPracticeToken === practiceSessionToken){ practiceContent.innerHTML=`<div class="loading" style="color:red;">`+t('practice.loading_fail')+err.message+`</div>`; } } }
     // 快捷键监听（使用自定义键位）
     document.addEventListener('keydown', (e) => {
         if (practiceModal.style.display !== 'block') return;
