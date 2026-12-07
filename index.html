@@ -633,6 +633,10 @@
         .practice-input-box input.hl-skip { border-bottom-color: #cbd5e1; background: #f8fafc; color: #94a3b8; }
         /* 听打：录音播放时横线下方随录音移动的光标 */
         .practice-input-box input.dict-play-cursor { border-bottom-color: #0ea5e9; background: #e0f2fe; }
+        /* 聊天：文字/语音模式切换 */
+        .chat-mode-btn { padding: 4px 14px; border-radius: 14px; border: 1.5px solid #d0dae8; background: #fff; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: #475569; }
+        .chat-mode-btn.active { background: #1e2b5e; color: #fff; border-color: #1e2b5e; }
+        .chat-repeat-btn { font-size: 0.72rem; padding: 4px 10px; border-radius: 14px; border: 1px solid #f0c040; background: #fffde7; cursor: pointer; color: #b45309; }
         /* 听打录音模式：标不懂 → 录音输入 → AI检查 */
         .dict-voice-toolbar { margin: 2px 0 14px; text-align: center; }
         .dict-voice-hint { display: inline-block; background: #fff7ed; border: 1.5px solid #fdba74; color: #b45309; border-radius: 14px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; line-height: 1.6; max-width: 640px; }
@@ -1025,6 +1029,11 @@
             </div>
         </div>
         <div class="chat-input-area">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <button id="chatModeTextBtn" class="chat-mode-btn" type="button">⌨️ 文字模式</button>
+                <button id="chatModeVoiceBtn" class="chat-mode-btn" type="button">🎤 语音模式</button>
+                <span id="chatModeHint" style="font-size:0.76rem;color:#94a3b8;"></span>
+            </div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:0.8rem;">
                 <label style="display:flex;align-items:center;gap:6px;color:#475569;font-weight:600;">
                     <span id="chatAiLevelLabel">🎛️ AI 对话难度等级</span>
@@ -23119,10 +23128,18 @@ ${infoRule}
             cleanupTencentAsr();
             return;
         }
+        if(window._chatRepeatTarget){
+            cleanupTencentAsr();
+            updateVoiceHint();
+            try{ chatRepeatFlow(text); }catch(e){}
+            return;
+        }
         userInput.value = text ? (base ? base + '，' : '') + text : base;
         if(text) userInput.focus();
         cleanupTencentAsr();
         updateVoiceHint();
+        // 语音模式：识别完成自动发送（中英混合也能识别）
+        if(text && chatInputMode === 'voice' && sendBtn && !sendBtn.disabled){ try{ sendBtn.click(); }catch(e){} }
     }
     function stopTencentRecording(){
         // 正在「打开麦克风/建立连接」阶段就点了结束：作废这次开始，稍后异步流程会自动收尾
@@ -23367,6 +23384,7 @@ ${infoRule}
                 '<button class="speak-btn" onclick="window._readMsg(\'' + safeSpeak + '\')" style="font-size:0.72rem;padding:4px 10px;border-radius:14px;border:1px solid #d0d8e4;background:#f8fafc;cursor:pointer;">' + t('chat.speak') + '</button>' +
                 '<button id="' + msgId + '_btn" onclick="window._translateToggle(\'' + safeRaw + '\',\'' + msgId + '\')" style="font-size:0.72rem;padding:4px 10px;border-radius:14px;border:1px solid #d0d8e4;background:#f8fafc;cursor:pointer;">' + t('chat.translate') + '</button>' +
                 '<button onclick="window._favMsg(\'' + safeRaw + '\',\'\')" style="font-size:0.72rem;padding:4px 10px;border-radius:14px;border:1px solid #f0c040;background:#fffde7;cursor:pointer;color:#e67e22;">⭐</button>' +
+                ((typeof chatInputMode !== 'undefined' && chatInputMode === 'voice' && /[\u4e00-\u9fff]/.test(String(speakRaw || ''))) ? '<button class="chat-repeat-btn" data-target="' + safeSpeak + '" onclick="window._chatRepeatStart(this)">🎤 跟读</button>' : '') +
                 '</div>' +
                 '<div id="' + msgId + '_tr" style="display:none;margin-top:6px;font-size:0.85rem;line-height:1.6;"></div>' +
                 '</div><div class="timestamp">' + new Date().toLocaleTimeString() + '</div>';
@@ -28279,6 +28297,130 @@ async function handleEndConversation(){
         saveChatHistory();
         addAssistantMessage(replyRaw.replace(/\n/g, '<br>'), true, replyRaw, replyRaw);
     }
+    // ========== 聊天：文字模式 / 语音模式 ==========
+    let chatInputMode = 'text';
+    function applyChatInputMode(){
+        try{
+            chatInputMode = (localStorage.getItem('CHAT_INPUT_MODE') === 'voice') ? 'voice' : 'text';
+        }catch(e){ chatInputMode = 'text'; }
+        const textBtn = document.getElementById('chatModeTextBtn');
+        const voiceModeBtn = document.getElementById('chatModeVoiceBtn');
+        const hintEl = document.getElementById('chatModeHint');
+        const vbtn = document.getElementById('voiceBtn');
+        const autoRead = document.getElementById('autoReadCheckbox');
+        if(textBtn) textBtn.classList.toggle('active', chatInputMode === 'text');
+        if(voiceModeBtn) voiceModeBtn.classList.toggle('active', chatInputMode === 'voice');
+        if(vbtn) vbtn.style.display = (chatInputMode === 'voice') ? '' : 'none';
+        if(autoRead){
+            if(chatInputMode === 'voice'){ autoRead.checked = true; autoRead.disabled = true; }
+            else { autoRead.disabled = false; }
+        }
+        if(hintEl) hintEl.textContent = (chatInputMode === 'voice') ? '说话自动发送 · AI 语音回复 · 可中英混合' : '打字输入 · AI 文字回复';
+        try{ updateVoiceHint(); }catch(e){}
+    }
+    function setChatInputMode(mode){
+        try{ localStorage.setItem('CHAT_INPUT_MODE', mode); }catch(e){}
+        applyChatInputMode();
+        if(mode === 'voice'){ showToast('🎤 语音模式：点麦克风说话，说完自动发送，AI 语音回复'); }
+        else { showToast('⌨️ 文字模式：打字发送'); }
+    }
+    // AI 给的中文句子：朗读 / 解释（收藏用已有的 window._favMsg）
+    window._chatSpeakText = function(txt){ if(!txt) return; try{ speakChatTextWithTts(txt); }catch(e){} };
+    window._chatExplainText = async function(txt, msgId){
+        const box = document.getElementById(msgId + '_box');
+        if(!box) return;
+        if(box.dataset.loaded){ box.style.display = (box.style.display === 'none') ? 'block' : 'none'; return; }
+        box.style.display = 'block';
+        box.dataset.loaded = '1';
+        box.innerHTML = '⏳';
+        const apiKey = currentApiKey();
+        if(!apiKey){ box.textContent = t('api_key_required'); return; }
+        try{
+            const lang = targetLangSelect ? targetLangSelect.value : 'English';
+            const prompt = '你是HSK中文教师。请解释这句中文：「' + txt + '」。用' + lang + '从三方面说明：①结构：词语/语法构成、语序、搭配；②语义：表达什么意思、和近义说法的区别；③语用（最重要）：中国人在什么情景、什么时候、什么情况下最常说，举典型生活场景。输出JSON：{"detail":"解释文本"}';
+            const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:2048, messages:[{ role:'user', content:prompt }], temperature:0.3, response_format:{ type:'json_object' }, signal: aiFetchSignal(null, 30000) }) });
+            const data = await resp.json();
+            if(data.error) throw new Error(data.error.message || 'API error');
+            if(!data.choices || !data.choices[0] || !data.choices[0].message) throw new Error('API error');
+            let c = data.choices[0].message.content;
+            c = c.replace(/```json/g,'').replace(/```/g,'').trim();
+            const r = safeJsonParse(c);
+            box.innerHTML = escapeHtml(String((r && r.detail) || '')).split('\n').join('<br>');
+        }catch(e){ box.textContent = t('zms.analysis_fail'); }
+    };
+    // 跟读 AI 的句子：录音 → 对比原句给反馈
+    window._chatRepeatStart = function(el){
+        if(voiceIsRecording){ showToast('正在录音中，请先结束当前录音'); return; }
+        const t = el ? (el.getAttribute('data-target') || '') : '';
+        if(!t){ showToast('没有可跟读的句子'); return; }
+        window._chatRepeatTarget = t;
+        showToast('🎤 跟读开始，说完再点一次麦克风结束');
+        try{ startTencentRecording('chat'); }catch(e){ showToast('无法启动录音：' + String((e && e.message) || e)); }
+    };
+    async function chatRepeatFlow(text){
+        const target = window._chatRepeatTarget || '';
+        window._chatRepeatTarget = null;
+        if(!text){ showToast('未识别到跟读内容，请再试一次'); return; }
+        addMessage('user', '🎤 跟读：' + text);
+        showChatThinkingIndicator();
+        const apiKey = currentApiKey();
+        try{
+            const lang = targetLangSelect ? targetLangSelect.value : 'English';
+            const prompt = '你是中文口语老师。学生刚才听了一句话：「' + target + '」，然后跟读。语音识别出的跟读文本是：「' + text + '」。请逐字对比两句，找出漏字、多字、错字、语序问题，并推测可能的发音问题。用' + lang + '简短说明（40字内），再给出正确的中文句子。输出JSON：{"note":"说明","chinese":"正确的中文句子"}';
+            const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:2048, messages:[{ role:'user', content:prompt }], temperature:0.3, response_format:{ type:'json_object' }, signal: aiFetchSignal(null, 30000) }) });
+            const data = await resp.json();
+            if(data.error) throw new Error(data.error.message || 'API error');
+            if(!data.choices || !data.choices[0] || !data.choices[0].message) throw new Error('API error');
+            let c = data.choices[0].message.content;
+            c = c.replace(/```json/g,'').replace(/```/g,'').trim();
+            const r = safeJsonParse(c);
+            const chinese = String((r && r.chinese) || target || '');
+            const note = String((r && r.note) || '');
+            const html = (note ? '<div style="font-size:0.85rem;color:#64748b;margin-bottom:6px;">💬 ' + escapeHtml(note) + '</div>' : '') + '<div style="font-size:1.05rem;color:#1e2b5e;font-weight:700;">✅ ' + escapeHtml(chinese) + '</div>';
+            addAssistantMessage(html, true, chinese, chinese);
+            if(chatInputMode === 'voice'){ try{ speakChatTextWithTts(chinese); }catch(e){} }
+        }catch(e){
+            addAssistantMessage(t('analysis.reply_fail') + chatErrorDetail());
+        }finally{
+            hideChatThinkingIndicator();
+        }
+    }
+    // 中英混合输入 → AI 翻译成中文显示在自己的聊天轮次（朗读/收藏/解释），并语音回复，再正常聊天
+    async function chatMixedTranslateFlow(text){
+        const apiKey = currentApiKey();
+        showChatThinkingIndicator();
+        try{
+            let chinese = '';
+            if(apiKey){
+                try{
+                    const prompt = '学生说了一句中英混合的话：「' + text + '」。请把它翻译成一句地道、自然、口语化的中文（完整保留原意，英语部分和汉语部分融合成自然的中文表达）。输出JSON：{"chinese":"中文翻译"}';
+                    const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:1024, messages:[{ role:'user', content:prompt }], temperature:0.3, response_format:{ type:'json_object' }, signal: aiFetchSignal(null, 20000) }) });
+                    const data = await resp.json();
+                    if(!data.error && data.choices && data.choices[0] && data.choices[0].message){
+                        let c = data.choices[0].message.content;
+                        c = c.replace(/```json/g,'').replace(/```/g,'').trim();
+                        const r = safeJsonParse(c);
+                        chinese = String((r && r.chinese) || '').trim();
+                    }
+                }catch(e){}
+            }
+            hideChatThinkingIndicator();
+            if(chinese){
+                const msgId = 'mix_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                const esc = escapeHtml(chinese).replace(/"/g, '&quot;').replace(/'/g, "\\'");
+                const html = '<div style="font-size:1.05rem;color:#1e2b5e;font-weight:700;">' + escapeHtml(chinese) + '</div>'
+                    + '<div class="how-say-btns">'
+                    + '<button onclick="window._chatSpeakText(\'' + esc + '\')" style="font-size:0.72rem;padding:4px 10px;border-radius:14px;border:1px solid #d0d8e4;background:#f8fafc;cursor:pointer;">🔊 朗读</button>'
+                    + '<button onclick="window._favMsg(\'' + esc + '\',\'\')" style="font-size:0.72rem;padding:4px 10px;border-radius:14px;border:1px solid #f0c040;background:#fffde7;cursor:pointer;color:#e67e22;">⭐ 收藏</button>'
+                    + '<button onclick="window._chatExplainText(\'' + esc + '\',\'' + msgId + '\')" style="font-size:0.72rem;padding:4px 10px;border-radius:14px;border:1px solid #e67e22;background:#fff8f0;cursor:pointer;color:#e67e22;">📖 解释</button>'
+                    + '</div><div id="' + msgId + '_box" style="display:none;margin-top:8px;padding:10px;background:#fef9f0;border:1.5px solid #f0c78e;border-radius:12px;font-size:0.85rem;color:#334155;line-height:1.6;max-height:360px;overflow-y:auto;"></div>';
+                addAssistantMessage(html, true, chinese, chinese);
+                if(chatInputMode === 'voice' || (document.getElementById('autoReadCheckbox') && document.getElementById('autoReadCheckbox').checked)){ try{ speakChatTextWithTts(chinese); }catch(e){} }
+            }
+        }catch(e){ hideChatThinkingIndicator(); }
+        // 继续让 AI 正常聊天回复（混合句不做纠错分析）
+        await finishChatCorrectionFlow(text, [], '', { analyze:false });
+    }
     async function handleUserMessage(){
         if(window._chatBusy) return;
         let text = userInput.value.trim();
@@ -28299,6 +28441,11 @@ async function handleEndConversation(){
                 sessionUserMessages.push(text);
                 // 词语追踪实时更新：这句话用到的词立即计入 count 和 usage examples（不等结束对话）；「怎么说」参考答案不计入
                 if(!isZmsUsedSentence(text)){ trackVocabUsageRealtime(text); }
+            }
+            // 中英混合输入：AI 翻译成中文显示在自己的聊天轮次（朗读/收藏/解释），并语音回复
+            if(/[\u4e00-\u9fff]/.test(text) && /[A-Za-z]{2,}/.test(text)){
+                await chatMixedTranslateFlow(text);
+                return;
             }
             // 英语/外语输入：不纠错，直接正常聊天
             if(!/[\u4e00-\u9fff]/.test(text)){
@@ -30757,7 +30904,7 @@ function renderPractice(exerciseData) {
         }
     }
 
-async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=false, retryCount=0){ stopAllSpeech(); primeSpeechSynthesis(); const apiKey=currentApiKey(); if(!apiKey){ alert(t('api_key_required')); return; } const targetLang=targetLangSelect.value; const aiLevel=grammarLevel; const myPracticeToken = practiceSessionToken; const pt=document.getElementById('practiceModalTitle'); if(pt) pt.textContent=t('practice.title'); practiceContent.innerHTML='<div class="loading">'+t('practice.generating')+'</div>'; practiceModal.style.display='block';document.body.style.overflow='hidden'; if(!lastGeneratedSentences.has(grammarPattern)) lastGeneratedSentences.set(grammarPattern,new Set()); if(!lastGeneratedCollocations.has(grammarPattern)) lastGeneratedCollocations.set(grammarPattern,new Set()); const historySet=lastGeneratedSentences.get(grammarPattern); let historyStr=""; const allHistory2=[...new Set([...historySet, ...Array.from(allGeneratedVocabSet).slice(0,100)])]; if(allHistory2.length>0) historyStr="不要与以下任何句子相同："+allHistory2.join("；")+"。"; const usedStructsG=Array.from(usedPracticeStructures); let structureAvoid=""; if(usedStructsG.length>=PRACTICE_STRUCTURES.length){ structureAvoid="上一轮六种结构都已用过，现在重新开始循环，六种结构任选一种。"; } else if(usedStructsG.length>0){ structureAvoid="已用过的句子结构："+usedStructsG.join("、")+"。本次必须换一个未用过的结构。"; } else { structureAvoid="六种结构任选一种。"; } const ruleMetaG=((RULE_MAPS[grammarLevel]||RULE_MAPS[1]||new Map()).get(grammarPattern))||null; let ruleBlockG=''; if(ruleMetaG){ ruleBlockG='\n\n【语法点规则（教材规则表，生成的句子必须遵守）】\n结构：'+ruleMetaG.s; if(ruleMetaG.f) ruleBlockG+='\n功能：'+ruleMetaG.f+'（句中的该结构必须承担此功能）'; if(ruleMetaG.r) ruleBlockG+='\n限制：'+ruleMetaG.r+'（绝不能违反任何一条）'; if(ruleMetaG.pos) ruleBlockG+='\n正例：'+ruleMetaG.pos; if(ruleMetaG.neg) ruleBlockG+='\n反例：'+ruleMetaG.neg+'（生成的句子绝不能与反例同类）'; } const prompt=`你是一位 HSK 汉语教师。请根据以下语法点生成一个"${targetLang}译中文"练习题。\n语法点模式：${grammarPattern} (HSK${grammarLevel})${ruleBlockG}\n\n【难度控制 - 必须遵守】目标语法「${grammarPattern}」按学生所选 HSK${aiLevel} 级出现，但句子中除目标语法外的其他所有用词和语法必须属于 HSK1 级，让句子尽可能简单（句长 4-10 字为宜）。原来按等级的句长/复杂度要求作废：\n  - 句子中除指定语法结构外的其他用词和语法必须严格属于低一级 HSK 等级，让句子简单易听懂\n  - HSK1级：极短句（4-7字），只用最常见基础词汇，简单主谓/主谓宾\n  - HSK2级：短句（5-9字），用基础日常词汇，可含简单状动/动补\n  - HSK3级：中等句（7-14字），用日常词汇，可含趋向补语、结果补语、把字句\n  - HSK4级：中等偏长（10-18字），用较丰富词汇，可含复杂补语结构、关联词\n  - HSK5级：正常中文（12-22字），用丰富词汇，可有一定句法复杂度\n  - 【结构变化】每次生成的句子结构和句型要有变化，不要总用"S+V+O"顺序。可变换：主题评论句、把字句、被字句、存现句、比较句、设问句等，但必须符合当前等级\n  - 如果语法结构本身超出当前难度等级，翻译句也要尽量简单，让学生容易理解\n\n【生成步骤 - 请严格按此顺序执行】\n第1步：先构思一句自然地道的中文句子，这句中文必须使用此语法结构"${grammarPattern}"。\n  - 这句话必须是汉语母语者会自然说出的句子，语序、用词都要地道；必须是真实生活中会说的句子（问路、买东西、点餐、学校、工作、出行等），严禁生僻场景和生活中几乎不会说的话；必须口语化——像日常聊天里说出来的话，多用口语语气词（吧、呢、啊、啦），禁止成语、文言词和正式书面句式（如「致力于」「然而」「不仅…而且」等）。\n  - 不要先想${targetLang}再翻译成中文——那样容易出语序错误。\n  - 根据难度控制要求选择用词。\n第2步：将构思好的中文句子翻译成${targetLang}。\n  - ${targetLang}翻译必须准确对应中文原意。\n  - 只能使用${targetLang}，禁止夹杂中文或其他语言。\n第3步：自检验证 - 请确认：\n  (a) chineseRaw 确实使用了"${grammarPattern}"这个语法结构？\n  (b) 中文语序是否地道？（主语-状语-动词-宾语 的顺序正确吗？）\n  (c) ${targetLang}翻译是否准确？\n  (d) 句子难度符合 HSK${aiLevel} 级水平吗？\n\n【写出该语法结构的具体形式作为提示】\n【中文翻译带拼音，每个汉字都必须单独用括号标注拼音，拼音之间用空格分开，绝不能将多个字的拼音连在一起。正确示例：我(wǒ) 是(shì) 学(xué) 生(shēng)。错误示例（严禁）：我们(wǒmen)——这是错误的！必须写成：我(wǒ) 们(men)。再强调：每个汉字只对应一个拼音音节！】\n【同时返回不带拼音的中文纯文本 chineseRaw】\n【用${targetLang}给一句简短用法解释 briefExplanation，不超过30字，禁止用中文】\n【句式与结构 - 必须遵守】句子整体结构必须属于以下六种之一：定中、状中、动宾、动补、联合、连谓，并在 structure 字段填写所选结构（只能填这六个之一）。${structureAvoid}\n${historyStr}\n输出 JSON：{"english":"${targetLang}句子","hint":"语法结构","chinese":"带拼音的中文","chineseRaw":"不带拼音的中文","structure":"定中/状中/动宾/动补/联合/连谓之一","briefExplanation":"简短用法解释"}\n只输出 JSON。`; try{ const resp=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`}, body:JSON.stringify({model:'deepseek-v4-pro',thinking:{type:'disabled'}, max_tokens:4096, messages:[{role:'user',content:prompt}], temperature:0.9, response_format:{type:'json_object'}})}); const data=await resp.json(); if(data.error) throw new Error(data.error.message||"API error"); if(!data.choices||!data.choices[0]||!data.choices[0].message) throw new Error("API error"); let content=data.choices[0].message.content; content=content.replace(/```json/g,'').replace(/```/g,'').trim(); let aiResult=safeJsonParse(content); const {chars,pinyins}=parsePinyinString(aiResult.chinese); const chineseRaw=aiResult.chineseRaw||aiResult.chinese.replace(/\([^)]+\)/g,''); if(myPracticeToken !== practiceSessionToken){ return; } const structRawG=normalizePracticeStructure(aiResult.structure); if((!structRawG || (usedPracticeStructures.size<PRACTICE_STRUCTURES.length && usedPracticeStructures.has(structRawG))) && retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const diffCheckG=validateDifficulty(chineseRaw, aiLevel, patternFixedCharsFlat(grammarPattern)); if(!diffCheckG.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } if(allGeneratedVocabSet.has(chineseRaw)){ if(retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } } const validation=validatePracticeSentence(grammarPattern,chineseRaw); if(!validation.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const collRawG2=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collRawG2&&!chineseRaw.includes(collRawG2)&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } historySet.add(chineseRaw); if(structRawG){ if(usedPracticeStructures.size>=PRACTICE_STRUCTURES.length) usedPracticeStructures.clear(); usedPracticeStructures.add(structRawG); } const collSaveG=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collSaveG) lastGeneratedCollocations.get(grammarPattern).add(collSaveG); if(historySet.size>100){ const arr=Array.from(historySet); arr.shift(); lastGeneratedSentences.set(grammarPattern,new Set(arr)); } allGeneratedVocabSet.add(chineseRaw); saveGenHistory(); let finalRawG=chineseRaw, finalCharsG=chars, finalPinyinsG=pinyins; const _keepG = patternFixedCharsFlat(grammarPattern); const _mcqJobG = (window._dictationTestState && typeof generateListeningMCQAI === 'function') ? generateListeningMCQAI(chineseRaw, grammarPattern, '', grammarLevel, false).catch(function(){ return null; }) : Promise.resolve(null); const _dbRevG = await doubaoReviewGeneratedChinese(chineseRaw, '语法听力练习题', (_keepG && _keepG.length) ? _keepG : [grammarPattern]); if(_dbRevG && _dbRevG.text){ const _revRawG = String(_dbRevG.text).trim(); if(_revRawG !== chineseRaw && validatePracticeSentence(grammarPattern, _revRawG).valid){ const _pyG = await askPinyinForText(_revRawG); const _pyPartsG = _pyG ? String(_pyG).trim().split(' ').filter(Boolean) : []; finalRawG = _revRawG; finalCharsG = _revRawG.split(''); finalPinyinsG = finalCharsG.map(function(ch,ci){ return _pyPartsG[ci] || ''; }); historySet.add(finalRawG); allGeneratedVocabSet.add(finalRawG); saveGenHistory(); } } if(!forceNew||!lastGrammarMeta.has(grammarPattern)) lastGrammarMeta.set(grammarPattern,{brief:aiResult.briefExplanation||'',hint:aiResult.hint}); const meta=lastGrammarMeta.get(grammarPattern); const exerciseData={grammarPattern, grammarLevel, english:aiResult.english, hint:forceNew?meta.hint:aiResult.hint, chineseRaw:finalRawG, chars:finalCharsG, pinyins:finalPinyinsG, briefExplanation:forceNew?meta.brief:aiResult.briefExplanation||''}; const gEntry=usedMap.get(grammarPattern); if(!gEntry){ usedMap.set(grammarPattern,{count:0, correctCount:0, practiceCount:0, level:grammarLevel, examples:[]}); } saveFullState(); updateGrammarDisplayByLevel(grammarLevel); renderTrackList(); if(window._dictationTestState){ try{ let _mcqR = await _mcqJobG; if(_mcqR && finalRawG !== chineseRaw){ _mcqR = await generateListeningMCQAI(finalRawG, grammarPattern, '', grammarLevel, false); } exerciseData.mcq = _mcqR; }catch(e){ exerciseData.mcq = null; } } renderPractice(exerciseData); }catch(err){ if(myPracticeToken === practiceSessionToken){ practiceContent.innerHTML=`<div class="loading" style="color:red;">`+t('practice.loading_fail')+err.message+`</div>`; } } }
+async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=false, retryCount=0){ stopAllSpeech(); primeSpeechSynthesis(); const apiKey=currentApiKey(); if(!apiKey){ alert(t('api_key_required')); return; } const targetLang=targetLangSelect.value; const aiLevel=grammarLevel; const myPracticeToken = practiceSessionToken; const pt=document.getElementById('practiceModalTitle'); if(pt) pt.textContent=t('practice.title'); practiceContent.innerHTML='<div class="loading">'+t('practice.generating')+'</div>'; practiceModal.style.display='block';document.body.style.overflow='hidden'; if(!lastGeneratedSentences.has(grammarPattern)) lastGeneratedSentences.set(grammarPattern,new Set()); if(!lastGeneratedCollocations.has(grammarPattern)) lastGeneratedCollocations.set(grammarPattern,new Set()); const historySet=lastGeneratedSentences.get(grammarPattern); let historyStr=""; const allHistory2=[...new Set([...historySet, ...Array.from(allGeneratedVocabSet).slice(0,100)])]; if(allHistory2.length>0) historyStr="不要与以下任何句子相同："+allHistory2.join("；")+"。"; const usedStructsG=Array.from(usedPracticeStructures); let structureAvoid=""; if(usedStructsG.length>=PRACTICE_STRUCTURES.length){ structureAvoid="上一轮六种结构都已用过，现在重新开始循环，六种结构任选一种。"; } else if(usedStructsG.length>0){ structureAvoid="已用过的句子结构："+usedStructsG.join("、")+"。本次必须换一个未用过的结构。"; } else { structureAvoid="六种结构任选一种。"; } const ruleMetaG=((RULE_MAPS[grammarLevel]||RULE_MAPS[1]||new Map()).get(grammarPattern))||null; let ruleBlockG=''; if(ruleMetaG){ ruleBlockG='\n\n【语法点规则（教材规则表，生成的句子必须遵守）】\n结构：'+ruleMetaG.s; if(ruleMetaG.f) ruleBlockG+='\n功能：'+ruleMetaG.f+'（句中的该结构必须承担此功能）'; if(ruleMetaG.r) ruleBlockG+='\n限制：'+ruleMetaG.r+'（绝不能违反任何一条）'; if(ruleMetaG.pos) ruleBlockG+='\n正例：'+ruleMetaG.pos; if(ruleMetaG.neg) ruleBlockG+='\n反例：'+ruleMetaG.neg+'（生成的句子绝不能与反例同类）'; } const prompt=`你是一位 HSK 汉语教师。请根据以下语法点生成一个"${targetLang}译中文"练习题。\n语法点模式：${grammarPattern} (HSK${grammarLevel})${ruleBlockG}\n\n【难度控制 - 必须遵守】目标语法「${grammarPattern}」按学生所选 HSK${aiLevel} 级出现，句子中除目标语法外的其他词语不限 HSK1：可以自然使用常用词，但尽量简单、口语化，超纲词最多 1-2 个。原来按等级的句长/复杂度要求作废：\n  - 句子中除指定语法结构外的其他词语不限等级：用自然常用的词即可，超纲词最多 1-2 个，整体保持简单易听懂\n  - HSK1级：极短句（4-7字），只用最常见基础词汇，简单主谓/主谓宾\n  - HSK2级：短句（5-9字），用基础日常词汇，可含简单状动/动补\n  - HSK3级：中等句（7-14字），用日常词汇，可含趋向补语、结果补语、把字句\n  - HSK4级：中等偏长（10-18字），用较丰富词汇，可含复杂补语结构、关联词\n  - HSK5级：正常中文（12-22字），用丰富词汇，可有一定句法复杂度\n  - 【结构变化】每次生成的句子结构和句型要有变化，不要总用"S+V+O"顺序。可变换：主题评论句、把字句、被字句、存现句、比较句、设问句等，但必须符合当前等级\n  - 如果语法结构本身超出当前难度等级，翻译句也要尽量简单，让学生容易理解\n\n【生成步骤 - 请严格按此顺序执行】\n第1步：先构思一句自然地道的中文句子，这句中文必须使用此语法结构"${grammarPattern}"。\n  - 这句话必须是汉语母语者会自然说出的句子，语序、用词都要地道；必须是真实生活中会说的句子（问路、买东西、点餐、学校、工作、出行等），严禁生僻场景和生活中几乎不会说的话；必须口语化——像日常聊天里说出来的话，多用口语语气词（吧、呢、啊、啦），禁止成语、文言词和正式书面句式（如「致力于」「然而」「不仅…而且」等）。\n  - 不要先想${targetLang}再翻译成中文——那样容易出语序错误。\n  - 根据难度控制要求选择用词。\n第2步：将构思好的中文句子翻译成${targetLang}。\n  - ${targetLang}翻译必须准确对应中文原意。\n  - 只能使用${targetLang}，禁止夹杂中文或其他语言。\n第3步：自检验证 - 请确认：\n  (a) chineseRaw 确实使用了"${grammarPattern}"这个语法结构？\n  (b) 中文语序是否地道？（主语-状语-动词-宾语 的顺序正确吗？）\n  (c) ${targetLang}翻译是否准确？\n  (d) 句子难度符合 HSK${aiLevel} 级水平吗？\n\n【写出该语法结构的具体形式作为提示】\n【中文翻译带拼音，每个汉字都必须单独用括号标注拼音，拼音之间用空格分开，绝不能将多个字的拼音连在一起。正确示例：我(wǒ) 是(shì) 学(xué) 生(shēng)。错误示例（严禁）：我们(wǒmen)——这是错误的！必须写成：我(wǒ) 们(men)。再强调：每个汉字只对应一个拼音音节！】\n【同时返回不带拼音的中文纯文本 chineseRaw】\n【用${targetLang}给一句简短用法解释 briefExplanation，不超过30字，禁止用中文】\n【句式与结构 - 必须遵守】句子整体结构必须属于以下六种之一：定中、状中、动宾、动补、联合、连谓，并在 structure 字段填写所选结构（只能填这六个之一）。${structureAvoid}\n${historyStr}\n输出 JSON：{"english":"${targetLang}句子","hint":"语法结构","chinese":"带拼音的中文","chineseRaw":"不带拼音的中文","structure":"定中/状中/动宾/动补/联合/连谓之一","briefExplanation":"简短用法解释"}\n只输出 JSON。`; try{ const resp=await fetch(API_BASE,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`}, body:JSON.stringify({model:'deepseek-v4-pro',thinking:{type:'disabled'}, max_tokens:4096, messages:[{role:'user',content:prompt}], temperature:0.9, response_format:{type:'json_object'}})}); const data=await resp.json(); if(data.error) throw new Error(data.error.message||"API error"); if(!data.choices||!data.choices[0]||!data.choices[0].message) throw new Error("API error"); let content=data.choices[0].message.content; content=content.replace(/```json/g,'').replace(/```/g,'').trim(); let aiResult=safeJsonParse(content); const {chars,pinyins}=parsePinyinString(aiResult.chinese); const chineseRaw=aiResult.chineseRaw||aiResult.chinese.replace(/\([^)]+\)/g,''); if(myPracticeToken !== practiceSessionToken){ return; } const structRawG=normalizePracticeStructure(aiResult.structure); if((!structRawG || (usedPracticeStructures.size<PRACTICE_STRUCTURES.length && usedPracticeStructures.has(structRawG))) && retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const diffCheckG=validateDifficulty(chineseRaw, aiLevel, patternFixedCharsFlat(grammarPattern)); if(!diffCheckG.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } if(allGeneratedVocabSet.has(chineseRaw)){ if(retryCount<3){ historySet.add(chineseRaw); saveGenHistory(); generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } } const validation=validatePracticeSentence(grammarPattern,chineseRaw); if(!validation.valid&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } const collRawG2=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collRawG2&&!chineseRaw.includes(collRawG2)&&retryCount<3){ generateAndShowPractice(grammarPattern,grammarLevel,forceNew,retryCount+1); return; } historySet.add(chineseRaw); if(structRawG){ if(usedPracticeStructures.size>=PRACTICE_STRUCTURES.length) usedPracticeStructures.clear(); usedPracticeStructures.add(structRawG); } const collSaveG=aiResult.collocationRaw||(aiResult.collocation||'').replace(/\([^)]+\)/g,''); if(collSaveG) lastGeneratedCollocations.get(grammarPattern).add(collSaveG); if(historySet.size>100){ const arr=Array.from(historySet); arr.shift(); lastGeneratedSentences.set(grammarPattern,new Set(arr)); } allGeneratedVocabSet.add(chineseRaw); saveGenHistory(); let finalRawG=chineseRaw, finalCharsG=chars, finalPinyinsG=pinyins; const _keepG = patternFixedCharsFlat(grammarPattern); const _mcqJobG = (window._dictationTestState && typeof generateListeningMCQAI === 'function') ? generateListeningMCQAI(chineseRaw, grammarPattern, '', grammarLevel, false).catch(function(){ return null; }) : Promise.resolve(null); const _dbRevG = await doubaoReviewGeneratedChinese(chineseRaw, '语法听力练习题', (_keepG && _keepG.length) ? _keepG : [grammarPattern]); if(_dbRevG && _dbRevG.text){ const _revRawG = String(_dbRevG.text).trim(); if(_revRawG !== chineseRaw && validatePracticeSentence(grammarPattern, _revRawG).valid){ const _pyG = await askPinyinForText(_revRawG); const _pyPartsG = _pyG ? String(_pyG).trim().split(' ').filter(Boolean) : []; finalRawG = _revRawG; finalCharsG = _revRawG.split(''); finalPinyinsG = finalCharsG.map(function(ch,ci){ return _pyPartsG[ci] || ''; }); historySet.add(finalRawG); allGeneratedVocabSet.add(finalRawG); saveGenHistory(); } } if(!forceNew||!lastGrammarMeta.has(grammarPattern)) lastGrammarMeta.set(grammarPattern,{brief:aiResult.briefExplanation||'',hint:aiResult.hint}); const meta=lastGrammarMeta.get(grammarPattern); const exerciseData={grammarPattern, grammarLevel, english:aiResult.english, hint:forceNew?meta.hint:aiResult.hint, chineseRaw:finalRawG, chars:finalCharsG, pinyins:finalPinyinsG, briefExplanation:forceNew?meta.brief:aiResult.briefExplanation||''}; const gEntry=usedMap.get(grammarPattern); if(!gEntry){ usedMap.set(grammarPattern,{count:0, correctCount:0, practiceCount:0, level:grammarLevel, examples:[]}); } saveFullState(); updateGrammarDisplayByLevel(grammarLevel); renderTrackList(); if(window._dictationTestState){ try{ let _mcqR = await _mcqJobG; if(_mcqR && finalRawG !== chineseRaw){ _mcqR = await generateListeningMCQAI(finalRawG, grammarPattern, '', grammarLevel, false); } exerciseData.mcq = _mcqR; }catch(e){ exerciseData.mcq = null; } } renderPractice(exerciseData); }catch(err){ if(myPracticeToken === practiceSessionToken){ practiceContent.innerHTML=`<div class="loading" style="color:red;">`+t('practice.loading_fail')+err.message+`</div>`; } } }
     // 快捷键监听（使用自定义键位）
     document.addEventListener('keydown', (e) => {
         if (practiceModal.style.display !== 'block') return;
@@ -31161,7 +31308,7 @@ async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=fa
         const apiKey = currentApiKey();
         if(!apiKey){ box.innerHTML = (prependHtml || '') + t('api_key_required'); return; }
         const targetLang = targetLangSelect.value;
-        const prompt = '你是HSK中文教师。请对以下中文内容深度解析，用' + targetLang + '回复。输出JSON：{"translation":"整句' + targetLang + '翻译","keywords":[{"cn":"关键词语","py":"拼音","tr":"' + targetLang + '翻译"}],"detail":"详细' + targetLang + '解释语法和用法","examples":[{"cn":"更多例句中文","tr":"' + targetLang + '翻译"}]}。内容：' + chinese;
+        const prompt = '你是HSK中文教师。请对以下中文内容深度解析，用' + targetLang + '回复。输出JSON：{"translation":"整句' + targetLang + '翻译","keywords":[{"cn":"关键词语","py":"拼音","tr":"' + targetLang + '翻译"}],"detail":"详细解释","examples":[{"cn":"更多例句中文","tr":"' + targetLang + '翻译"}]}。detail 必须从三个方面说明：①结构：这个词语/语法由什么构成、在句子里的位置和常见搭配；②语义：它表达什么意思、和近义说法有什么区别；③语用（最重要）：中国人在什么情景、什么时候、什么情况下最常说这个词语/语法，用典型生活场景（问路、点餐、聊天、工作等）举例说明什么时候用它最自然。内容：' + chinese;
         try{
             const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:4096, messages:[{ role:'user', content:prompt }], temperature:0.5 }), signal: aiFetchSignal(null, 30000) });
             const data = await resp.json();
@@ -34883,7 +35030,7 @@ function saveLearnCustomData(){ if(currentUser) localStorage.setItem('LS_CUSTOM_
         if(wlSession && wlSession.current) window._wlSpeak(wlSession.current.word);
     });
 
-    function finishInit(){ detectSpeechSupport(); primeSpeechSynthesis(); loadFullState(); maybeMarkNewChatSession(); loadTencentAsrKeys(); hideKeyInputsOnServer(); bindTencentAsrKeyInputs(); initLive2DTeacher(); sessionStart = Date.now(); loadCandidateLevel(); pickCandidateWords(); updateStatsUI(); applyLanguage(); refreshAll(); try{ wsInitUI(); wsSyncTargetToModules(); renderWsSummary(); }catch(e){} try{ if(typeof trInit === 'function') trInit(); }catch(e){} switchMode('chat'); sendBtn.onclick=handleUserMessage; endBtn.onclick=handleEndConversation;
+    function finishInit(){ detectSpeechSupport(); primeSpeechSynthesis(); loadFullState(); maybeMarkNewChatSession(); loadTencentAsrKeys(); hideKeyInputsOnServer(); bindTencentAsrKeyInputs(); initLive2DTeacher(); sessionStart = Date.now(); loadCandidateLevel(); pickCandidateWords(); updateStatsUI(); applyLanguage(); refreshAll(); try{ wsInitUI(); wsSyncTargetToModules(); renderWsSummary(); }catch(e){} try{ if(typeof trInit === 'function') trInit(); }catch(e){} switchMode('chat'); sendBtn.onclick=handleUserMessage; endBtn.onclick=handleEndConversation; const _cmtBtn=document.getElementById('chatModeTextBtn'); if(_cmtBtn) _cmtBtn.onclick=function(){ setChatInputMode('text'); }; const _cmvBtn=document.getElementById('chatModeVoiceBtn'); if(_cmvBtn) _cmvBtn.onclick=function(){ setChatInputMode('voice'); }; try{ applyChatInputMode(); }catch(e){};
             initVoiceRecognition();
         bindReadingEvents();
         document.getElementById('chatHistoryBtn').onclick = showChatHistory;
