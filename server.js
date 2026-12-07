@@ -1451,9 +1451,9 @@ function handleReportUpload(req, res) {
         }
         ensureReportsDir();
         const user = safeReportName(p.user || 'student');
-        let filename = reportTimestamp() + '_' + user + '.md';
+        let filename = reportTimestamp() + '_' + user + '.txt';
         if (fs.existsSync(path.join(REPORTS_DIR, filename))) {
-            filename = reportTimestamp() + '_' + user + '_' + Math.random().toString(36).slice(2, 6) + '.md';
+            filename = reportTimestamp() + '_' + user + '_' + Math.random().toString(36).slice(2, 6) + '.txt';
         }
         fs.writeFile(path.join(REPORTS_DIR, filename), '\uFEFF' + content, 'utf-8', (err) => {
             if (err) {
@@ -1466,6 +1466,120 @@ function handleReportUpload(req, res) {
             res.end(JSON.stringify({ ok: true, filename: filename }));
         });
     });
+}
+
+// ===== 纠错示例库（云端）：老师管理示例，学生自动同步；可从已上传报告自动提取候选 =====
+const CORRECTION_EXAMPLES_FILE = path.join(__dirname, 'correction-examples.json');
+let correctionExamplesStore = null; // { version, updatedAt, examples:[{orig,corr,type,source,date}] }
+function loadCorrectionExamplesStore(){
+    if (correctionExamplesStore) return correctionExamplesStore;
+    try{
+        const raw = fs.readFileSync(CORRECTION_EXAMPLES_FILE, 'utf-8');
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.examples)) correctionExamplesStore = { version: Number(d.version) || 0, updatedAt: d.updatedAt || '', examples: d.examples };
+        else correctionExamplesStore = { version: 0, updatedAt: '', examples: [] };
+    }catch(e){ correctionExamplesStore = { version: 0, updatedAt: '', examples: [] }; }
+    return correctionExamplesStore;
+}
+function saveCorrectionExamplesStore(){
+    if (!correctionExamplesStore) loadCorrectionExamplesStore();
+    correctionExamplesStore.updatedAt = new Date().toISOString();
+    correctionExamplesStore.version = (correctionExamplesStore.version || 0) + 1;
+    try{ fs.writeFileSync(CORRECTION_EXAMPLES_FILE, JSON.stringify(correctionExamplesStore, null, 2), 'utf-8'); }catch(e){}
+}
+function correctionExampleKey(orig, corr){ return String(orig || '').replace(/\s+/g, '') + '||' + String(corr || '').replace(/\s+/g, ''); }
+// 从已上传报告里提取「✏️ 你写的：X」+「✅ 正确：Y」作为候选示例
+function extractReportCorrectionCandidates(){
+    const candidates = [];
+    const seen = new Set();
+    let files = [];
+    try{ files = fs.readdirSync(REPORTS_DIR).filter(function(f){ return /\.(md|txt)$/i.test(f); }); }catch(e){}
+    for(const f of files){
+        try{
+            const text = String(fs.readFileSync(path.join(REPORTS_DIR, f), 'utf-8') || '');
+            const lines = text.split(/\r?\n/);
+            for(let i = 0; i < lines.length; i++){
+                const m1 = lines[i].match(/✏️ 你写的[：:]\s*(.*)/);
+                if(!m1) continue;
+                const orig = String(m1[1] || '').trim();
+                let corr = '';
+                for(let j = i + 1; j < Math.min(i + 4, lines.length); j++){
+                    const m2 = lines[j].match(/✅ 正确[：:]\s*(.*)/);
+                    if(m2){ corr = String(m2[1] || '').trim(); break; }
+                }
+                if(!orig || !corr || orig === corr) continue;
+                if(orig.length > 60 || corr.length > 60) continue;
+                const key = correctionExampleKey(orig, corr);
+                if(seen.has(key)) continue;
+                seen.add(key);
+                candidates.push({ orig: orig, corr: corr, type: '', source: '报告提取', date: '' });
+            }
+        }catch(e){}
+    }
+    return candidates;
+}
+function handleCorrectionExamplesApi(req, res){
+    const store = loadCorrectionExamplesStore();
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: true, version: store.version, updatedAt: store.updatedAt, examples: store.examples || [] }));
+}
+function handleExamplesAdminPage(req, res){
+    if (!reportsPasswordOk(req)) {
+        res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>🧠 纠错示例库管理</title></head><body style="font-family:system-ui;max-width:520px;margin:40px auto;padding:0 16px;"><h2>🧠 纠错示例库管理（需要密码）</h2><form method="get" action="/examples-admin"><input type="password" name="p" placeholder="请输入密码" autofocus><button type="submit">进入</button></form></body></html>');
+        return;
+    }
+    const store = loadCorrectionExamplesStore();
+    const candidates = extractReportCorrectionCandidates();
+    const curatedKeys = new Set((store.examples || []).map(function(e){ return correctionExampleKey(e.orig, e.corr); }));
+    const newCandidates = candidates.filter(function(c){ return !curatedKeys.has(correctionExampleKey(c.orig, c.corr)); });
+    const pParam = REPORTS_PASSWORD ? ('&p=' + encodeURIComponent(REPORTS_PASSWORD)) : '';
+    const pField = REPORTS_PASSWORD ? '<input type="hidden" name="p" value="' + serverEscapeHtml(REPORTS_PASSWORD) + '">' : '';
+    const rows = (store.examples || []).map(function(e, i){
+        return '<tr><td>' + serverEscapeHtml(e.orig) + '</td><td>' + serverEscapeHtml(e.corr) + '</td><td>' + serverEscapeHtml(e.type || '') + '</td><td><a href="/examples-admin?action=delete&i=' + i + pParam + '" onclick="return confirm(\'确定删除这条示例？\')">✕ 删除</a></td></tr>';
+    }).join('');
+    const candRows = newCandidates.slice(0, 200).map(function(c){
+        const q = '&orig=' + encodeURIComponent(c.orig) + '&corr=' + encodeURIComponent(c.corr);
+        return '<tr><td>' + serverEscapeHtml(c.orig) + '</td><td>' + serverEscapeHtml(c.corr) + '</td><td><a href="/examples-admin?action=approve' + q + pParam + '">✅ 收录</a></td></tr>';
+    }).join('');
+    const addForm = '<form method="get" action="/examples-admin" style="margin-top:16px;"><input type="hidden" name="action" value="add">' + pField + '<input name="orig" placeholder="错误原句" required><input name="corr" placeholder="正确句子" required><input name="type" placeholder="错误类型（可选）"><button type="submit">➕ 添加示例</button></form>';
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>🧠 纠错示例库管理</title><style>body{font-family:system-ui;max-width:960px;margin:24px auto;padding:0 16px;}table{border-collapse:collapse;width:100%;margin:10px 0 24px;}td,th{border:1px solid #ddd;padding:6px 10px;text-align:left;font-size:14px;}a{color:#7c3aed;}input{padding:6px 8px;border:1px solid #ddd;border-radius:8px;margin-right:6px;}</style></head><body>'
+        + '<h2>🧠 纠错示例库管理（学生自动同步）</h2>'
+        + '<p>在这里维护的示例，学生下次打开网页时会自动同步并注入纠错提示词（优先于学生本机学到的示例）。版本 ' + store.version + ' · 更新于 ' + serverEscapeHtml(store.updatedAt || '—') + '</p>'
+        + '<h3>✅ 已收录示例（' + (store.examples || []).length + '）</h3><table><tr><th>❌ 原句</th><th>✅ 改句</th><th>类型</th><th>操作</th></tr>' + (rows || '<tr><td colspan="4">暂无示例</td></tr>') + '</table>'
+        + '<h3>🕐 从学生报告提取的候选（' + newCandidates.length + '）</h3><p style="color:#64748b;">打开本页时会自动扫描 reports/ 里的学习报告，把「错句本」里的 原句→改句 提取成候选；点「收录」加入上方示例库。</p><table><tr><th>❌ 原句</th><th>✅ 改句</th><th>操作</th></tr>' + (candRows || '<tr><td colspan="3">没有新候选</td></tr>') + '</table>'
+        + '<h3>➕ 手动添加</h3>' + addForm
+        + '</body></html>');
+}
+function handleExamplesAdminAction(req, res){
+    if (!reportsPasswordOk(req)) {
+        res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('需要密码：在网址后面加 &p=密码');
+        return;
+    }
+    let u = null;
+    try{ u = new URL(req.url, 'http://localhost'); }catch(e){}
+    const action = (u && u.searchParams.get('action')) || '';
+    const store = loadCorrectionExamplesStore();
+    if (action === 'delete') {
+        const i = parseInt((u && u.searchParams.get('i')) || '', 10);
+        if (Number.isFinite(i) && store.examples && store.examples[i]) { store.examples.splice(i, 1); saveCorrectionExamplesStore(); }
+    } else if (action === 'add' || action === 'approve') {
+        const orig = String((u && u.searchParams.get('orig')) || '').trim();
+        const corr = String((u && u.searchParams.get('corr')) || '').trim();
+        if (orig && corr && orig !== corr && orig.length <= 60 && corr.length <= 60) {
+            const key = correctionExampleKey(orig, corr);
+            store.examples = store.examples || [];
+            if (!store.examples.some(function(e){ return correctionExampleKey(e.orig, e.corr) === key; })) {
+                store.examples.unshift({ orig: orig, corr: corr, type: String((u && u.searchParams.get('type')) || '').trim(), source: '老师', date: new Date().toISOString().slice(0, 10) });
+                if (store.examples.length > 500) store.examples = store.examples.slice(0, 500);
+                saveCorrectionExamplesStore();
+            }
+        }
+    }
+    res.writeHead(302, { 'Location': '/examples-admin' + (REPORTS_PASSWORD ? ('?p=' + encodeURIComponent(REPORTS_PASSWORD)) : '') });
+    res.end();
 }
 function handleReportsPage(req, res) {
     if (!reportsPasswordOk(req)) {
@@ -1960,6 +2074,19 @@ const server = http.createServer((req, res) => {
     }
     if (req.url.startsWith('/reports')) {
         handleReportsPage(req, res);
+        return;
+    }
+
+    // 纠错示例库：学生拉取（无需密码）+ 老师管理页（与报告页同密码）
+    if (req.url.startsWith('/correction-examples')) {
+        handleCorrectionExamplesApi(req, res);
+        return;
+    }
+    if (req.url.startsWith('/examples-admin')) {
+        let _eaU = null;
+        try{ _eaU = new URL(req.url, 'http://localhost'); }catch(e){}
+        if (_eaU && _eaU.searchParams.get('action')) { handleExamplesAdminAction(req, res); return; }
+        handleExamplesAdminPage(req, res);
         return;
     }
 
