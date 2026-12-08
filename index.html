@@ -1357,8 +1357,8 @@
                 <div id="quickPassagePanel" style="display:none;">
                     <div class="learn-panel"><div class="learn-panel-scroll"><div class="card learn-card">
                         <div style="padding:10px 4px;text-align:center;">
-                            <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">⚡ 快速反应·短文：听短文（只能听一遍）→ 自评理解了多少。生成后自动跳到「辨别练习·短文练习」界面开始播放。</p>
-                            <button id="startQuickPassageBtn" style="background:#e67e22;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;">🎙️ 生成短文录音（只能听一遍）</button>
+                            <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">⚡ 快速反应·短文：用「辨别练习·短文练习」里刚听完的同一篇短文，只能听一遍 → 自评理解了多少 → 再去阅读模块。</p>
+                            <button id="startQuickPassageBtn" style="background:#e67e22;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;">⚡ 开始短文快速反应（只能听一遍）</button>
                         </div>
                     </div></div></div>
                 </div>
@@ -15576,9 +15576,14 @@ const HSK2_VOCAB = [
     // 快速反应·句子：开始后按快速反应规则练习（无选项、5秒口头回答）
     const _qsbBtn = document.getElementById('startQuickSentenceBtn');
     if(_qsbBtn) _qsbBtn.onclick = function(){ window._quickResponseMode = true; startDictationTest('vocab'); };
-    // 快速反应·短文：生成后跳到辨别·短文练习界面，只能听一遍，自评理解
+    // 快速反应·短文：用辨别练习里刚听完的同一篇短文，只能听一遍，自评理解
     const _qpbBtn = document.getElementById('startQuickPassageBtn');
-    if(_qpbBtn) _qpbBtn.onclick = function(){ window._quickPassageMode = true; try{ generateExtListeningArticle(); }catch(e){} };
+    if(_qpbBtn) _qpbBtn.onclick = function(){
+        const lp = window._lastExtPassage;
+        if(!lp || !lp.text){ showToast('请先在「辨别练习·短文练习」听完短文并选择发音情况'); return; }
+        startExtQuickPassage(lp.text, lp.reading, lp.level);
+        showToast('⚡ 短文快速反应练习：只能听一遍');
+    };
     // 辨别·句子练习：普通模式（录音重复打分）
     const _sdvBtn2 = document.getElementById('startDictationVocabTestBtn');
     if(_sdvBtn2) _sdvBtn2.onclick = function(){ window._quickResponseMode = false; startDictationTest('vocab'); };
@@ -17053,6 +17058,8 @@ const HSK2_VOCAB = [
         const _quickPassage = !!window._quickPassageMode;
         window._quickPassageMode = false;
         const st = { type: 'ai', text: text, sentences: sentences, turns: sentences, level: level, dialogMode: false, reading: reading, asked: false, phase: 'ready', unitIdx: 0, started: false, quick: _quickPassage };
+        // 记住这篇短文：辨别·短文练习选完发音情况后，快速反应·短文练习用它（只听一遍）
+        window._lastExtPassage = { text: text, reading: reading, level: level };
         st.units = extBuildUnits(st);
         extNewSession(st);
         extHideReadingDuringListening();
@@ -17132,7 +17139,7 @@ const HSK2_VOCAB = [
                 const choice = b.dataset.choice;
                 st.pronChoice = choice;
                 const reading = st.reading || { title: '', content: st.text, level: st.level || listenLevel(), date: getLocalDateTime(), background: '', sourceUrl: '', newWords: [], usedWords: [], properNouns: [], cultureNotes: [], topic: '' };
-                reading.listenComprehension = choice;
+                if(st.quick){ reading.listenComprehension = choice; } else { reading.listenPronunciation = choice; }
                 try{
                     if(reading.title){
                         const idx = readingHistory.findIndex(function(r){ return r.title === reading.title && r.date === reading.date; });
@@ -17143,6 +17150,14 @@ const HSK2_VOCAB = [
                 }catch(e){}
                 try{ ov.remove(); }catch(e){}
                 extListenStop();
+                if(!st.quick){
+                    // 辨别·短文：选择发音情况后 → 进入短文快速反应练习（同一篇短文，只能听一遍）
+                    window._lastExtPassage = { text: st.text, reading: reading, level: st.level };
+                    startExtQuickPassage(st.text, reading, st.level);
+                    showToast('⚡ 已进入短文快速反应练习：同一篇短文，只能听一遍');
+                    return;
+                }
+                // 快速反应·短文：回答完理解自评 → 提示去阅读模块
                 extShowReadingAfterListening();
                 try{ switchMode('reading'); }catch(e){}
                 try{ renderReadingArticle(reading); }catch(e){}
@@ -17151,6 +17166,24 @@ const HSK2_VOCAB = [
                 showToast(t('ext.pron_done'));
             };
         });
+    }
+    // 短文快速反应练习：用同一篇短文重新开始会话，只能听一遍，听完自评理解
+    function startExtQuickPassage(text, reading, level){
+        const src = String(text || '');
+        const sentences = dictationSplitSentences(src);
+        const st2 = { type: 'ai', text: src, sentences: sentences, turns: sentences, level: level || listenLevel(), dialogMode: false, reading: reading || null, asked: false, phase: 'ready', unitIdx: 0, started: false, quick: true };
+        st2.units = extBuildUnits(st2);
+        extNewSession(st2);
+        extHideReadingDuringListening();
+        const stage = dictationEl('dictationStage'); if(stage) stage.style.display = 'block';
+        const prog = dictationEl('dictationProgress');
+        if(prog){ prog.style.display = 'block'; prog.textContent = '⚡ 快速反应 · HSK' + st2.level + ' · ' + t('ext.progress').replace('{n}', sentences.length).replace('{m}', src.replace(/\s/g, '').length); }
+        extRenderChunkTrack(st2);
+        extSetActiveChunk(0);
+        const status = dictationEl('dictationAudioStatus');
+        if(status) status.textContent = '⚡ 快速反应：只能听一遍';
+        extListenUpdateButtons();
+        try{ listenSubTab('discern'); discernSubTab('passage'); }catch(e){}
     }
     // 「🎙️ 生成录音」= AI 生成听力文章并转成录音（原来的「最新话题」位置）
     const _extGenBtn = document.getElementById('extListenPasteToggleBtn');
