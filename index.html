@@ -1238,11 +1238,16 @@
         </div>
         <div class="listen-panel" id="listenPanel">
             <div class="listen-sub-tabs">
-                <button class="listen-sub-tab active" id="listenDictTabBtn">🎧 听力练习</button>
-                <button class="listen-sub-tab" id="listenWriteTabBtn">🌊 泛听</button>
-                <button class="listen-sub-tab" id="listenErrorTabBtn"><span id="listenErrorTabLabel">📒 听力错题本</span> <span class="listen-error-badge" id="listenErrorBadge" style="display:none;">0</span></button>
+                <button class="listen-sub-tab active" id="listenDiscernTabBtn">🎯 辨别练习</button>
+                <button class="listen-sub-tab" id="listenQuickTabBtn">⚡ 快速反应练习</button>
+                <button class="listen-sub-tab" id="listenErrorTabBtn"><span id="listenErrorTabLabel">📒 听力句子收藏本</span> <span class="listen-error-badge" id="listenErrorBadge" style="display:none;">0</span></button>
             </div>
             <div class="listen-section" id="listenDictSection">
+                <div class="listen-sub-tabs" style="margin-bottom:8px;">
+                    <button class="listen-sub-tab active" id="listenDictTabBtn">🎧 句子练习</button>
+                    <button class="listen-sub-tab" id="listenWriteTabBtn">📖 短文练习</button>
+                </div>
+                <div id="discernSentencePanel">
         <div class="learn-panel" id="learnPanel">
             <div class="learn-panel-scroll">
                 <div class="card learn-card" id="learnTestCard">
@@ -1278,8 +1283,8 @@
                 </div>
             </div>
         </div>
-            </div>
-            <div class="listen-section" id="listenWriteSection" style="display:none;">
+                </div>
+                <div id="discernPassagePanel" style="display:none;">
         <div class="dictation-panel" id="dictationPanel">
             <div class="dictation-toolbar">
                 <div class="dictation-title-row">
@@ -1334,10 +1339,33 @@
                 </div>
             </div>
         </div>
+                </div>
+            </div>
+            <div class="listen-section" id="listenQuickSection" style="display:none;">
+                <div class="listen-sub-tabs" style="margin-bottom:8px;">
+                    <button class="listen-sub-tab active" id="quickSentenceTabBtn">🎧 句子练习</button>
+                    <button class="listen-sub-tab" id="quickPassageTabBtn">📖 短文练习</button>
+                </div>
+                <div id="quickSentencePanel">
+                    <div class="learn-panel"><div class="learn-panel-scroll"><div class="card learn-card">
+                        <div style="padding:10px 4px;text-align:center;">
+                            <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">⚡ 快速反应·句子：听句子（只能听一遍）→ 听问题 → 5 秒内口头回答 → AI 判断对错（没有选项）。</p>
+                            <button id="startQuickSentenceBtn" style="background:#e67e22;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;">⚡ 开始快速反应（词语）</button>
+                        </div>
+                    </div></div></div>
+                </div>
+                <div id="quickPassagePanel" style="display:none;">
+                    <div class="learn-panel"><div class="learn-panel-scroll"><div class="card learn-card">
+                        <div style="padding:10px 4px;text-align:center;">
+                            <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">⚡ 快速反应·短文：听短文（只能听一遍）→ 自评理解了多少。生成后自动跳到「辨别练习·短文练习」界面开始播放。</p>
+                            <button id="startQuickPassageBtn" style="background:#e67e22;color:#fff;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;font-size:0.9rem;font-weight:700;">🎙️ 生成短文录音（只能听一遍）</button>
+                        </div>
+                    </div></div></div>
+                </div>
             </div>
             <div class="listen-section" id="listenErrorSection" style="display:none;">
                 <div class="listen-error-head">
-                    <span class="listen-error-title" id="listenErrorTitle">📒 听力错题本（测试里目标词标了「不懂」的句子）</span>
+                    <span class="listen-error-title" id="listenErrorTitle">📒 听力句子收藏本（测试里目标词标了「不懂」的句子）</span>
                 </div>
                 <div id="listenErrorList" class="layer-err-list"></div>
                 <div id="listenErrorPracticeArea"></div>
@@ -14384,18 +14412,18 @@ const HSK2_VOCAB = [
         'Chinese': {
             'lib.sort_level':'按 HSK 等级', 'lib.sort_count':'按使用次数', 'lib.sort_time':'按最近使用',
             'ext.start':'▶ 开始', 'ext.restart':'🔁 重新开始', 'ext.finished':'✅ 已听完一遍', 'ext.starting':'⏳ 正在准备语音…', 'ext.no_replay':'🔒 点 Restart 可以重新从头听', 'ext.gen_recording':'🎙️ 生成录音', 'ext.fill_title':'✍️ 听录音，填目标词拼音', 'ext.fill_hint':'只有红色横线要填：写出目标词的拼音音节（如 ping guo，声调可以不写），其他横线不用填。填完按回车。', 'ext.fill_enter':'✅ 确认（回车）', 'ext.sum_title':'✅ 音节答案与你的选择', 'ext.sum_choice':'你的选择', 'ext.listen_first':'🎧 先听完录音，之后才能看文章',
-            'ext.pron_title':'👂 这篇文章你理解了多少？',
-            'ext.pron_q':'不看文本，只凭耳朵回忆：刚才的文章你听懂了多少？（问的是理解意思，不是发音）',
-            'ext.pron_none':'😵 几乎没听懂', 'ext.pron_little':'🙁 听懂了一点', 'ext.pron_part':'😐 听懂了一半左右', 'ext.pron_most':'🙂 大部分听懂了', 'ext.pron_all':'😄 全部听懂了',
-            'ext.pron_done':'✅ 已记录，现在去阅读这篇文章吧'
+            'ext.pron_title':'👂 你听清楚了这篇文章的多少发音？',
+            'ext.pron_q':'不看文本，只凭耳朵回忆：刚才的读音你听清楚了多少？（问的是发音听得清不清楚，不是听懂没听懂）',
+            'ext.pron_none':'😵 几乎没听清', 'ext.pron_little':'🙁 只听清一点', 'ext.pron_part':'😐 听清了一半左右', 'ext.pron_most':'🙂 大部分听清了', 'ext.pron_all':'😄 全部听清了',
+            'ext.pron_done':'✅ 已记录，现在去阅读这篇文章吧', 'ext.comp_title':'👂 这篇文章你理解了多少？', 'ext.comp_q':'不看文本，只凭耳朵回忆：刚才的文章你听懂了多少？（问的是理解意思）', 'ext.comp_none':'😵 几乎没听懂', 'ext.comp_little':'🙁 听懂了一点', 'ext.comp_part':'😐 听懂了一半左右', 'ext.comp_most':'🙂 大部分听懂了', 'ext.comp_all':'😄 全部听懂了'
         },
         'English': {
             'lib.sort_level':'By HSK level', 'lib.sort_count':'By usage count', 'lib.sort_time':'By last used',
             'ext.start':'▶ Start', 'ext.restart':'🔁 Restart', 'ext.finished':'✅ Listened once', 'ext.starting':'⏳ Preparing audio…', 'ext.no_replay':'🔒 Tap Restart to listen again from the beginning', 'ext.gen_recording':'🎙️ Generate Recording', 'ext.fill_title':'✍️ Listen and fill in the target-word pinyin', 'ext.fill_hint':'Only the red blanks need filling: type the pinyin syllables of the target words (e.g. ping guo, tones optional). Leave the other blanks empty. Press Enter when done.', 'ext.fill_enter':'✅ Confirm (Enter)', 'ext.sum_title':'✅ Pinyin answers & your choice', 'ext.sum_choice':'Your choice', 'ext.listen_first':'🎧 Finish listening before you can read the article',
-            'ext.pron_title':'👂 How much of this article did you understand?',
-            'ext.pron_q':'Without looking at the text, just by ear: how much of the article did you understand? (This is about understanding the meaning.)',
+            'ext.pron_title':'👂 How much of the pronunciation did you hear clearly?',
+            'ext.pron_q':'Without looking at the text, just by ear: how much of the pronunciation could you hear clearly? (This is about hearing the sounds clearly, not about understanding the meaning.)',
             'ext.pron_none':'😵 Almost none', 'ext.pron_little':'🙁 Only a little', 'ext.pron_part':'😐 About half', 'ext.pron_most':'🙂 Most of it', 'ext.pron_all':'😄 All of it',
-            'ext.pron_done':'✅ Recorded — now let\'s read this article'
+            'ext.pron_done':'✅ Recorded — now let\'s read this article', 'ext.comp_title':'👂 How much of this article did you understand?', 'ext.comp_q':'Without looking at the text, just by ear: how much of the article did you understand? (This is about understanding the meaning.)', 'ext.comp_none':'😵 Almost none', 'ext.comp_little':'🙁 Only a little', 'ext.comp_part':'😐 About half', 'ext.comp_most':'🙂 Most of it', 'ext.comp_all':'😄 All of it'
         },
         'Japanese': {
             'lib.sort_level':'HSKレベル順', 'lib.sort_count':'使用回数順', 'lib.sort_time':'最近使った順',
@@ -15501,22 +15529,59 @@ const HSK2_VOCAB = [
     const modeWordlabTabEl = document.getElementById('modeTabWordLab');
     if (modeWordlabTabEl) modeWordlabTabEl.onclick = () => switchMode('wordlab');
     // ===== 各模式内部子标签：主内容 / 错题练习 =====
-    window._modeSubTabs = window._modeSubTabs || { knowledge: 'mcq', listen: 'dict', reading: 'main', speaking: 'main', writing: 'essay', translate: 'main' };
-    // 听力：听打 / 听写 / 听力错题本
+    window._modeSubTabs = window._modeSubTabs || { knowledge: 'mcq', listen: 'discern', discern: 'sentence', quick: 'sentence', reading: 'main', speaking: 'main', writing: 'essay', translate: 'main' };
+    // 听力：辨别练习（句子/短文）/ 快速反应练习（句子/短文）/ 听力句子收藏本
+    function discernSubTab(name){
+        const b1 = document.getElementById('listenDictTabBtn'), b2 = document.getElementById('listenWriteTabBtn');
+        const p1 = document.getElementById('discernSentencePanel'), p2 = document.getElementById('discernPassagePanel');
+        if(b1) b1.classList.toggle('active', name === 'sentence');
+        if(b2) b2.classList.toggle('active', name === 'passage');
+        if(p1) p1.style.display = (name === 'sentence') ? '' : 'none';
+        if(p2) p2.style.display = (name === 'passage') ? '' : 'none';
+        window._modeSubTabs.discern = name;
+    }
+    function quickSubTab(name){
+        const b1 = document.getElementById('quickSentenceTabBtn'), b2 = document.getElementById('quickPassageTabBtn');
+        const p1 = document.getElementById('quickSentencePanel'), p2 = document.getElementById('quickPassagePanel');
+        if(b1) b1.classList.toggle('active', name === 'sentence');
+        if(b2) b2.classList.toggle('active', name === 'passage');
+        if(p1) p1.style.display = (name === 'sentence') ? '' : 'none';
+        if(p2) p2.style.display = (name === 'passage') ? '' : 'none';
+        window._modeSubTabs.quick = name;
+    }
     function listenSubTab(name){
-        const tabs = { dict: document.getElementById('listenDictTabBtn'), write: document.getElementById('listenWriteTabBtn'), error: document.getElementById('listenErrorTabBtn') };
-        const secs = { dict: document.getElementById('listenDictSection'), write: document.getElementById('listenWriteSection'), error: document.getElementById('listenErrorSection') };
-        for(const k of Object.keys(tabs)){ if(tabs[k]) tabs[k].classList.toggle('active', k === name); if(secs[k]) secs[k].style.display = (k === name) ? '' : 'none'; }
+        const topBtns = { discern: document.getElementById('listenDiscernTabBtn'), quick: document.getElementById('listenQuickTabBtn'), error: document.getElementById('listenErrorTabBtn') };
+        const secs = { discern: document.getElementById('listenDictSection'), quick: document.getElementById('listenQuickSection'), error: document.getElementById('listenErrorSection') };
+        for(const k of Object.keys(topBtns)){ if(topBtns[k]) topBtns[k].classList.toggle('active', k === name); if(secs[k]) secs[k].style.display = (k === name) ? '' : 'none'; }
         if(name === 'error'){ try{ if(typeof renderListenErrorBook === 'function') renderListenErrorBook(); }catch(e){} }
         else { try{ if(typeof extListenStop === 'function') extListenStop(); }catch(e){} }
         window._modeSubTabs.listen = name;
+        if(name === 'discern'){ discernSubTab(window._modeSubTabs.discern || 'sentence'); }
+        if(name === 'quick'){ quickSubTab(window._modeSubTabs.quick || 'sentence'); }
     }
     const _ldtb = document.getElementById('listenDictTabBtn');
     const _lwtb = document.getElementById('listenWriteTabBtn');
     const _letb = document.getElementById('listenErrorTabBtn');
-    if(_ldtb) _ldtb.onclick = function(){ listenSubTab('dict'); };
-    if(_lwtb) _lwtb.onclick = function(){ listenSubTab('write'); };
+    if(_ldtb) _ldtb.onclick = function(){ discernSubTab('sentence'); };
+    if(_lwtb) _lwtb.onclick = function(){ discernSubTab('passage'); };
     if(_letb) _letb.onclick = function(){ listenSubTab('error'); };
+    const _ldiscBtn = document.getElementById('listenDiscernTabBtn');
+    if(_ldiscBtn) _ldiscBtn.onclick = function(){ listenSubTab('discern'); };
+    const _lquickBtn = document.getElementById('listenQuickTabBtn');
+    if(_lquickBtn) _lquickBtn.onclick = function(){ listenSubTab('quick'); };
+    const _qstBtn = document.getElementById('quickSentenceTabBtn');
+    if(_qstBtn) _qstBtn.onclick = function(){ quickSubTab('sentence'); };
+    const _qptBtn = document.getElementById('quickPassageTabBtn');
+    if(_qptBtn) _qptBtn.onclick = function(){ quickSubTab('passage'); };
+    // 快速反应·句子：开始后按快速反应规则练习（无选项、5秒口头回答）
+    const _qsbBtn = document.getElementById('startQuickSentenceBtn');
+    if(_qsbBtn) _qsbBtn.onclick = function(){ window._quickResponseMode = true; startDictationTest('vocab'); };
+    // 快速反应·短文：生成后跳到辨别·短文练习界面，只能听一遍，自评理解
+    const _qpbBtn = document.getElementById('startQuickPassageBtn');
+    if(_qpbBtn) _qpbBtn.onclick = function(){ window._quickPassageMode = true; try{ generateExtListeningArticle(); }catch(e){} };
+    // 辨别·句子练习：普通模式（录音重复打分）
+    const _sdvBtn2 = document.getElementById('startDictationVocabTestBtn');
+    if(_sdvBtn2) _sdvBtn2.onclick = function(){ window._quickResponseMode = false; startDictationTest('vocab'); };
     // ===== 听力模式统一 HSK 等级：练习 / 泛听 / 错题练习 全部受它限制（不受全局目标等级影响） =====
     function listenLevel(){
         const sel = document.getElementById('listenLevelSelect');
@@ -16724,6 +16789,7 @@ const HSK2_VOCAB = [
         }
         if(rb){
             if(!st){ rb.textContent = t('ext.restart'); rb.disabled = true; }
+            else if(st.quick){ rb.textContent = t('ext.no_replay'); rb.disabled = true; }
             else { rb.textContent = t('ext.restart'); rb.disabled = false; }
         }
     }
@@ -16912,10 +16978,11 @@ const HSK2_VOCAB = [
         extListenUpdateButtons();
         extPlayUnit(0);
     }
-    // Restart：从头重听（重新播放整篇）
+    // Restart：从头重听（重新播放整篇）；快速反应短文只能听一遍
     function extListenRestart(){
         const st = extListeningState;
         if(!st){ showToast(t('ext.need_gen')); return; }
+        if(st.quick){ showToast(t('ext.no_replay')); return; }
         if(st.type === 'file'){
             if(extListeningAudio){ try{ extListeningAudio.currentTime = 0; }catch(e){} extListeningAudio.playbackRate = extListenRate(); extListeningAudio.play().catch(function(){}); }
             extListenUpdateButtons();
@@ -16982,7 +17049,10 @@ const HSK2_VOCAB = [
         const text = String(reading.content || '').trim();
         const sentences = dictationSplitSentences(text);
         const level = reading.level || listenLevel();
-        const st = { type: 'ai', text: text, sentences: sentences, turns: sentences, level: level, dialogMode: false, reading: reading, asked: false, phase: 'ready', unitIdx: 0, started: false };
+        // 快速反应·短文：只能听一遍、自评理解；辨别·短文：可反复听、报告发音情况
+        const _quickPassage = !!window._quickPassageMode;
+        window._quickPassageMode = false;
+        const st = { type: 'ai', text: text, sentences: sentences, turns: sentences, level: level, dialogMode: false, reading: reading, asked: false, phase: 'ready', unitIdx: 0, started: false, quick: _quickPassage };
         st.units = extBuildUnits(st);
         extNewSession(st);
         extHideReadingDuringListening();
@@ -16995,6 +17065,7 @@ const HSK2_VOCAB = [
         if(status) status.textContent = t('ext.hidden');
         // 不自动朗读：浏览器常拦截无用户手势的自动播放。点「Start」由用户手势触发，保证有声。
         extListenUpdateButtons();
+        if(st.quick){ try{ listenSubTab('discern'); discernSubTab('passage'); }catch(e){} }
     }
     // 听力进行中隐藏阅读文章（听完、填空、回答完理解题后才能看）
     function extHideReadingDuringListening(){
@@ -17025,7 +17096,11 @@ const HSK2_VOCAB = [
         if(!st || st.type !== 'ai' || st.asked || !st.turns || !st.turns.length) return;
         if(document.getElementById('extCompOverlay')) return;
         st.asked = true;
-        const choiceKeys = { none:'ext.pron_none', little:'ext.pron_little', part:'ext.pron_part', most:'ext.pron_most', all:'ext.pron_all' };
+        // 辨别·短文：报告听清楚发音的情况；快速反应·短文：自评理解了多少
+        const _compMode = !!st.quick;
+        const choiceKeys = _compMode
+            ? { none:'ext.comp_none', little:'ext.comp_little', part:'ext.comp_part', most:'ext.comp_most', all:'ext.comp_all' }
+            : { none:'ext.pron_none', little:'ext.pron_little', part:'ext.pron_part', most:'ext.pron_most', all:'ext.pron_all' };
         const ov = document.createElement('div');
         ov.id = 'extCompOverlay';
         ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px;';
@@ -17034,8 +17109,8 @@ const HSK2_VOCAB = [
             btnsHtml += '<button class="ext-comp-opt" data-choice="' + c + '" style="display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid #d0dae8;background:#f8fafc;cursor:pointer;font-size:0.95rem;font-weight:600;color:#1e2b5e;margin:0 0 8px;">' + escapeHtml(t(choiceKeys[c])) + '</button>';
         });
         ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:480px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,0.25);font-family:inherit;max-height:90vh;overflow:auto;">'
-            + '<div style="font-weight:800;font-size:1.05rem;color:#1e2b5e;margin-bottom:6px;">' + escapeHtml(t('ext.pron_title')) + '</div>'
-            + '<div style="font-size:0.88rem;color:#475569;margin-bottom:14px;">' + escapeHtml(t('ext.pron_q')) + '</div>'
+            + '<div style="font-weight:800;font-size:1.05rem;color:#1e2b5e;margin-bottom:6px;">' + escapeHtml(t(_compMode ? 'ext.comp_title' : 'ext.pron_title')) + '</div>'
+            + '<div style="font-size:0.88rem;color:#475569;margin-bottom:14px;">' + escapeHtml(t(_compMode ? 'ext.comp_q' : 'ext.pron_q')) + '</div>'
             + btnsHtml
             + '<button class="ext-comp-opt" id="extGotoReadBtn" style="display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid #7b1fa2;background:#f3e8ff;cursor:pointer;font-size:0.95rem;font-weight:700;color:#7b1fa2;margin:4px 0 0;">📖 ' + escapeHtml(t('reading.tab')) + '</button>'
             + '</div>';
@@ -23134,6 +23209,21 @@ ${infoRule}
             try{ chatRepeatFlow(text); }catch(e){}
             return;
         }
+        if(window._discernRepeatTarget){
+            const _tgt = window._discernRepeatTarget;
+            window._discernRepeatTarget = null;
+            const _samples = tencentPcmFloats.slice();
+            cleanupTencentAsr();
+            updateVoiceHint();
+            try{ discernScoreRepeat(_tgt, text, _samples); }catch(e){}
+            return;
+        }
+        if(window._quickAnswerTarget){
+            cleanupTencentAsr();
+            updateVoiceHint();
+            try{ quickJudgeFlow(text); }catch(e){}
+            return;
+        }
         userInput.value = text ? (base ? base + '，' : '') + text : base;
         if(text) userInput.focus();
         cleanupTencentAsr();
@@ -28421,6 +28511,98 @@ async function handleEndConversation(){
         // 继续让 AI 正常聊天回复（混合句不做纠错分析）
         await finishChatCorrectionFlow(text, [], '', { analyze:false });
     }
+    // ========== 听力·辨别练习：录音重复 → 按声母/韵母/声调/语调打分 ==========
+    function pcm16ToWavUrl(samples, rate){
+        if(!samples || !samples.length) return '';
+        const buf = new ArrayBuffer(44 + samples.length * 2);
+        const dv = new DataView(buf);
+        const writeStr = function(off, s){ for(let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF'); dv.setUint32(4, 36 + samples.length * 2, true); writeStr(8, 'WAVE');
+        writeStr(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        writeStr(36, 'data'); dv.setUint32(40, samples.length * 2, true);
+        for(let i = 0; i < samples.length; i++){ const s = Math.max(-1, Math.min(1, samples[i])); dv.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+        try{ return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); }catch(e){ return ''; }
+    }
+    async function discernScoreRepeat(target, userText, samples){
+        const resEl = document.getElementById('discernRepeatResult');
+        if(resEl){ resEl.style.display = ''; resEl.innerHTML = '<div>⏳ 正在按声母/韵母/声调/语调打分…</div>'; }
+        // 1) 文字对比（近似声母/韵母：字对不对）
+        let charOk = 0, charTot = 0;
+        if(userText){ try{ const d = diffDictationSentence(target, userText); charOk = d.correct; charTot = d.total; }catch(e){} }
+        const smScore = charTot ? Math.round(charOk / charTot * 100) : 0;
+        // 2) 声调 + 语调（声学分析）
+        let toneScore = null, intonScore = null;
+        if(samples && samples.length > 16000 * 0.25){
+            try{
+                const pyText = await askPinyinForText(target);
+                const pys = ralParsePinyin(target, pyText);
+                const chars = target.split('').filter(function(c){ return /[\u4e00-\u9fff]/.test(c); });
+                const nSyl = Math.max(1, chars.length);
+                const stuAn = raAnalyzeAudio(samples, 16000, nSyl);
+                if(stuAn){
+                    let sum = 0, cnt = 0;
+                    for(let i = 0; i < chars.length; i++){
+                        const tone = ralToneOf(pys[i] || '');
+                        if(tone != null && stuAn.syllables[i]){ const t = raToneScore(stuAn.syllables[i], tone || 1); sum += t.score; cnt++; }
+                    }
+                    toneScore = cnt ? Math.round(sum / cnt) : null;
+                    const punct = ralEndPunct(target);
+                    const refEntry = await ralGetRefAnalysis(target);
+                    const inton = raIntonationScore(raIntonationMetrics(stuAn, punct), (refEntry && refEntry.analysis) ? raIntonationMetrics(refEntry.analysis, punct) : null, punct);
+                    intonScore = (inton && typeof inton.score === 'number') ? inton.score : null;
+                }
+            }catch(e){}
+        }
+        const total = Math.round(smScore * 0.5 + ((toneScore != null) ? toneScore * 0.3 : 60 * 0.3) + ((intonScore != null) ? intonScore * 0.2 : 70 * 0.2));
+        // 3) 保留录音，可以听自己的录音
+        let wavBtn = '';
+        const wavUrl = pcm16ToWavUrl(samples, 16000);
+        if(wavUrl){
+            wavBtn = '<button style="background:#fff;border:1.5px solid #0ea5e9;color:#0369a1;border-radius:14px;padding:4px 12px;cursor:pointer;font-size:0.8rem;font-weight:700;" onclick="(function(){if(!window._discernWavAudio){window._discernWavAudio=new Audio();}window._discernWavAudio.src=arguments[0];window._discernWavAudio.play();})(\'' + wavUrl + '\')">▶ 听我的录音</button>';
+        }
+        if(resEl) resEl.innerHTML = '<div style="font-weight:800;color:#1e2b5e;margin-bottom:6px;">🎯 总分：' + total + ' 分</div>'
+            + '<div style="font-size:0.9rem;color:#475569;">🔤 声母/韵母（字面）：' + smScore + ' 分'
+            + (toneScore != null ? ' ｜ 🔉 声调：' + toneScore + ' 分' : ' ｜ 🔉 声调：—')
+            + (intonScore != null ? ' ｜ 📈 语调：' + intonScore + ' 分' : ' ｜ 📈 语调：—') + '</div>'
+            + (userText ? '<div style="margin-top:6px;font-size:0.85rem;">🎤 识别：' + escapeHtml(userText) + '</div>' : '')
+            + '<div style="margin-top:8px;">' + wavBtn + '</div>';
+        // 做完后出现文本原文
+        try{
+            if(window._togglePracticeReveal && !window._practiceRevealed) window._togglePracticeReveal();
+        }catch(e){}
+        window._practiceCanAdvance = true;
+        const nb = document.getElementById('practiceNextBtn');
+        if(nb) nb.style.display = '';
+    }
+    // ========== 听力·快速反应：5 秒口头回答 → AI 判断（没有选项） ==========
+    async function quickJudgeFlow(text){
+        const m = window._dictTestMcq;
+        window._quickAnswerTarget = null;
+        const box = document.getElementById('quickAnswerBox');
+        if(box) box.innerHTML = '🎤 你的回答：' + escapeHtml(String(text || '').trim() || '（没识别到）');
+        const fb = document.getElementById('practiceFeedback');
+        if(!m){ if(fb) fb.textContent = '❓ 题目缺失'; return; }
+        let correct = false, note = '';
+        const apiKey = currentApiKey();
+        try{
+            const prompt = '你是中文听力老师。题目：「' + m.question + '」。正确答案是 ' + m.answer + '（A: ' + m.optionA + '；B: ' + m.optionB + '）。学生的口头回答（语音识别）是：「' + String(text || '').trim() + '」。请判断学生的回答是否正确（意思对即可，允许换一种说法）。输出JSON：{"correct":true或false,"note":"用中文简短说明，30字内"}';
+            const resp = await fetch(API_BASE, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey}, body: JSON.stringify({ model:'deepseek-v4-flash', thinking:{ type:'disabled' }, max_tokens:512, messages:[{ role:'user', content:prompt }], temperature:0.2, response_format:{ type:'json_object' }, signal: aiFetchSignal(null, 20000) }) });
+            const data = await resp.json();
+            if(!data.error && data.choices && data.choices[0] && data.choices[0].message){
+                let c = data.choices[0].message.content;
+                c = c.replace(/```json/g,'').replace(/```/g,'').trim();
+                const r = safeJsonParse(c);
+                if(r){ correct = !!r.correct; note = String(r.note || ''); }
+            }
+        }catch(e){}
+        const ansText = m.answer === 'A' ? m.optionA : m.optionB;
+        if(fb) fb.innerHTML = (correct ? '✅ 回答正确！' : '❌ 回答错误。正确答案：' + escapeHtml(ansText)) + (note ? '<div style="margin-top:4px;">💬 ' + escapeHtml(note) + '</div>' : '');
+        window._dictTestAnswered = true;
+        window._practiceCanAdvance = true;
+        const nb = document.getElementById('practiceNextBtn');
+        if(nb) nb.style.display = '';
+    }
     async function handleUserMessage(){
         if(window._chatBusy) return;
         let text = userInput.value.trim();
@@ -29932,13 +30114,23 @@ function renderPractice(exerciseData) {
         var dictVoiceHtml = '';
         if (window._dictationMode) {
             if (listenTest) {
-                // 听力练习问答模式：听句子 → 听 AI 问的问题（换一种声音）→ 录音回答 → AI 判断（不标不懂、不打字）
-                dictVoiceHtml = '<div class="dict-voice-toolbar">'
-                    + '<div class="dict-voice-hint" id="dictVoiceHint">' + dictTestQaLabels()[5] + '</div>'
-                    + '<div style="margin-top:8px;"><button class="practice-btn" id="dictPlayOnceBtn" style="background:#1e2b5e;">' + dictTestQaLabels()[0] + '</button>'
-                    + '<button class="practice-btn" id="dictQuestionBtn" style="background:#7b1fa2;">' + dictTestQaLabels()[1] + '</button></div>'
-                    + '<div class="dict-test-options" id="dictTestOptions" style="display:none;margin-top:10px;"></div>'
-                    + '</div>';
+                // 辨别练习：听句子（可反复听）→ 录音重复 → AI 按声母/韵母/声调/语调打分，做完出现文本原文；
+                // 快速反应：听句子（一遍）→ 听问题 → 5 秒口头回答 → AI 判断（没有选项）
+                if (window._quickResponseMode) {
+                    dictVoiceHtml = '<div class="dict-voice-toolbar">'
+                        + '<div class="dict-voice-hint" id="dictVoiceHint">⚡ 快速反应：听句子（只能听一遍）→ 听问题 → 5 秒内口头回答 → AI 判断对错（没有选项）。</div>'
+                        + '<div style="margin-top:8px;"><button class="practice-btn" id="dictPlayOnceBtn" style="background:#1e2b5e;">🔊 听句子（一遍）</button>'
+                        + '<button class="practice-btn" id="dictQuestionBtn" style="background:#7b1fa2;">❓ 听问题</button></div>'
+                        + '<div id="quickAnswerBox" style="display:none;margin-top:10px;font-size:0.9rem;color:#475569;"></div>'
+                        + '</div>';
+                } else {
+                    dictVoiceHtml = '<div class="dict-voice-toolbar">'
+                        + '<div class="dict-voice-hint" id="dictVoiceHint">👂 辨别练习：先听句子（可以反复听），再点「🎤 录音重复」跟读；AI 立刻按声母、韵母、声调、语调打分，做完后出现文本原文。</div>'
+                        + '<div style="margin-top:8px;"><button class="practice-btn" id="dictPlayOnceBtn" style="background:#1e2b5e;">🔊 听句子</button>'
+                        + '<button class="practice-btn" id="discernRepeatRecordBtn" style="background:#e74c3c;">🎤 录音重复</button></div>'
+                        + '<div id="discernRepeatResult" style="display:none;margin-top:10px;"></div>'
+                        + '</div>';
+                }
             } else if (listenPractice) {
                 // 练习模式：可反复听 → 标不懂 → 逐语块录音（分语块逻辑和之前一样）
                 dictVoiceHtml = '<div class="dict-voice-toolbar">'
@@ -30658,19 +30850,52 @@ function renderPractice(exerciseData) {
             stopAllSpeech();
             speakChinese(chineseRaw, false, 'female', 'tcc:101001');
             window._testPlayedOnce = true;
-            _dictPlayOnceBtn.textContent = t('lt.btn_relisten');
+            if(window._quickResponseMode){
+                // 快速反应：句子只能听一遍
+                _dictPlayOnceBtn.disabled = true;
+                _dictPlayOnceBtn.textContent = '🔒 只能听一遍';
+            } else {
+                // 辨别练习：可以多次听句子
+                _dictPlayOnceBtn.textContent = t('lt.btn_relisten');
+            }
             try{ updateDictVoiceHint(); }catch(e){}
         };
-        // 问答模式：AI 用另一种声音问问题（问+问题）
+        // 辨别练习：录音重复跟读 → AI 立刻按声母/韵母/声调/语调打分
+        var _discernRepeatBtn = document.getElementById('discernRepeatRecordBtn');
+        if (_discernRepeatBtn) _discernRepeatBtn.onclick = function () {
+            if(!window._testPlayedOnce){ showToast(t('lt.hint_play_once')); return; }
+            if(voiceIsRecording){ stopTencentRecording(); return; }
+            window._discernRepeatTarget = chineseRaw;
+            showToast('🎤 开始跟读，说完再点一次结束');
+            try{ startTencentRecording('chat'); }catch(e){ showToast('无法启动录音：' + String((e && e.message) || e)); }
+        };
+        // 快速反应：听问题 → 5 秒内口头回答 → AI 判断（没有选项）；辨别模式不用问题按钮
         var _dictQuestionBtn = document.getElementById('dictQuestionBtn');
         if (_dictQuestionBtn) _dictQuestionBtn.onclick = function () {
             stopAllSpeech();
+            if(!window._testPlayedOnce){ showToast(t('lt.hint_play_once')); return; }
             const q = String((exerciseData.mcq && exerciseData.mcq.question) || '').trim();
             if(!q){ showToast('题目还没准备好，请点「再来一个这个词的题」重试'); return; }
+            window._dictTestMcq = { question: q, answer: String((exerciseData.mcq && exerciseData.mcq.answer) || 'A').trim().toUpperCase(), optionA: String((exerciseData.mcq && exerciseData.mcq.optionA) || '').trim(), optionB: String((exerciseData.mcq && exerciseData.mcq.optionB) || '').trim(), explain: String((exerciseData.mcq && exerciseData.mcq.explain) || '') };
             // 直接说问题本身（不加「问」字），强制用腾讯云男声（tcc:101004）
             speakChinese(q, false, 'male', 'tcc:101004');
             window._testHeardQuestion = true;
-            renderDictTestOptions();
+            if(!window._quickResponseMode){ renderDictTestOptions(); return; }
+            // 快速反应：没有选项；问题念完后自动开始 5 秒倒计时录音
+            const box = document.getElementById('quickAnswerBox');
+            if(box){ box.style.display = ''; box.innerHTML = '<span id="quickCountdown" style="font-weight:700;color:#e67e22;">5</span> 秒内回答…'; }
+            const _poll = setInterval(function(){
+                if(practiceIsSpeaking) return;
+                clearInterval(_poll);
+                if(voiceIsRecording || window._quickAnswerTarget) return;
+                window._quickAnswerTarget = 'waiting';
+                try{ startTencentRecording('chat'); }catch(e){}
+                let left = 5;
+                const cdEl = document.getElementById('quickCountdown');
+                if(cdEl) cdEl.textContent = '5';
+                const cd = setInterval(function(){ left--; const _c = document.getElementById('quickCountdown'); if(_c) _c.textContent = String(Math.max(0, left)); if(left <= 0) clearInterval(cd); }, 1000);
+                setTimeout(function(){ if(voiceIsRecording) stopTencentRecording(); }, 5000);
+            }, 300);
         };
         // 问答模式：渲染 A/B 选项（正确答案位置随机均衡）
         var renderDictTestOptions = function () {
@@ -31764,7 +31989,7 @@ async function generateAndShowPractice(grammarPattern, grammarLevel, forceNew=fa
 
     // ========== 听打测试：词语、语法分别选择，各自直接开始练习 ==========
     const _sdvBtn = document.getElementById('startDictationVocabTestBtn');
-    if(_sdvBtn) _sdvBtn.onclick = function(){ startDictationTest('vocab'); };
+    if(_sdvBtn) _sdvBtn.onclick = function(){ window._quickResponseMode = false; startDictationTest('vocab'); };
     const _sdgBtn = document.getElementById('startDictationGrammarTestBtn');
     if(_sdgBtn) _sdgBtn.onclick = function(){ startDictationTest('grammar'); };
     function startDictationTest(type){
